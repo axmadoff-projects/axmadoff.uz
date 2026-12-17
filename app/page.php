@@ -164,7 +164,7 @@ $icons = [
 
 <section class="me" id="men">
   <div class="wrap me__in">
-    <div class="me__art reveal"><div class="blob blob--me"></div><?= ax_character('char char--me') ?><span class="me__year">2016</span></div>
+    <div class="me__art reveal"><div class="blob blob--me"></div><?= ax_character('char char--me') ?></div>
     <div class="me__txt reveal">
       <p class="kicker"><?= h($t['me_kicker']) ?></p>
       <h2><?= h($t['me_h']) ?></h2>
