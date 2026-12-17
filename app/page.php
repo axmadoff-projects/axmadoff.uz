@@ -1,13 +1,13 @@
 <?php
 /** Home page (uz at /, ru at /ru/). Design follows the EMG reference layout. */
+require_once __DIR__ . '/character.php';
 $base = $config['url'];
 $home = $base . page_url($lang, '');
 $ld = [
     '@context' => 'https://schema.org',
     '@graph' => [
         ['@type' => 'WebSite', '@id' => $base . '/#site', 'url' => $home, 'name' => 'Axmadoff', 'inLanguage' => $lang],
-        ['@type' => 'Person', '@id' => $base . '/#me', 'name' => 'Sherzod Axmadoff', 'jobTitle' => $t['brand_sub'], 'url' => $base . '/', 'image' => $base . '/assets/img/sherzod.webp'],
-        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => 'Axmadoff', 'url' => $base . '/', 'founder' => ['@id' => $base . '/#me'], 'areaServed' => 'UZ',
+        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => 'Axmadoff', 'url' => $base . '/', 'logo' => $base . '/favicon.svg', 'foundingDate' => '2016', 'areaServed' => 'UZ',
          'makesOffer' => ['@type' => 'Offer', 'name' => $t['pr_h'], 'price' => (string) $config['price'], 'priceCurrency' => 'UZS']],
     ],
 ];
@@ -28,20 +28,25 @@ $icons = [
   <div class="wrap hero__in">
     <div class="hero__txt">
       <p class="hero__hi" data-in="1"><?= h($t['hi']) ?></p>
-      <h1 class="hero__h1"><span class="hero__name" data-in="2">Axmadoff</span><span class="hero__sub" data-in="3"><?= h($t['brand_sub']) ?></span></h1>
+      <h1 class="hero__h1"><span class="hero__name" aria-label="Axmadoff"><?php foreach (str_split('Axmadoff') as $k => $ch): ?><span class="ch" style="--i:<?= $k ?>" aria-hidden="true"><?= $ch ?></span><?php endforeach; ?></span><span class="hero__sub" data-in="3"><?= h($t['brand_sub']) ?></span></h1>
       <p class="hero__lead" data-in="4"><?= h($t['lead']) ?></p>
       <div class="hero__btns" data-in="5">
         <a class="btn btn--glow magnet" href="<?= $tg ?>"<?= $tgAttr ?>><?= h($t['cta']) ?><svg class="btn__arr" viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6h32M27 1l5 5-5 5"/></svg></a>
         <a class="hero__promo" href="#promo"><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?> · <?= h(tx($t['pr_days'])) ?></a>
       </div>
       <ul class="hero__stats" data-in="6">
-        <?php foreach ($t['stats'] as [$n, $l]): ?><li><b><?= h(tx($n)) ?></b><span><?= h(tx($l)) ?></span></li><?php endforeach; ?>
+        <?php foreach ($t['stats'] as [$n, $l]): ?><li><b><?= $n === '{years}+' ? '<span class="js-count" data-to="' . ((int) date('Y') - 2016) . '">' . ((int) date('Y') - 2016) . '</span>+' : h(tx($n)) ?></b><span><?= h(tx($l)) ?></span></li><?php endforeach; ?>
       </ul>
     </div>
     <div class="hero__art" data-in="3">
       <div class="blob blob--hero" data-depth="-10"></div>
-      <img class="hero__photo" src="<?= asset('img/sherzod.webp') ?>" width="560" height="560" alt="<?= h($t['me_h']) ?>" fetchpriority="high">
-      <div class="phone phone--hero" data-depth="22"><?= $shot('work-arzonbek-m.webp', 300, 615) ?></div>
+      <div class="orbit" aria-hidden="true">
+        <span class="orbit__i" style="--a:0deg"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span>
+        <span class="orbit__i" style="--a:90deg"><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg></span>
+        <span class="orbit__i" style="--a:180deg"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>
+        <span class="orbit__i" style="--a:270deg"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/></svg></span>
+      </div>
+      <div class="hero__char" data-depth="8"><?= ax_character() ?></div>
       <span class="glass glass--ai" data-depth="14"><i></i><?= h($t['ai_badge']) ?></span>
     </div>
   </div>
@@ -49,11 +54,13 @@ $icons = [
   <a class="notch" href="#xizmatlar"><span><?= h($t['whatwedo']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
 </section>
 
+<div class="marq" aria-hidden="true"><div class="marq__track"><?php for ($r = 0; $r < 2; $r++): foreach ($t['marquee'] as $k => $w): ?><span class="marq__w<?= $k % 2 ? ' marq__w--o' : '' ?>"><?= h($w) ?></span><i class="marq__star">✦</i><?php endforeach; endfor; ?></div></div>
+
 <section class="svcs" id="xizmatlar">
   <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
   <article class="svc<?= $i % 2 ? ' svc--rev' : '' ?>">
     <div class="wrap svc__in">
-      <div class="svc__art reveal">
+      <div class="svc__art reveal tilt">
         <div class="blob blob--<?= $i + 1 ?>" data-scroll="<?= $i % 2 ? -1 : 1 ?>"></div>
         <?php if ($key === 'site'): ?>
           <div class="laptop"><div class="laptop__screen"><?= $shot('work-kurstoday.webp', 800, 500) ?></div><div class="laptop__base"></div></div>
@@ -157,11 +164,11 @@ $icons = [
 
 <section class="me" id="men">
   <div class="wrap me__in">
-    <div class="me__art reveal"><div class="blob blob--me"></div><img src="<?= asset('img/sherzod.webp') ?>" width="560" height="560" alt="<?= h($t['me_h']) ?>" loading="lazy"></div>
+    <div class="me__art reveal"><div class="blob blob--me"></div><?= ax_character('char char--me') ?><span class="me__year">2016</span></div>
     <div class="me__txt reveal">
       <p class="kicker"><?= h($t['me_kicker']) ?></p>
       <h2><?= h($t['me_h']) ?></h2>
-      <p><?= h($t['me_p']) ?></p>
+      <p><?= h(tx($t['me_p'])) ?></p>
       <ul class="ticks"><?php foreach ($t['me_list'] as $li): ?><li><?= h($li) ?></li><?php endforeach; ?></ul>
     </div>
   </div>

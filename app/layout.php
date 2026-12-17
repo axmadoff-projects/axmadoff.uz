@@ -4,7 +4,7 @@
 /** Fill {price}/{days} placeholders. */
 function tx(string $s): string {
     global $config;
-    return strtr($s, ['{price}' => money($config['price']), '{days}' => (string) $config['days']]);
+    return strtr($s, ['{price}' => money($config['price']), '{days}' => (string) $config['days'], '{years}' => (string) ((int) date('Y') - 2016)]);
 }
 
 /** Path of the same page in the other language, or in $l. */
@@ -39,7 +39,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:title" content="<?= h($title) ?>">
 <meta property="og:description" content="<?= h($desc) ?>">
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
-<meta property="og:image" content="<?= $base ?>/assets/og-<?= $lang ?>.jpg">
+<meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1652f0">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

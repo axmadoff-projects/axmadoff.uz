@@ -8,8 +8,12 @@
   function loaded() { root.classList.add('is-loaded'); }
   if (d.readyState === 'complete') setTimeout(loaded, 150); else { W.addEventListener('load', function () { setTimeout(loaded, 250); }); setTimeout(loaded, 1600); }
 
-  // Header state + floating button.
-  function onScroll() { root.classList.toggle('is-scrolled', W.scrollY > 40); }
+  // Header state, floating button, reading progress.
+  var bar = d.createElement('i'); bar.className = 'progress'; d.body.appendChild(bar);
+  function onScroll() {
+    root.classList.toggle('is-scrolled', W.scrollY > 40);
+    bar.style.setProperty('--p', (W.scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
+  }
   W.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // Fullscreen menu.
@@ -60,6 +64,13 @@
     oio.observe(odo);
   }
 
+  // Years counter in the hero badge.
+  d.querySelectorAll('.js-count').forEach(function (el) {
+    if (calm) return;
+    var to = +el.dataset.to, t0 = 0; el.textContent = '0';
+    setTimeout(function () { t0 = performance.now(); (function step(t) { var k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0); }, 1200);
+  });
+
   if (calm) return;
 
   // Scroll parallax on service blobs (the reference moves its backgrounds with scroll).
@@ -81,6 +92,31 @@
     var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
     layers.forEach(function (l) { var k = +l.dataset.depth; l.style.translate = (x * k).toFixed(1) + 'px ' + (y * k).toFixed(1) + 'px'; });
   });
+
+  // The character looks at the cursor.
+  var pupils = d.querySelectorAll('.hero .char__pupil');
+  d.addEventListener('mousemove', function (e) {
+    pupils.forEach(function (pu) {
+      var r = pu.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy) || 1;
+      pu.style.transform = 'translate(' + (dx / m * 3.5).toFixed(2) + 'px,' + (dy / m * 2.5).toFixed(2) + 'px)';
+    });
+  });
+
+  // 3D tilt on service pictures.
+  d.querySelectorAll('.tilt').forEach(function (el) {
+    el.addEventListener('mousemove', function (e) {
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = 'rotateY(' + (x * 10).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg)';
+    });
+    el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+  });
+
+  // Soft cursor ring that grows over links.
+  var ring = d.createElement('i'); ring.className = 'cursor'; d.body.appendChild(ring);
+  var cx = 0, cy = 0, tx = 0, ty = 0;
+  d.addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; root.classList.add('has-cursor'); ring.classList.toggle('is-link', !!e.target.closest('a,button')); });
+  d.addEventListener('mouseleave', function () { root.classList.remove('has-cursor'); });
+  (function loop() { cx += (tx - cx) * .18; cy += (ty - cy) * .18; ring.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; requestAnimationFrame(loop); })();
 
   // Magnetic buttons.
   d.querySelectorAll('.magnet').forEach(function (b) {

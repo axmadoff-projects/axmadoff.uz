@@ -32,7 +32,7 @@ foreach (['/' => 'uz', '/ru/' => 'ru', '/about/' => 'uz', '/ru/about/' => 'ru', 
 check(str_contains($html, "599\u{202F}999"), 'home: price shown');
 preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $ld);
 $j = json_decode($ld[1] ?? '', true);
-check(($j['@graph'][2]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
+check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
 check(substr_count($html, '<article class="slide') === 2, 'home: 2 works');
 
 foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/'] as $p) check(render($p)[0] === 404, "$p: 404");
@@ -46,5 +46,8 @@ check(str_contains($html, 'name="pin"') && str_contains($html, 'noindex') && !st
 check(str_contains(render('/ru/', false)[1], 'Введите PIN-код'), 'gate: Russian under /ru/');
 check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: wrong PIN shows error');
 @unlink(__DIR__ . '/../storage/gate/' . hash('sha256', '203.0.113.9') . '.json');
+
+check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
+check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn');
 
 exit($fail ? 1 : 0);
