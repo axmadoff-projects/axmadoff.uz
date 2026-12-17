@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /storage/
+
+Sitemap: https://axmadoff.uz/sitemap.xml

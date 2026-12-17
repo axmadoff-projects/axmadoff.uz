@@ -1,0 +1,11 @@
+# Axmadoff
+
+> Axmadoff (axmadoff.uz) is the personal brand of Sherzod, a web developer in Uzbekistan who builds promo websites with AI tools. Promo package: website (Uzbek and Russian), Telegram bot for leads, Telegram channel with autoposting, basic SEO and launch, ready in 3 days for 599 999 UZS.
+
+- [Home (Uzbek)](https://axmadoff.uz/)
+- [Home (Russian)](https://axmadoff.uz/ru/)
+- [About](https://axmadoff.uz/about/)
+
+## Works
+- [kurstoday.uz](https://kurstoday.uz/): bank currency rates comparison, Telegram channel autoposting, support chat.
+- [arzonbek.uz](https://arzonbek.uz/): AI assistant comparing electronics prices (coming soon).

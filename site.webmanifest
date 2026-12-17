@@ -1,0 +1,9 @@
+{
+  "name": "Axmadoff",
+  "short_name": "Axmadoff",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1652f0",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
