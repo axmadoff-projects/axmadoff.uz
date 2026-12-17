@@ -6,8 +6,11 @@ $fail = 0;
 function check(bool $ok, string $msg): void { global $fail; echo ($ok ? "ok   " : "FAIL ") . $msg . "\n"; if (!$ok) $fail++; }
 
 /** Render a path; returns [status, html]. */
-function render(string $path): array {
-    $code = '$_SERVER["REQUEST_URI"]=' . var_export($path, true) . '; ob_start(); require ' . var_export(__DIR__ . '/../index.php', true)
+function render(string $path, bool $in = true, array $post = []): array {
+    $cfg = require __DIR__ . '/../app/config.php';
+    $cookie = $in ? hash_hmac('sha256', 'axmadoff-gate', $cfg['gate_pin']) : '';
+    $code = '$_SERVER["REQUEST_URI"]=' . var_export($path, true) . '; $_COOKIE["ax_gate"]=' . var_export($cookie, true)
+        . ($post ? '; $_SERVER["REQUEST_METHOD"]="POST"; $_SERVER["REMOTE_ADDR"]="203.0.113.9"; $_POST=' . var_export($post, true) : '') . '; ob_start(); require ' . var_export(__DIR__ . '/../index.php', true)
         . '; $o=ob_get_clean(); echo http_response_code() ?: 200, "\n", $o;';
     $out = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' 2>&1');
     [$status, $html] = explode("\n", $out, 2) + [1 => ''];
@@ -37,5 +40,11 @@ check(str_contains(render('/ru/nope/')[1], 'Страница не найдена
 
 $sm = render('/sitemap.xml')[1];
 check(substr_count($sm, '<loc>') === 6 && simplexml_load_string($sm) !== false, 'sitemap: 6 valid URLs');
+
+[$st, $html] = render('/', false);
+check(str_contains($html, 'name="pin"') && str_contains($html, 'noindex') && !str_contains($html, 'class="work'), 'gate: PIN form instead of the site');
+check(str_contains(render('/ru/', false)[1], 'Введите PIN-код'), 'gate: Russian under /ru/');
+check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: wrong PIN shows error');
+@unlink(__DIR__ . '/../storage/gate/' . hash('sha256', '203.0.113.9') . '.json');
 
 exit($fail ? 1 : 0);

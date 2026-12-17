@@ -30,6 +30,7 @@ $t = $i18n[$lang];
 $page = $m ? (PAGES[$m[2]] ?? null) : null;
 
 header('Content-Type: text/html; charset=utf-8');
+if ($config['gate_pin'] !== '') { require __DIR__ . '/app/gate.php'; gate($config, $lang); }
 header('Cache-Control: no-cache');
 if ($page === null) {
     http_response_code(404);
