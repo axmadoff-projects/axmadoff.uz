@@ -20,9 +20,10 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
     $base = $config['url'];
     $other = $lang === 'ru' ? 'uz' : 'ru';
     ?><!DOCTYPE html>
-<html lang="<?= $lang ?>">
+<html lang="<?= $lang ?>" class="no-js">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.className='js'</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($desc) ?>">
@@ -48,19 +49,27 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <?= $ld ?>
 </head>
 <body>
-<header class="hd">
-  <div class="wrap hd__in">
-    <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff">
-      <span class="logo__mark" aria-hidden="true">A</span><span class="logo__txt">axmadoff</span>
-    </a>
-    <nav class="nav" id="nav" aria-label="<?= h($t['menu']) ?>">
-      <?php foreach ($t['nav'] as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h($label) ?></a><?php endforeach; ?>
-    </nav>
-    <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
-    <a class="btn btn--sm hd__cta" href="<?= h(tg_href(page_url($lang, '') . '#aloqa')) ?>"<?= $config['telegram'] !== '' ? ' target="_blank" rel="noopener"' : '' ?>><?= h($t['cta']) ?></a>
-    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><span></span></button>
-  </div>
+<div class="pre" aria-hidden="true"><span class="pre__mark">A</span></div>
+<a class="corner" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span>A</span></a>
+<aside class="rail">
+  <button class="rail__btn js-menu" type="button" aria-controls="menu" aria-expanded="false"><span class="rail__word"><?= h($t['menu']) ?></span><span class="burger"><i></i></span></button>
+</aside>
+<header class="top">
+  <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark" aria-hidden="true">A</span>axmadoff</a>
+  <a class="top__tg" href="<?= h(tg_href(page_url($lang, '') . '#aloqa')) ?>"<?= $config['telegram'] !== '' ? ' target="_blank" rel="noopener"' : '' ?>>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><span><b>Telegram</b><small><?= h($t['cta']) ?></small></span></a>
+  <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
+  <button class="top__burger js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><span class="burger"><i></i></span></button>
 </header>
+<nav class="menu" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
+  <ol class="menu__list">
+    <?php foreach ($t['nav'] as $id => $label): ?><li><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h($label) ?></a></li><?php endforeach; ?>
+  </ol>
+  <div class="menu__side">
+    <a class="btn" href="<?= h(tg_href(page_url($lang, '') . '#aloqa')) ?>"<?= $config['telegram'] !== '' ? ' target="_blank" rel="noopener"' : '' ?>><?= h($t['cta']) ?></a>
+    <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>"><?= h($t['lang_other']) ?></a>
+  </div>
+</nav>
 <?php
 }
 
@@ -68,6 +77,7 @@ function page_foot(): void {
     global $t, $lang;
     ?>
 <footer class="ft">
+  <svg class="ft__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q360 70 720 40T1440 30V80H0z"/></svg>
   <div class="wrap ft__in">
     <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark" aria-hidden="true">A</span><span class="logo__txt">axmadoff</span></a>
     <nav class="ft__nav">
