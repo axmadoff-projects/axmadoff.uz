@@ -53,6 +53,10 @@ check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn'
 $home = render('/')[1];
 check(substr_count($home, 'class="lf lf--') === 3 && str_contains($home, 'js-quiz'), 'home: 3 lead forms + brief quiz');
 check(substr_count($home, '<details class="fq ') === 8, 'home: 8 FAQ items');
+check(substr_count($home, 'class="demo__chip ') + substr_count($home, 'class="demo__chip"') === 5 && substr_count($home, 'class="demo__site') === 5, 'hero: 5 demo niches');
+check(str_contains($home, 'class="hero__price" data-in="4"><b>599') && !str_contains($home, 'price-chip') && !str_contains($home, 'class="notch"'), 'hero: price pill, no price card or scroll notch');
+check(!str_contains($home, 'hero__tg'), 'hero: no Telegram button while link is empty');
+check(!preg_match('~kalit~iu', $home . render('/about/')[1]), 'uz: no "kalit"');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 
 // Lead validation (no network: telegram.json is absent in tests).

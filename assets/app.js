@@ -135,6 +135,21 @@
     });
   });
 
+  // Hero demo: chips switch the sample site; auto-rotate every 4 s until the first click (never with reduced motion).
+  var demo = d.querySelector('.js-demo');
+  if (demo) {
+    var chips = demo.querySelectorAll('.demo__chip'), sites = demo.querySelectorAll('.demo__site'),
+        dname = demo.querySelector('.js-demo-name'), dat = 0, auto = null;
+    var pick = function (n) {
+      dat = n;
+      chips.forEach(function (c, i) { c.classList.toggle('is-on', i === n); c.setAttribute('aria-pressed', i === n); });
+      sites.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
+      dname.textContent = chips[n].dataset.name;
+    };
+    chips.forEach(function (c, i) { c.addEventListener('click', function () { clearInterval(auto); pick(i); }); });
+    if (!calm) auto = setInterval(function () { pick((dat + 1) % chips.length); }, 4000);
+  }
+
   // Brief quiz: one question per step, progress ring, auto-advance on a single choice.
   var q = d.querySelector('.js-quiz');
   if (q) {

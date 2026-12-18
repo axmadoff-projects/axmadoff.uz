@@ -41,30 +41,47 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 ?>
 <main>
 <section class="hero" id="top">
-  <i class="deco deco--plus" data-depth="18"></i><i class="deco deco--ring" data-depth="-24"></i><i class="deco deco--dot" data-depth="30"></i><i class="deco deco--ring2" data-depth="12"></i>
+  <i class="deco deco--plus" data-depth="18"></i><i class="deco deco--ring" data-depth="-24"></i><i class="deco deco--dot" data-depth="30"></i>
   <div class="wrap hero__in">
     <div class="hero__txt">
       <p class="hero__kicker" data-in="1"><i></i><?= h($t['kicker']) ?></p>
-      <h1 class="hero__h1"><?php foreach ($t['h1'] as $r => $line): ?><span class="hero__line<?= $r ? ' hero__line--2' : '' ?>"><?php foreach (preg_split('/(\s)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $w): ?><?= trim($w) === '' ? ' ' : '<span class="wd"><span class="ch" style="--i:' . ($r * 3 + $k) . '">' . h($w) . '</span></span>' ?><?php endforeach; ?></span><?php endforeach; ?></h1>
+      <p class="hero__tag" data-in="1"><?= h($t['tagline']) ?></p>
+      <h1 class="hero__h1"><?php foreach ($t['h1'] as $r => $line): $line = tx($line); ?><span class="hero__line<?= $r ? ' hero__line--2' : '' ?>"><?php if ($r): ?><span class="wd"><span class="ch" style="--i:6"><?= h($line) ?></span></span><?php else: foreach (preg_split('/(\s)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $w): ?><?= trim($w) === '' ? ' ' : '<span class="wd"><span class="ch" style="--i:' . $k . '">' . h($w) . '</span></span>' ?><?php endforeach; endif; ?></span><?php endforeach; ?></h1>
       <p class="hero__lead" data-in="4"><?= h(tx($t['lead'])) ?></p>
-      <div class="hero__form" data-in="5"><?= lead_form('quick', $t['quick_btn']) ?><p class="hero__note"><?= h($t['quick_note']) ?></p></div>
+      <p class="hero__price" data-in="4"><b><?= money($config['price']) ?> <?= h($t['sum']) ?></b><span><?= h($t['price_note']) ?></span></p>
+      <div class="hero__form" data-in="5">
+        <div class="hero__cta"><?= lead_form('quick', $t['quick_btn']) ?><?php if ($config['telegram'] !== ''): ?><a class="hero__tg" href="<?= h($config['telegram']) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><?= h($t['tg_btn']) ?></a><?php endif; ?></div>
+        <p class="hero__note"><?= h($t['quick_note']) ?></p>
+      </div>
       <ul class="hero__stats" data-in="6">
-        <?php foreach ($t['stats'] as $i => [$n, $l]): ?><li><b><?= $i === 0 ? '<span class="js-count" data-to="' . $years . '">' . $years . '</span>+' : h(tx($n)) ?></b><span><?= h(tx($l)) ?></span></li><?php endforeach; ?>
+        <?php foreach ($t['stats'] as [$n, $l]): ?><li><b><?= strtr(h(tx(str_replace('{years}', '#Y#', $n))), ['#Y#' => '<span class="js-count" data-to="' . $years . '">' . $years . '</span>']) ?></b><span><?= h($l) ?></span></li><?php endforeach; ?>
       </ul>
     </div>
-    <div class="hero__art" data-in="3">
-      <div class="blob blob--hero" data-depth="-10"></div>
-      <div class="orbit" aria-hidden="true">
-        <?php foreach (['site', 'bot', 'crm', 'app'] as $k => $o): ?><span class="orbit__i" style="--a:<?= $k * 90 ?>deg"><?= $svg($o) ?></span><?php endforeach; ?>
+    <div class="hero__demo js-demo" data-in="3">
+      <p class="demo__lbl"><?= h($t['demo_label']) ?></p>
+      <div class="demo__chips" role="group" aria-label="<?= h($t['demo_label']) ?>">
+        <?php foreach ($t['demo'] as $k => $d): ?><button type="button" class="demo__chip<?= $k ? '' : ' is-on' ?>" aria-pressed="<?= $k ? 'false' : 'true' ?>" data-k="<?= $k ?>" data-name="<?= h($d[1]) ?>" style="--ac:<?= $d[4] ?>"><?= h($d[0]) ?></button><?php endforeach; ?>
       </div>
-      <div class="hero__char" data-depth="8"><?= ax_character() ?></div>
-      <span class="toast toast--lead" data-depth="16" aria-hidden="true"><i><?= $svg('bot') ?></i><?= h($t['toast_lead']) ?></span>
-      <span class="toast toast--live" data-depth="-14" aria-hidden="true"><i class="ok"></i><?= h($t['toast_live']) ?></span>
-      <span class="price-chip" data-depth="10"><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?><small><?= h(tx($t['pk_days'])) ?></small></span>
+      <div class="demo__stage">
+        <div class="blob blob--hero" data-depth="-10"></div>
+        <div class="hero__char" data-depth="6"><?= ax_character() ?></div>
+        <div class="demo__win" aria-hidden="true">
+          <div class="demo__bar"><i></i><i></i><i></i><span>axmadoff.uz/misol</span></div>
+          <?php foreach ($t['demo'] as $k => [$chip, $name, $head, $cards, $ac]): ?>
+          <div class="demo__site<?= $k ? '' : ' is-on' ?>" style="--ac:<?= $ac ?>">
+            <div class="demo__nav"><b><?= h($name) ?></b><span></span><span></span><em></em></div>
+            <p class="demo__h"><?= h($head) ?></p>
+            <span class="demo__btn"></span>
+            <div class="demo__cards"><?php foreach ($cards as $c): ?><span><i></i><?= h($c) ?></span><?php endforeach; ?></div>
+          </div>
+          <?php endforeach; ?>
+        </div>
+        <ol class="demo__days" aria-hidden="true"><?php foreach ($t['demo_days'] as $k => $dd): ?><li style="--d:<?= $k ?>"><?= h($dd) ?></li><?php endforeach; ?></ol>
+        <p class="demo__lead" aria-hidden="true"><i><?= $svg('bot') ?></i><span><?= h($t['demo_lead']) ?> <b class="js-demo-name"><?= h($t['demo'][0][1]) ?></b></span></p>
+      </div>
+      <p class="demo__note"><?= h($t['demo_note']) ?></p>
     </div>
   </div>
-  <svg class="hero__wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110V72C260 30 470 40 600 62c40 7 52-8 66-30 26-40 82-40 108 0 14 22 26 37 66 30 130-22 340-32 600 10v38z"/></svg>
-  <a class="notch" href="#paket"><span><?= h($t['scroll']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
 </section>
 
 <section class="ai" aria-label="<?= h($t['ai_kicker']) ?>">
