@@ -750,16 +750,13 @@ p{margin:0}
 /* AI tools: one quiet strip, grey marks that take their brand colour on hover */
 .ai{padding:18px 0 6px;overflow:hidden}
 .ai__defs{position:absolute}
-.ai__in{display:flex;align-items:center;gap:28px}
-.ai__lbl{flex:none;margin:0;display:grid;gap:2px;max-width:190px;font-size:12.5px;line-height:1.35;color:var(--muted)}
-.ai__lbl b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
 .ai__row{flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .ai__track{display:flex;width:max-content;padding:10px 0;animation:marq 46s linear infinite}
 .ai:hover .ai__track{animation-play-state:paused}
 .ai__m{display:inline-flex;align-items:center;gap:9px;margin-right:38px;font-weight:700;font-size:15px;color:#8a93a8;white-space:nowrap;filter:grayscale(1);opacity:.75;transition:color .3s,opacity .3s,filter .3s}
 .ai__m svg{width:22px;height:22px;fill:currentColor;transition:fill .3s}
 .ai__m:hover{opacity:1;filter:none;color:var(--ink)}.ai__m:hover svg{fill:var(--c)}
-@media (max-width:600px){.ai__in{display:block}.ai__lbl{max-width:none;text-align:center;margin-bottom:4px}.ai__lbl span{display:none}.ai__m{margin-right:28px}}
+@media (max-width:600px){.ai__m{margin-right:28px}}
 
 /* process timeline: 4 cards on a line, each with list, "from you" and result */
 .tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative}
@@ -848,6 +845,7 @@ p{margin:0}
 .nf__o{display:grid;place-items:center;width:.8em;height:.8em;border-radius:.2em;background:#13204a;box-shadow:0 30px 60px -24px rgba(19,32,74,.6);animation:float 4s ease-in-out infinite}
 .nf__o .mk{width:58%;height:58%}
 .nf .pg__lead{margin-bottom:30px}
+.pg--about .pg__cards{grid-template-columns:repeat(3,1fr)}
 @media (max-width:900px){.pg__in{grid-template-columns:1fr}.pg__art,.pg__seal{justify-self:center}.pg__art{max-width:280px;order:-1}.pg__seal{display:none}.pg__cards{grid-template-columns:1fr}}
 @media (max-width:600px){.pg__hero{padding:100px 0 60px}.pg__lead{font-size:16px}.pg__card{padding:22px}.pg__art{display:none}}
 .pg.nf{padding:0}

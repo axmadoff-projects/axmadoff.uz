@@ -68,7 +68,7 @@ return [
 
         'sv_kicker' => 'Xizmatlar',
         'sv_h' => 'Promo-saytdan keyin ham yoningizdamiz',
-        'sv_p' => 'Biznes o‘sgan sari CRM, botlar va ilovalar ham kerak bo‘ladi. Hammasini AI yordamida tez va puxta qilamiz.',
+        'sv_p' => '{years} yildan ortiq tajriba: yuqori yuklamali tizimlar, fintech, internet-do‘konlar va istalgan murakkablikdagi saytlar. Biznes o‘sgan sari CRM, botlar va ilovalarni ham AI yordamida tez va puxta qilamiz.',
         'services' => [
             ['site', 'Saytlar', ['Promo-sayt', 'Korporativ', 'Katalog', 'SEO'], 'Promo-sayt, korporativ sayt yoki katalog: o‘zbek va rus tillarida, Google va Yandexga tayyor. AI dizayn, matn va kodni tezlashtiradi, shuning uchun natija bir necha kunda tayyor bo‘ladi. Har bir sahifa telefon uchun alohida o‘ylab chiqiladi.'],
             ['crm', 'CRM tizimlar', ['Mijozlar bazasi', 'Arizalar', 'Hisobotlar', 'Integratsiya'], 'Arizalar, mijozlar, sotuvlar va hisobotlar bitta panelda. Tizim biznesingiz jarayoniga moslab yoziladi, sayt va Telegram bilan bog‘lanadi. Menejerlar nima qilayotgani doim ko‘rinib turadi.'],
@@ -104,7 +104,6 @@ return [
         'bf_after_h' => 'Brifdan keyin nima bo‘ladi?',
         'bf_after' => [['Tahlil', 'Javoblaringizni ko‘rib chiqamiz va raqobatchilaringizga qaraymiz'], ['Qo‘ng‘iroq', 'Qo‘ng‘iroq qilib, savollarga javob beramiz'], ['Reja', 'Sayt tuzilmasi, muddat va narx bo‘yicha aniq reja']],
         'ai_kicker' => 'Biz ishlatadigan AI',
-        'ai_p' => 'kod, dizayn va matnlarni tezlashtiradi',
         'fq_p' => 'Javobini topmadingizmi? Telegramga yozing yoki brif qoldiring.',
         'bf_kicker' => 'Brif',
         'bf_h' => '2 daqiqalik brif',
@@ -137,7 +136,7 @@ return [
             ['{days} kunda rostdan ulguriladimi?', 'Ha, promo-sayt uchun. Asosiysi, kelishish bosqichida javoblaringiz o‘z vaqtida kelsa.'],
             ['Menda matn va rasm yo‘q. Nima qilamiz?', 'Muammo yo‘q: matnlarni biz yozamiz, rasmlarni tanlaymiz. Sizdan faqat g‘oya va biznes haqida qisqa ma’lumot.'],
             ['Keyin saytni o‘zim o‘zgartira olamanmi?', 'Ha. Admin-panel orqali matn, narx va rasmlarni dasturchisiz o‘zingiz o‘zgartirasiz.'],
-            ['Promo-saytdan kattaroq loyiha kerak bo‘lsa-chi?', 'CRM, mobil ilova yoki murakkab bot: brif qoldiring, muddat va narxni alohida hisoblab beramiz.'],
+            ['Promo-saytdan kattaroq loyiha kerak bo‘lsa-chi?', 'Bemalol. {years} yildan ortiq yuqori yuklamali tizimlar, fintech, internet-do‘konlar va CRM bilan ishlaganmiz, katta jamoalarni boshqarganmiz. Brif qoldiring, muddat va narxni alohida hisoblab beramiz.'],
         ],
 
         'ct_kicker' => 'Aloqa',
@@ -238,7 +237,7 @@ return [
 
         'sv_kicker' => 'Услуги',
         'sv_h' => 'И после промо-сайта мы рядом',
-        'sv_p' => 'Когда бизнес растёт, нужны CRM, боты и приложения. Делаем всё это с AI, быстро и аккуратно.',
+        'sv_p' => 'Больше {years} лет опыта: высоконагруженные системы, финтех, интернет-магазины и сайты любой сложности. Когда бизнес растёт, делаем и CRM, ботов и приложения, с AI, быстро и аккуратно.',
         'services' => [
             ['site', 'Сайты', ['Промо-сайт', 'Корпоративный', 'Каталог', 'SEO'], 'Промо-сайт, корпоративный сайт или каталог: на узбекском и русском, готовые к Google и Яндексу. AI ускоряет дизайн, тексты и код, поэтому результат готов за несколько дней. Каждая страница продумана отдельно для телефона.'],
             ['crm', 'CRM-системы', ['База клиентов', 'Заявки', 'Отчёты', 'Интеграции'], 'Заявки, клиенты, продажи и отчёты в одной панели. Система пишется под процессы вашего бизнеса и связана с сайтом и Telegram. Работа менеджеров всегда на виду.'],
@@ -274,7 +273,6 @@ return [
         'bf_after_h' => 'Что будет после брифа?',
         'bf_after' => [['Анализ', 'Изучаем ваши ответы и смотрим на конкурентов'], ['Звонок', 'Перезваниваем и отвечаем на вопросы'], ['План', 'Понятный план: структура сайта, сроки и цена']],
         'ai_kicker' => 'Наши AI-инструменты',
-        'ai_p' => 'ускоряют код, дизайн и тексты',
         'fq_p' => 'Не нашли ответ? Напишите в Telegram или оставьте бриф.',
         'bf_kicker' => 'Бриф',
         'bf_h' => 'Бриф за 2 минуты',
@@ -307,7 +305,7 @@ return [
             ['Правда успеете за {days} дня?', 'Да, для промо-сайта. Главное, чтобы на этапе согласования ваши ответы приходили вовремя.'],
             ['У меня нет текстов и фото. Что делать?', 'Не проблема: тексты напишем, изображения подберём. С вас только идея и пара слов о бизнесе.'],
             ['Смогу потом менять сайт сам?', 'Да. Через админ-панель меняете тексты, цены и фото без программиста.'],
-            ['А если нужен проект больше промо-сайта?', 'CRM, мобильное приложение или сложный бот: оставьте бриф, посчитаем сроки и цену отдельно.'],
+            ['А если нужен проект больше промо-сайта?', 'Сделаем. Больше {years} лет работаем с высоконагруженными системами, финтехом, интернет-магазинами и CRM, руководили большими командами. Оставьте бриф, посчитаем сроки и цену отдельно.'],
         ],
 
         'ct_kicker' => 'Контакты',

@@ -71,7 +71,6 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
   <?php $logos = require __DIR__ . '/ai-logos.php'; ?>
   <svg width="0" height="0" class="ai__defs" aria-hidden="true"><?php foreach ($logos as $k => $l): ?><symbol id="ai<?= $k ?>" viewBox="0 0 24 24"><path d="<?= $l[2] ?>"/></symbol><?php endforeach; ?></svg>
   <div class="wrap ai__in">
-    <p class="ai__lbl"><b><?= h($t['ai_kicker']) ?></b><span><?= h($t['ai_p']) ?></span></p>
     <div class="ai__row"><div class="ai__track">
       <?php for ($r = 0; $r < 2; $r++): foreach ($logos as $k => $l): ?><span class="ai__m" style="--c:<?= $l[1] ?>"<?= $r ? ' aria-hidden="true"' : '' ?>><svg aria-hidden="true"><use href="#ai<?= $k ?>"/></svg><?= h($l[0]) ?></span><?php endforeach; endfor; ?>
     </div></div>
@@ -216,7 +215,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 
 <section class="sec svcs" id="xizmatlar">
   <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['sv_kicker']) ?></p><h2><?= h($t['sv_h']) ?></h2><p><?= h($t['sv_p']) ?></p></header>
+    <header class="sh reveal"><p class="kicker"><?= h($t['sv_kicker']) ?></p><h2><?= h($t['sv_h']) ?></h2><p><?= h(tx($t['sv_p'])) ?></p></header>
     <div class="sv__grid">
       <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
       <article class="sv reveal" style="--i:<?= $i % 2 ?>">
