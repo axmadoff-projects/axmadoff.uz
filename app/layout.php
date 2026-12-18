@@ -16,9 +16,9 @@ function tg_href(string $fallback = '#aloqa'): string {
     return $config['telegram'] !== '' ? $config['telegram'] : $fallback;
 }
 
-/** Brand mark: an "A" whose crossbar is a blinking code cursor, with an AI spark. White strokes on the gradient tile from CSS. */
+/** Brand mark: strict geometric "A" on a navy tile; CSS draws it in and runs a thin gradient scan line along the tile. */
 function ax_mark(): string {
-    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a mk__a--l" d="M5.6 19.4 11.2 4.6" pathLength="20"/><path class="mk__a mk__a--r" d="M11.2 4.6l5.4 14.8" pathLength="20"/><rect class="mk__cur" x="8.4" y="13" width="5.6" height="2.3" rx="1.15"/><path class="mk__spark" d="M19.2 2.4l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z"/></svg>';
+    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20 12 3.9 19.4 20" pathLength="20"/><path class="mk__x" d="M8.1 14.4h7.8"/></svg>';
 }
 
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
@@ -81,16 +81,18 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 </head>
 <body>
 <div class="pre" aria-hidden="true"><span class="pre__mark"><?= ax_mark() ?></span></div>
-<a class="corner" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><?= ax_mark() ?></a>
-<aside class="rail">
-  <button class="rail__btn js-menu" type="button" aria-controls="menu" aria-expanded="false"><span class="rail__word"><?= h($t['menu']) ?></span><span class="burger"><i></i></span></button>
-</aside>
-<header class="top">
-  <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
-  <a class="top__tg" href="<?= h(tg_href(page_url($lang, '') . '#aloqa')) ?>"<?= $config['telegram'] !== '' ? ' target="_blank" rel="noopener"' : '' ?>>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><span><b>Telegram</b><small><?= h($t['cta']) ?></small></span></a>
-  <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
-  <button class="top__burger js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><span class="burger"><i></i></span></button>
+<header class="hd">
+  <div class="hd__in">
+    <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
+    <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>">
+      <?php foreach (['paket', 'bonus', 'ishlar', 'jarayon', 'savollar'] as $id): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>" data-spy="<?= $id ?>"><?= h($t['nav'][$id]) ?></a><?php endforeach; ?>
+      <i class="hd__ink" aria-hidden="true"></i>
+    </nav>
+    <a class="hd__tel" href="tel:<?= h(preg_replace('/[^\d+]/', '', $config['phone'])) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span><?= h($config['phone']) ?></span></a>
+    <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
+    <a class="btn hd__cta" href="<?= page_url($lang, '') ?>#brif"><?= h($t['hd_cta']) ?></a>
+    <button class="hd__burger js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><span class="burger"><i></i></span></button>
+  </div>
 </header>
 <nav class="menu" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
   <div class="menu__bg" aria-hidden="true"><i></i><i></i><i></i></div>

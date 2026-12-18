@@ -16,6 +16,30 @@
   }
   W.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
+  // Header hides while scrolling down, comes back on the way up.
+  var lastY = W.scrollY;
+  W.addEventListener('scroll', function () {
+    var y = W.scrollY;
+    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 500); lastY = y; }
+  }, { passive: true });
+
+  // Active section: gradient ink slides under the matching header link.
+  var nav = d.querySelector('.hd__nav'), ink = nav && nav.querySelector('.hd__ink');
+  if (nav && 'IntersectionObserver' in W) {
+    var links = {}; nav.querySelectorAll('[data-spy]').forEach(function (a) { links[a.dataset.spy] = a; });
+    var mark = function (a) {
+      nav.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+      if (!a) { ink.style.setProperty('--o', 0); return; }
+      a.classList.add('is-on');
+      ink.style.setProperty('--x', a.offsetLeft + 12 + 'px'); ink.style.setProperty('--w', a.offsetWidth - 24 + 'px'); ink.style.setProperty('--o', 1);
+    };
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) mark(links[e.target.id]); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (id) { var el = d.getElementById(id); el && spy.observe(el); });
+    var top = d.getElementById('top'); if (top) new IntersectionObserver(function (es) { if (es[0].isIntersecting) mark(null); }, { rootMargin: '-45% 0px -50% 0px' }).observe(top);
+  }
+
   // Fullscreen menu.
   var menu = d.getElementById('menu'), btns = d.querySelectorAll('.js-menu');
   function setMenu(open, from) {
