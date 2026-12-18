@@ -42,7 +42,9 @@ function lead_form(string $type, string $btn, bool $name = false): string {
     if ($name) $f .= '<label class="lf__f"><span>' . h($t['f_name']) . '</span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>';
     $f .= '<label class="lf__f lf__f--tel"><span>' . h($t['f_phone']) . '</span><i class="lf__in"><b class="lf__pre" aria-hidden="true">+998</b><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" required></i></label>'
         . '<button class="btn btn--glow lf__btn" type="submit"><span class="lf__t">' . h($btn) . '</span><svg class="lf__ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><i class="lf__spin" aria-hidden="true"></i></button>'
-        . '<p class="lf__msg" role="status" aria-live="polite" data-ok="' . h($t['f_ok']) . '"></p></form>';
+        . '<p class="lf__msg" role="status" aria-live="polite" data-ok="' . h($t['f_ok']) . '"></p>'
+        . (in_array($type, ['quick', 'menu'], true) ? '<div class="lf__ty" aria-hidden="true"><i class="lf__tyc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><i style="--a:0deg;--c:#0e9f55"></i><i style="--a:45deg;--c:#7167f2"></i><i style="--a:90deg;--c:#00c9d6"></i><i style="--a:135deg;--c:#f5b82e"></i><i style="--a:180deg;--c:#0e9f55"></i><i style="--a:225deg;--c:#3f7ff0"></i><i style="--a:270deg;--c:#ff7a59"></i><i style="--a:315deg;--c:#00c9d6"></i></i><span><b>' . h($t['ty_h']) . '</b><small>' . h($t['ty_p']) . '</small></span></div>' : '')
+        . '</form>';
     return $f;
 }
 

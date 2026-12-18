@@ -22,15 +22,11 @@ final class Lead {
         return substr(hash_hmac('sha256', 'lead' . gmdate('Ymd', time() - $day * 86400), $this->secret()), 0, 32);
     }
 
-    /** Uzbek operator and city codes (mobile 20..99, landlines 61..79). Keep in sync with UZ_CODES in assets/app.js. */
-    const CODES = ['20', '33', '50', '55', '61', '62', '65', '66', '67', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '88', '90', '91', '93', '94', '95', '97', '98', '99'];
-
-    /** "+998 90 123-45-67" -> "+998901234567"; null if not an Uzbek number with a known code. */
+    /** "+998 90 123-45-67" -> "+998901234567"; null unless it is +998 and 9 digits. Any operator code is accepted (user asked: codes vary). */
     public static function phone(string $s): ?string {
         $d = preg_replace('/\D/', '', $s);
         if (strlen($d) === 9) $d = '998' . $d;
-        if (!preg_match('/^998(\d{2})(\d{7})$/', $d, $m) || !in_array($m[1], self::CODES, true) || preg_match('/^(\d)\1{6}$/', $m[2])) return null;
-        return '+' . $d;
+        return preg_match('/^998\d{9}$/', $d) ? '+' . $d : null;
     }
 
     /** Validates a POST array. Returns [lead, null] or [null, error code]. */

@@ -89,20 +89,18 @@
     oio.observe(odo);
   }
 
-  // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67". Codes match Lead::CODES.
-  var UZ_CODES = ['20', '33', '50', '55', '61', '62', '65', '66', '67', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '88', '90', '91', '93', '94', '95', '97', '98', '99'];
+  // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67".
   function digits(v) {
     var x = v.replace(/\D/g, '');
     if (x.length > 9 && x.slice(0, 3) === '998') x = x.slice(3); // pasted with the country code
     return x.slice(0, 9);
   }
-  function okPhone(x) { return x.length === 9 && UZ_CODES.indexOf(x.slice(0, 2)) > -1 && !/^\d\d(\d)\1{6}$/.test(x); }
+  function okPhone(x) { return x.length === 9; }
   d.querySelectorAll('input[name=phone]').forEach(function (i) {
     var f = i.closest('.lf__f');
     i.addEventListener('input', function () {
       var x = digits(i.value);
       i.value = [x.slice(0, 2), x.slice(2, 5), x.slice(5, 7), x.slice(7, 9)].filter(Boolean).join(' ');
-      f.classList.toggle('is-bad', x.length >= 2 && UZ_CODES.indexOf(x.slice(0, 2)) < 0);
       f.classList.toggle('is-good', okPhone(x));
     });
   });

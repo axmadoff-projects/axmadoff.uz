@@ -958,7 +958,34 @@ p{margin:0}
 .lf--quick .lf__pre,.lf--menu .lf__pre{left:22px;font-size:17px}
 .lf--quick .lf__in input,.lf--menu .lf__in input{padding-left:72px!important}
 .lf__in input{letter-spacing:.02em}
-.is-bad .lf__pre,.is-bad input{color:#e5484d}
-.is-bad input:not(:focus){border-color:#f1a9ab}
 .is-good .lf__pre{color:var(--green)}
 .hero__form:has(.lf.is-ok) .hero__note,.hero__form:has(.lf.is-err) .hero__note{visibility:hidden}
+/* pill forms success: field and button fold away, a green seal pops with a check, rings and sparks burst, then the thank-you slides in */
+.lf__ty{position:absolute;inset:0;display:flex;align-items:center;gap:14px;padding:0 22px;border-radius:inherit;pointer-events:none;visibility:hidden}
+.lf__tyc{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--green);box-shadow:0 12px 26px -10px rgba(14,159,85,.8);transform:scale(0)}
+.lf__tyc svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.lf__tyc::before,.lf__tyc::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);opacity:0}
+.lf__ty span{display:grid;gap:2px;line-height:1.25;clip-path:inset(0 100% 0 0)}
+.lf__ty b{font-size:16px;font-weight:800;color:var(--navy)}
+.lf__ty small{font-size:13px;color:var(--muted)}
+.lf--quick.is-ok,.lf--menu.is-ok{animation:tyBox .9s var(--ease) both}
+.lf--quick.is-ok>.lf__f,.lf--quick.is-ok>.lf__btn,.lf--menu.is-ok>.lf__f,.lf--menu.is-ok>.lf__btn{animation:tyOut .45s var(--ease) forwards}
+.lf--quick.is-ok::before,.lf--quick.is-ok::after{display:none}
+.is-ok>.lf__ty{visibility:visible}
+.is-ok>.lf__ty .lf__tyc{animation:tyPop .6s cubic-bezier(.3,1.6,.5,1) .35s forwards}
+.is-ok>.lf__ty .lf__tyc svg{animation:tyDraw .45s var(--ease) .75s forwards}
+.is-ok>.lf__ty .lf__tyc::before{animation:tyRing .9s var(--ease) .55s}
+.is-ok>.lf__ty .lf__tyc::after{animation:tyRing .9s var(--ease) .75s}
+.is-ok>.lf__ty span{animation:tyText .7s var(--ease) .8s forwards}
+.lf--quick.is-ok .lf__msg,.lf--menu.is-ok .lf__msg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* sparks: dots fly out from the seal */
+.lf__tyc i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--c);opacity:0}
+.is-ok>.lf__ty .lf__tyc i{animation:tySpark .8s var(--ease) .55s}
+@keyframes tyBox{0%{box-shadow:0 24px 50px -24px rgba(19,32,74,.45),0 0 0 1.5px var(--line)}50%{box-shadow:0 24px 50px -24px rgba(14,159,85,.45),0 0 0 2px var(--green),0 0 0 9px rgba(14,159,85,.12)}100%{box-shadow:0 24px 50px -24px rgba(14,159,85,.35),0 0 0 1.5px #bfe6cf}}
+@keyframes tyOut{to{opacity:0;transform:scale(.92);filter:blur(4px)}}
+@keyframes tyPop{to{transform:scale(1)}}
+@keyframes tyDraw{to{stroke-dashoffset:0}}
+@keyframes tyRing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@keyframes tyText{to{clip-path:inset(0 0 0 0)}}
+@keyframes tySpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.lf--quick.is-ok>.lf__f,.lf--quick.is-ok>.lf__btn,.lf--menu.is-ok>.lf__f,.lf--menu.is-ok>.lf__btn{animation:none;opacity:0}.is-ok>.lf__ty .lf__tyc,.is-ok>.lf__ty .lf__tyc svg,.is-ok>.lf__ty span{animation:none;transform:none;stroke-dashoffset:0;clip-path:none}.lf--quick.is-ok,.lf--menu.is-ok{animation:none}}
