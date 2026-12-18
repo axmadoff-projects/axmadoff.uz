@@ -89,22 +89,22 @@
     oio.observe(odo);
   }
 
-  // Years counter in the hero badge.
-  d.querySelectorAll('.js-count').forEach(function (el) {
-  
-  // Phone mask: "+998 90 123 45 67".
-  function fmtPhone(v) {
+  // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67". Codes match Lead::CODES.
+  var UZ_CODES = ['20', '33', '50', '55', '61', '62', '65', '66', '67', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '88', '90', '91', '93', '94', '95', '97', '98', '99'];
+  function digits(v) {
     var x = v.replace(/\D/g, '');
-    if (!x) return '';
-    if (x.slice(0, 6) === '998998') x = x.slice(3); // full number pasted after the "+998 " prefix
-    if (x.slice(0, 3) !== '998') x = '998' + x;
-    x = x.slice(0, 12);
-    return ('+998 ' + x.slice(3, 5) + ' ' + x.slice(5, 8) + ' ' + x.slice(8, 10) + ' ' + x.slice(10, 12)).replace(/\s+$/, '');
+    if (x.length > 9 && x.slice(0, 3) === '998') x = x.slice(3); // pasted with the country code
+    return x.slice(0, 9);
   }
-  d.querySelectorAll('input[type=tel]').forEach(function (i) {
-    i.addEventListener('focus', function () { if (!i.value) i.value = '+998 '; });
-    i.addEventListener('blur', function () { if (i.value.replace(/\D/g, '').length <= 3) i.value = ''; });
-    i.addEventListener('input', function () { i.value = fmtPhone(i.value) || i.value.replace(/[^+]/g, ''); });
+  function okPhone(x) { return x.length === 9 && UZ_CODES.indexOf(x.slice(0, 2)) > -1 && !/^\d\d(\d)\1{6}$/.test(x); }
+  d.querySelectorAll('input[name=phone]').forEach(function (i) {
+    var f = i.closest('.lf__f');
+    i.addEventListener('input', function () {
+      var x = digits(i.value);
+      i.value = [x.slice(0, 2), x.slice(2, 5), x.slice(5, 7), x.slice(7, 9)].filter(Boolean).join(' ');
+      f.classList.toggle('is-bad', x.length >= 2 && UZ_CODES.indexOf(x.slice(0, 2)) < 0);
+      f.classList.toggle('is-good', okPhone(x));
+    });
   });
 
   // Lead forms: send with fetch, animate busy / ok / error.
@@ -120,7 +120,7 @@
       e.preventDefault();
       if (f.classList.contains('is-busy') || f.classList.contains('is-ok')) return;
       var tel = f.querySelector('input[name=phone]');
-      if (tel.value.replace(/\D/g, '').length !== 12) { fail(f, 'phone'); tel.focus(); return; }
+      if (!okPhone(digits(tel.value))) { fail(f, 'phone'); tel.focus(); return; }
       f.classList.remove('is-err'); f.classList.add('is-busy'); f.querySelector('.lf__msg').textContent = '';
       fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
@@ -175,11 +175,7 @@
   }
 
   if (calm) return;
-    var to = +el.dataset.to, t0 = 0; el.textContent = '0';
-    setTimeout(function () { t0 = performance.now(); (function step(t) { var k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0); }, 1200);
-  });
 
-  if (calm) return;
 
   // Scroll parallax on service blobs (the reference moves its backgrounds with scroll).
   var sb = innerWidth > 900 ? d.querySelectorAll('[data-scroll]') : [], ticking = false;

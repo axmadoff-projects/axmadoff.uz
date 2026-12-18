@@ -64,6 +64,7 @@ require_once __DIR__ . '/../app/Lead.php';
 $tmp = sys_get_temp_dir() . '/axlead-' . getmypid();
 $L = new Lead($tmp);
 check(Lead::phone('+998 90 123-45-67') === '+998901234567' && Lead::phone('901234567') === '+998901234567' && Lead::phone('12345') === null, 'lead: phone normalised');
+check(Lead::phone('00 000 00 00') === null && Lead::phone('+998 12 345 67 89') === null && Lead::phone('99 777 77 77') === null && Lead::phone('71 200 30 40') === '+998712003040' && Lead::phone('33 123 45 67') === '+998331234567', 'lead: phone needs a real UZ code');
 $ok = ['csrf' => $L->token(), 'type' => 'quick', 'phone' => '+998 90 123 45 67', 'lang' => 'uz', 'website' => ''];
 check($L->validate($ok)[1] === null, 'lead: valid quick');
 check($L->validate(['csrf' => 'x'] + $ok)[1] === 'csrf', 'lead: bad csrf');

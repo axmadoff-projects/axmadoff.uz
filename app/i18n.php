@@ -166,7 +166,7 @@ return [
         'f_name' => 'Ismingiz',
         'f_phone' => 'Telefon raqam',
         'f_ok' => 'Rahmat! Arizangiz qabul qilindi, tez orada bog‘lanamiz.',
-        'f_err' => ['phone' => 'Raqamni tekshiring: +998 va 9 ta raqam.', 'name' => 'Ismni harflar bilan yozing.', 'rate' => 'Juda ko‘p urinish. Biroz kuting.', 'csrf' => 'Sahifani yangilang va qayta yuboring.', 'net' => 'Yuborib bo‘lmadi. Qayta urinib ko‘ring yoki Telegramga yozing.'],
+        'f_err' => ['phone' => 'Raqamni tekshiring: operator kodi va 7 ta raqam, masalan 90 123 45 67.', 'name' => 'Ismni harflar bilan yozing.', 'rate' => 'Juda ko‘p urinish. Biroz kuting.', 'csrf' => 'Sahifani yangilang va qayta yuboring.', 'net' => 'Yuborib bo‘lmadi. Qayta urinib ko‘ring yoki Telegramga yozing.'],
         'f_agree' => 'Yuborish orqali siz maxfiylik siyosatiga rozilik bildirasiz.',
 
         'ft_about' => 'Promo-saytlar, Telegram-botlar, CRM va mobil ilovalar. Hammasi AI bilan: g‘oyadan natijagacha, noldan 100% ishga tushirish.',
@@ -346,7 +346,7 @@ return [
         'f_name' => 'Ваше имя',
         'f_phone' => 'Номер телефона',
         'f_ok' => 'Спасибо! Заявка принята, скоро свяжемся.',
-        'f_err' => ['phone' => 'Проверьте номер: +998 и 9 цифр.', 'name' => 'Имя пишите буквами.', 'rate' => 'Слишком много попыток. Подождите немного.', 'csrf' => 'Обновите страницу и отправьте снова.', 'net' => 'Не удалось отправить. Попробуйте ещё раз или напишите в Telegram.'],
+        'f_err' => ['phone' => 'Проверьте номер: код оператора и 7 цифр, например 90 123 45 67.', 'name' => 'Имя пишите буквами.', 'rate' => 'Слишком много попыток. Подождите немного.', 'csrf' => 'Обновите страницу и отправьте снова.', 'net' => 'Не удалось отправить. Попробуйте ещё раз или напишите в Telegram.'],
         'f_agree' => 'Отправляя, вы соглашаетесь с политикой конфиденциальности.',
 
         'ft_about' => 'Промо-сайты, Telegram-боты, CRM и мобильные приложения. Всё с AI и под ключ.',

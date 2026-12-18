@@ -951,3 +951,14 @@ p{margin:0}
 .logo:hover .logo__mark{animation-duration:2.5s}
 .pre__mark .mk__s,.nf__o .mk__s{transform:none}
 @media (prefers-reduced-motion:reduce){.logo__mark,.is-loaded .mk__x,.is-loaded .mk__s{animation:none}.mk__s{transform:none}}
+/* phone field: fixed +998 prefix, 9 digits typed; red on unknown operator code, green when complete */
+.lf__in{position:relative;display:flex;align-items:center;width:100%;font-style:normal}
+.lf__pre{position:absolute;left:18px;z-index:1;font:700 16px Manrope,system-ui,sans-serif;color:var(--navy);pointer-events:none}
+.lf__in input{padding-left:66px!important;width:100%}
+.lf--quick .lf__pre,.lf--menu .lf__pre{left:22px;font-size:17px}
+.lf--quick .lf__in input,.lf--menu .lf__in input{padding-left:72px!important}
+.lf__in input{letter-spacing:.02em}
+.is-bad .lf__pre,.is-bad input{color:#e5484d}
+.is-bad input:not(:focus){border-color:#f1a9ab}
+.is-good .lf__pre{color:var(--green)}
+.hero__form:has(.lf.is-ok) .hero__note,.hero__form:has(.lf.is-err) .hero__note{visibility:hidden}

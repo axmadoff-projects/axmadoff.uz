@@ -40,7 +40,7 @@ function lead_form(string $type, string $btn, bool $name = false): string {
         . '<input type="hidden" name="type" value="' . $type . '"><input type="hidden" name="lang" value="' . $lang . '"><input type="hidden" name="csrf" value="' . $tok . '">'
         . '<input class="lf__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
     if ($name) $f .= '<label class="lf__f"><span>' . h($t['f_name']) . '</span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>';
-    $f .= '<label class="lf__f lf__f--tel"><span>' . h($t['f_phone']) . '</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" required></label>'
+    $f .= '<label class="lf__f lf__f--tel"><span>' . h($t['f_phone']) . '</span><i class="lf__in"><b class="lf__pre" aria-hidden="true">+998</b><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" required></i></label>'
         . '<button class="btn btn--glow lf__btn" type="submit"><span class="lf__t">' . h($btn) . '</span><svg class="lf__ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><i class="lf__spin" aria-hidden="true"></i></button>'
         . '<p class="lf__msg" role="status" aria-live="polite" data-ok="' . h($t['f_ok']) . '"></p></form>';
     return $f;
