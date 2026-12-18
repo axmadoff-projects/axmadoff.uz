@@ -676,3 +676,5 @@ p{margin:0}
 .hero__stats b span{font-size:inherit;color:inherit}
 .corner .mk{width:38px;height:38px}
 .corner .mk__a{stroke-width:2.8}
+.hero__h1{font-size:clamp(40px,4.7vw,72px)}
+.hero__line--2{white-space:nowrap}
