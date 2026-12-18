@@ -41,7 +41,6 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 ?>
 <main>
 <section class="hero" id="top">
-  <i class="deco deco--plus" data-depth="18"></i><i class="deco deco--ring" data-depth="-24"></i><i class="deco deco--dot" data-depth="30"></i>
   <div class="wrap hero__in">
     <div class="hero__txt">
       <p class="hero__kicker" data-in="1"><i></i><?= h($t['kicker']) ?></p>
@@ -63,8 +62,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
         <?php foreach ($t['demo'] as $k => $d): ?><button type="button" class="demo__chip<?= $k ? '' : ' is-on' ?>" aria-pressed="<?= $k ? 'false' : 'true' ?>" data-k="<?= $k ?>" data-name="<?= h($d[1]) ?>" style="--ac:<?= $d[4] ?>"><?= h($d[0]) ?></button><?php endforeach; ?>
       </div>
       <div class="demo__stage">
-        <div class="blob blob--hero" data-depth="-10"></div>
-        <div class="hero__char" data-depth="6"><?= ax_character() ?></div>
+        <div class="demo__who"><div class="blob blob--hero"></div><div class="hero__char"><?= ax_character() ?></div></div>
         <div class="demo__win" aria-hidden="true">
           <div class="demo__bar"><i></i><i></i><i></i><span>axmadoff.uz/misol</span></div>
           <?php foreach ($t['demo'] as $k => [$chip, $name, $head, $cards, $ac]): ?>
@@ -76,9 +74,9 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
           </div>
           <?php endforeach; ?>
         </div>
-        <ol class="demo__days" aria-hidden="true"><?php foreach ($t['demo_days'] as $k => $dd): ?><li style="--d:<?= $k ?>"><?= h($dd) ?></li><?php endforeach; ?></ol>
-        <p class="demo__lead" aria-hidden="true"><i><?= $svg('bot') ?></i><span><?= h($t['demo_lead']) ?> <b class="js-demo-name"><?= h($t['demo'][0][1]) ?></b></span></p>
       </div>
+      <ol class="demo__days" aria-hidden="true"><?php foreach ($t['demo_days'] as $k => $dd): [$day, $what] = explode(' · ', $dd); ?><li style="--d:<?= $k ?>"><i><?= $k + 1 ?></i><b><?= h($day) ?></b><span><?= h(rtrim($what, ' ✓')) ?></span></li><?php endforeach; ?></ol>
+      <p class="demo__lead" aria-hidden="true"><i><?= $svg('bot') ?></i><span><?= h($t['demo_lead']) ?> <b class="js-demo-name"><?= h($t['demo'][0][1]) ?></b></span></p>
       <p class="demo__note"><?= h($t['demo_note']) ?></p>
     </div>
   </div>
