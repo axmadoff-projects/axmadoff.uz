@@ -33,6 +33,8 @@ $ic = [
     'stats' => '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     'seo' => '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3M8.5 11h5M11 8.5v5"/>',
     'speed' => '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    'shield' => '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    'support' => '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 1.5-2 2.5-5 2.5"/>',
     'key' => '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
 ];
 $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k] . '</svg>';
@@ -62,27 +64,10 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
     </div>
   </div>
   <svg class="hero__wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110V72C260 30 470 40 600 62c40 7 52-8 66-30 26-40 82-40 108 0 14 22 26 37 66 30 130-22 340-32 600 10v38z"/></svg>
-  <a class="notch" href="#goya"><span><?= h($t['scroll']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
+  <a class="notch" href="#paket"><span><?= h($t['scroll']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
 </section>
 
 <div class="marq" aria-hidden="true"><div class="marq__track"><?php for ($r = 0; $r < 2; $r++): foreach ($t['marquee'] as $k => $w): ?><span class="marq__w<?= $k % 2 ? ' marq__w--o' : '' ?>"><?= h($w) ?></span><i class="marq__star">✦</i><?php endforeach; endfor; ?></div></div>
-
-<section class="sec goya" id="goya">
-  <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['gy_kicker']) ?></p><h2><?= h($t['gy_h']) ?></h2><p><?= h($t['gy_p']) ?></p></header>
-    <div class="goya__grid reveal">
-      <div class="goya__you">
-        <h3><?= h($t['gy_you']) ?></h3>
-        <ol><?php foreach ($t['gy_you_list'] as [$a, $b]): ?><li><b><?= h($a) ?></b><span><?= h($b) ?></span></li><?php endforeach; ?></ol>
-      </div>
-      <div class="goya__mid" aria-hidden="true"><i class="goya__line"></i><span class="goya__days"><b><?= $config['days'] ?></b><?= h($t['gy_mid']) ?></span><i class="goya__line"></i></div>
-      <div class="goya__we">
-        <h3><?= h($t['gy_we']) ?></h3>
-        <ul><?php foreach ($t['gy_we_list'] as $k => $li): ?><li style="--i:<?= $k ?>"><?= h($li) ?></li><?php endforeach; ?></ul>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section class="sec pk" id="paket">
   <div class="wrap">
@@ -103,49 +88,37 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
   </div>
 </section>
 
-<section class="svcs" id="xizmatlar">
-  <div class="wrap"><header class="sh reveal"><p class="kicker"><?= h($t['sv_kicker']) ?></p><h2><?= h($t['sv_h']) ?></h2><p><?= h($t['sv_p']) ?></p></header></div>
-  <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
-  <article class="svc<?= $i % 2 ? ' svc--rev' : '' ?>">
-    <div class="wrap svc__in">
-      <div class="svc__art reveal tilt">
-        <div class="blob blob--<?= $i + 1 ?>" data-scroll="<?= $i % 2 ? -1 : 1 ?>"></div>
-        <?php if ($key === 'site'): ?>
-          <div class="laptop"><div class="laptop__screen"><?= $shot('work-kurstoday.webp', 800, 500) ?></div><div class="laptop__base"></div></div>
-          <div class="phone phone--sm"><?= $shot('work-kurstoday-m.webp', 300, 615) ?></div>
-        <?php elseif ($key === 'crm'): ?>
-          <div class="crm" aria-hidden="true">
-            <div class="crm__side"><i></i><i></i><i></i><i></i></div>
-            <div class="crm__main">
-              <div class="crm__kpis"><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div>
-              <div class="crm__chart"><?php foreach ([40, 62, 48, 75, 58, 88, 70, 96] as $hgt): ?><i style="--h:<?= $hgt ?>%"></i><?php endforeach; ?></div>
-              <div class="crm__rows"><i></i><i></i><i></i></div>
-            </div>
-          </div>
-        <?php elseif ($key === 'bot'): ?>
-          <div class="phone phone--chat" aria-hidden="true">
-            <div class="chat">
-              <div class="chat__head"><span class="logo__mark"><?= ax_mark() ?></span><b>Axmadoff bot</b></div>
-              <p class="msg msg--in"><?= $lang === 'ru' ? 'Новая заявка с сайта' : 'Saytdan yangi ariza' ?></p>
-              <p class="msg msg--in msg--card"><i></i><i></i><i></i></p>
-              <p class="msg msg--out"><?= $lang === 'ru' ? 'Пост опубликован в канале' : 'Post kanalga chiqdi' ?></p>
-              <p class="msg msg--in msg--typing"><i></i><i></i><i></i></p>
-            </div>
-          </div>
-        <?php else: ?>
-          <div class="phone phone--tilt"><?= $shot('work-arzonbek-m.webp', 300, 615) ?></div>
-          <div class="phone phone--tilt2" aria-hidden="true"><div class="app"><i></i><i></i><i></i><i></i><b></b></div></div>
-        <?php endif; ?>
+<section class="sec yr" id="bonus">
+  <div class="wrap">
+    <div class="yr__card reveal">
+      <i class="yr__glow" aria-hidden="true"></i>
+      <header class="yr__head">
+        <span class="yr__badge"><b><?= h($t['yr_term']) ?></b></span>
+        <div><p class="kicker"><?= h($t['yr_kicker']) ?></p><h2><?= h($t['yr_h']) ?></h2><p><?= h($t['yr_p']) ?></p></div>
+      </header>
+      <ul class="yr__list">
+        <?php foreach ($t['yr'] as $k => [$key, $name, $text]): ?><li style="--i:<?= $k ?>"><span class="yr__ic"><?= $svg($key) ?></span><h3><?= h($name) ?> <small><?= h($t['yr_term']) ?></small></h3><p><?= h($text) ?></p></li><?php endforeach; ?>
+      </ul>
+      <p class="yr__note"><?= h($t['yr_note']) ?></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec goya" id="goya">
+  <div class="wrap">
+    <header class="sh reveal"><p class="kicker"><?= h($t['gy_kicker']) ?></p><h2><?= h($t['gy_h']) ?></h2><p><?= h($t['gy_p']) ?></p></header>
+    <div class="goya__grid reveal">
+      <div class="goya__you">
+        <h3><?= h($t['gy_you']) ?></h3>
+        <ol><?php foreach ($t['gy_you_list'] as [$a, $b]): ?><li><b><?= h($a) ?></b><span><?= h($b) ?></span></li><?php endforeach; ?></ol>
       </div>
-      <div class="svc__txt reveal">
-        <span class="svc__ic"><?= $svg($key) ?></span>
-        <h3 class="svc__h"><?= h($name) ?> <em class="ai-tag"><?= h($t['svc_ai']) ?></em></h3>
-        <ul class="tags"><?php foreach ($tags as $tag): ?><li><?= h($tag) ?></li><?php endforeach; ?></ul>
-        <p><?= h($text) ?></p>
+      <div class="goya__mid" aria-hidden="true"><i class="goya__line"></i><span class="goya__days"><b><?= $config['days'] ?></b><?= h($t['gy_mid']) ?></span><i class="goya__line"></i></div>
+      <div class="goya__we">
+        <h3><?= h($t['gy_we']) ?></h3>
+        <ul><?php foreach ($t['gy_we_list'] as $k => $li): ?><li style="--i:<?= $k ?>"><?= h($li) ?></li><?php endforeach; ?></ul>
       </div>
     </div>
-  </article>
-  <?php endforeach; ?>
+  </div>
 </section>
 
 <section class="sec works" id="ishlar">
@@ -232,6 +205,51 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
       <p class="quiz__agree"><?= h($t['f_agree']) ?></p>
     </form>
   </div>
+</section>
+
+<section class="svcs" id="xizmatlar">
+  <div class="wrap"><header class="sh reveal"><p class="kicker"><?= h($t['sv_kicker']) ?></p><h2><?= h($t['sv_h']) ?></h2><p><?= h($t['sv_p']) ?></p></header></div>
+  <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
+  <article class="svc<?= $i % 2 ? ' svc--rev' : '' ?>">
+    <div class="wrap svc__in">
+      <div class="svc__art reveal tilt">
+        <div class="blob blob--<?= $i + 1 ?>" data-scroll="<?= $i % 2 ? -1 : 1 ?>"></div>
+        <?php if ($key === 'site'): ?>
+          <div class="laptop"><div class="laptop__screen"><?= $shot('work-kurstoday.webp', 800, 500) ?></div><div class="laptop__base"></div></div>
+          <div class="phone phone--sm"><?= $shot('work-kurstoday-m.webp', 300, 615) ?></div>
+        <?php elseif ($key === 'crm'): ?>
+          <div class="crm" aria-hidden="true">
+            <div class="crm__side"><i></i><i></i><i></i><i></i></div>
+            <div class="crm__main">
+              <div class="crm__kpis"><span><i></i><b></b></span><span><i></i><b></b></span><span><i></i><b></b></span></div>
+              <div class="crm__chart"><?php foreach ([40, 62, 48, 75, 58, 88, 70, 96] as $hgt): ?><i style="--h:<?= $hgt ?>%"></i><?php endforeach; ?></div>
+              <div class="crm__rows"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        <?php elseif ($key === 'bot'): ?>
+          <div class="phone phone--chat" aria-hidden="true">
+            <div class="chat">
+              <div class="chat__head"><span class="logo__mark"><?= ax_mark() ?></span><b>Axmadoff bot</b></div>
+              <p class="msg msg--in"><?= $lang === 'ru' ? 'Новая заявка с сайта' : 'Saytdan yangi ariza' ?></p>
+              <p class="msg msg--in msg--card"><i></i><i></i><i></i></p>
+              <p class="msg msg--out"><?= $lang === 'ru' ? 'Пост опубликован в канале' : 'Post kanalga chiqdi' ?></p>
+              <p class="msg msg--in msg--typing"><i></i><i></i><i></i></p>
+            </div>
+          </div>
+        <?php else: ?>
+          <div class="phone phone--tilt"><?= $shot('work-arzonbek-m.webp', 300, 615) ?></div>
+          <div class="phone phone--tilt2" aria-hidden="true"><div class="app"><i></i><i></i><i></i><i></i><b></b></div></div>
+        <?php endif; ?>
+      </div>
+      <div class="svc__txt reveal">
+        <span class="svc__ic"><?= $svg($key) ?></span>
+        <h3 class="svc__h"><?= h($name) ?> <em class="ai-tag"><?= h($t['svc_ai']) ?></em></h3>
+        <ul class="tags"><?php foreach ($tags as $tag): ?><li><?= h($tag) ?></li><?php endforeach; ?></ul>
+        <p><?= h($text) ?></p>
+      </div>
+    </div>
+  </article>
+  <?php endforeach; ?>
 </section>
 
 <section class="sec me" id="men">

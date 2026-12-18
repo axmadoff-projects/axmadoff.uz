@@ -43,7 +43,7 @@ function gate(array $config, string $lang): void {
 <div class="g-bg" aria-hidden="true"><i class="g-b g-b1"></i><i class="g-b g-b2"></i><i class="g-b g-b3"></i><i class="g-grid"></i></div>
 <a class="g-lang" href="<?= $ru ? '/' : '/ru/' ?>"><?= $T['other'] ?></a>
 <main class="g">
-  <div class="g-logo"><span><svg viewBox="0 0 24 24" width="62%" height="62%" aria-hidden="true"><path d="M5.5 19.5 11 4.8l5.5 14.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.3" y="13" width="5.4" height="2.4" rx="1.2" fill="#fff"/><path d="M19 2.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#fff"/></svg></span>axmadoff</div>
+  <div class="g-logo"><span><svg viewBox="0 0 24 24" width="62%" height="62%" aria-hidden="true"><path d="M5.6 19.4 11.2 4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M11.2 4.6l5.4 14.8" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round"/><rect x="8.3" y="13" width="5.4" height="2.4" rx="1.2" fill="#fff"/><path d="M19 2.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#fff"/></svg></span>axmadoff</div>
   <p class="g-kick"><i></i><?= h($T['t']) ?></p>
   <h1><?= h($T['h']) ?></h1>
   <p class="g-p"><?= h($T['p']) ?></p>

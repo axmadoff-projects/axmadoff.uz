@@ -18,7 +18,7 @@ function tg_href(string $fallback = '#aloqa'): string {
 
 /** Brand mark: an "A" whose crossbar is a blinking code cursor, with an AI spark. White strokes on the gradient tile from CSS. */
 function ax_mark(): string {
-    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M5.5 19.5 11 4.8l5.5 14.7" pathLength="40"/><rect class="mk__cur" x="8.3" y="13" width="5.4" height="2.4" rx="1.2"/><path class="mk__spark" d="M19 2.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z"/></svg>';
+    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a mk__a--l" d="M5.6 19.4 11.2 4.6" pathLength="20"/><path class="mk__a mk__a--r" d="M11.2 4.6l5.4 14.8" pathLength="20"/><rect class="mk__cur" x="8.4" y="13" width="5.6" height="2.3" rx="1.15"/><path class="mk__spark" d="M19.2 2.4l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z"/></svg>';
 }
 
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
@@ -86,7 +86,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
   <button class="rail__btn js-menu" type="button" aria-controls="menu" aria-expanded="false"><span class="rail__word"><?= h($t['menu']) ?></span><span class="burger"><i></i></span></button>
 </aside>
 <header class="top">
-  <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span>axmadoff</a>
+  <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
   <a class="top__tg" href="<?= h(tg_href(page_url($lang, '') . '#aloqa')) ?>"<?= $config['telegram'] !== '' ? ' target="_blank" rel="noopener"' : '' ?>>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><span><b>Telegram</b><small><?= h($t['cta']) ?></small></span></a>
   <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
@@ -130,7 +130,7 @@ function page_foot(): void {
     </div>
     <div class="ft__grid">
       <div class="ft__brand">
-        <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">axmadoff</span></a>
+        <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
         <p><?= h($t['ft_about']) ?></p>
       </div>
       <nav class="ft__col" aria-label="<?= h($t['ft_nav']) ?>"><b><?= h($t['ft_nav']) ?></b>

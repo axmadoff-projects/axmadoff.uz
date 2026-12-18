@@ -52,7 +52,7 @@ check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn'
 
 $home = render('/')[1];
 check(substr_count($home, 'class="lf lf--') === 3 && str_contains($home, 'js-quiz'), 'home: 3 lead forms + brief quiz');
-check(substr_count($home, '<details class="fq"') === 6, 'home: 6 FAQ items');
+check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 
 // Lead validation (no network: telegram.json is absent in tests).
