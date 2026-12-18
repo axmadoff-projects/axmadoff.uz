@@ -937,3 +937,17 @@ p{margin:0}
 .hero__inc+.hero__lead{margin-top:16px}
 @media (max-width:600px){.hero__inc{grid-template-columns:repeat(2,max-content);gap:6px;margin-top:14px}.hero__inc li{font-size:12px;padding:5px 10px}}
 @media (min-width:901px) and (max-height:820px){.hero{padding:96px 0 36px}.hero__kicker{margin-bottom:12px}.hero__lead{margin-bottom:14px}.hero__price{margin-bottom:18px}.hero__stats{margin-top:22px}}
+/* v8 logo: colour tile that slowly drifts violet->blue->cyan, cursor crossbar pulse, AI spark twinkle */
+.logo__mark{background:linear-gradient(135deg,#1b2766,#4f45dc 48%,#00a8c6);background-size:240% 240%;animation:tile 9s ease-in-out infinite alternate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 10px 22px -12px rgba(79,69,220,.8)}
+@keyframes tile{from{background-position:0% 0%}to{background-position:100% 100%}}
+.mk{overflow:visible}
+.mk__x{stroke:#fff}
+.is-loaded .mk__x{animation:xpulse 2.4s ease-in-out 2s infinite}
+@keyframes xpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mk__s{fill:#fff;stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.is-loaded .mk__s{animation:spark 3.2s var(--ease) 1.6s infinite}
+@keyframes spark{0%{transform:scale(0) rotate(0)}12%{transform:scale(1.15) rotate(45deg)}24%,70%{transform:scale(1) rotate(90deg)}82%,100%{transform:scale(0) rotate(135deg)}}
+.logo__txt small b{font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo:hover .logo__mark{animation-duration:2.5s}
+.pre__mark .mk__s,.nf__o .mk__s{transform:none}
+@media (prefers-reduced-motion:reduce){.logo__mark,.is-loaded .mk__x,.is-loaded .mk__s{animation:none}.mk__s{transform:none}}

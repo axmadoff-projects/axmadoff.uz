@@ -18,7 +18,7 @@ function tg_href(string $fallback = '#aloqa'): string {
 
 /** Brand mark: strict geometric "A" on a navy tile; CSS draws it in and runs a thin gradient scan line along the tile. */
 function ax_mark(): string {
-    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20 12 3.9 19.4 20" pathLength="20"/><path class="mk__x" d="M8.1 14.4h7.8"/></svg>';
+    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20 12 3.9 19.4 20" pathLength="20"/><path class="mk__x" d="M8.1 14.4h7.8"/><path class="mk__s" d="M20 1.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
 }
 
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
@@ -83,7 +83,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <div class="pre" aria-hidden="true"><span class="pre__mark"><?= ax_mark() ?></span></div>
 <header class="hd">
   <div class="hd__in">
-    <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
+    <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>
     <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>">
       <?php foreach (['paket', 'bonus', 'ishlar', 'jarayon', 'savollar'] as $id): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>" data-spy="<?= $id ?>"><?= h($t['nav'][$id]) ?></a><?php endforeach; ?>
       <i class="hd__ink" aria-hidden="true"></i>
@@ -132,7 +132,7 @@ function page_foot(): void {
     </div>
     <div class="ft__grid">
       <div class="ft__brand">
-        <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small>AI studio</small></span></a>
+        <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>
         <p><?= h($t['ft_about']) ?></p>
       </div>
       <nav class="ft__col" aria-label="<?= h($t['ft_nav']) ?>"><b><?= h($t['ft_nav']) ?></b>

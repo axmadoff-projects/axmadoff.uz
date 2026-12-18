@@ -53,9 +53,6 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
         <div class="hero__cta"><?= lead_form('quick', $t['quick_btn']) ?><?php if ($config['telegram'] !== ''): ?><a class="hero__tg" href="<?= h($config['telegram']) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><?= h($t['tg_btn']) ?></a><?php endif; ?></div>
         <p class="hero__note"><?= h($t['quick_note']) ?></p>
       </div>
-      <ul class="hero__stats" data-in="6">
-        <?php foreach ($t['stats'] as [$n, $l]): ?><li><b><?= strtr(h(tx(str_replace('{years}', '#Y#', $n))), ['#Y#' => '<span class="js-count" data-to="' . $years . '">' . $years . '</span>']) ?></b><span><?= h($l) ?></span></li><?php endforeach; ?>
-      </ul>
     </div>
     <div class="hero__demo js-demo" data-in="3">
       <p class="demo__lbl"><?= h($t['demo_label']) ?></p>
