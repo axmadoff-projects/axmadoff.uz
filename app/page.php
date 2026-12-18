@@ -46,6 +46,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
       <p class="hero__kicker" data-in="1"><i></i><?= h($t['kicker']) ?></p>
       <p class="hero__tag" data-in="1"><?= h($t['tagline']) ?></p>
       <h1 class="hero__h1"><?php foreach ($t['h1'] as $r => $line): $line = tx($line); ?><span class="hero__line<?= $r ? ' hero__line--2' : '' ?>"><?php if ($r): ?><span class="wd"><span class="ch" style="--i:6"><?= h($line) ?></span></span><?php else: foreach (preg_split('/(\s)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $w): ?><?= trim($w) === '' ? ' ' : '<span class="wd"><span class="ch" style="--i:' . $k . '">' . h($w) . '</span></span>' ?><?php endforeach; endif; ?></span><?php endforeach; ?></h1>
+      <ul class="hero__inc" data-in="4"><?php foreach ($t['h1_inc'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
       <p class="hero__lead" data-in="4"><?= h(tx($t['lead'])) ?></p>
       <p class="hero__price" data-in="4"><b><?= money($config['price']) ?> <?= h($t['sum']) ?></b><span><?= h($t['price_note']) ?></span></p>
       <div class="hero__form" data-in="5">
