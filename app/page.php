@@ -67,6 +67,17 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
   <a class="notch" href="#paket"><span><?= h($t['scroll']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
 </section>
 
+<section class="ai" aria-labelledby="ai-h">
+  <div class="wrap"><header class="sh sh--sm reveal"><p class="kicker"><?= h($t['ai_kicker']) ?></p><h2 id="ai-h"><?= h($t['ai_h']) ?></h2><p><?= h($t['ai_p']) ?></p></header></div>
+  <?php // Model names as text badges: official logos are trademarks, so no logo files. shortcut: list is hardcoded, move to config if it changes often.
+  $models = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Llama', 'Mistral', 'Qwen', 'Copilot', 'Midjourney'];
+  foreach ([1, -1] as $row): ?>
+  <div class="ai__row<?= $row < 0 ? ' ai__row--rev' : '' ?>" aria-hidden="<?= $row < 0 ? 'true' : 'false' ?>"><div class="ai__track">
+    <?php for ($r = 0; $r < 2; $r++): foreach (($row < 0 ? array_reverse($models) : $models) as $k => $m): ?><span class="ai__m"<?= $r ? ' aria-hidden="true"' : '' ?>><i style="--h:<?= ($k * 37) % 360 ?>"><?= h(mb_substr($m, 0, 1)) ?></i><?= h($m) ?></span><?php endforeach; endfor; ?>
+  </div></div>
+  <?php endforeach; ?>
+</section>
+
 <section class="sec pk" id="paket">
   <div class="wrap">
     <header class="sh reveal"><p class="kicker"><?= h($t['pk_kicker']) ?></p><h2><?= h($t['pk_h']) ?></h2><p><?= h($t['pk_p']) ?></p></header>
@@ -133,9 +144,17 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 <section class="sec steps-sec" id="jarayon">
   <div class="wrap">
     <header class="sh reveal"><p class="kicker"><?= h($t['st_kicker']) ?></p><h2><?= h(tx($t['st_h'])) ?></h2><p><?= h($t['st_p']) ?></p></header>
-    <ol class="steps reveal">
-      <?php foreach ($t['st'] as $k => [$day, $name, $text]): ?>
-      <li style="--i:<?= $k ?>"><span class="steps__dot"><?= $k + 1 ?></span><span class="steps__day"><?= h($day) ?></span><h3><?= h($name) ?></h3><p><?= h($text) ?></p></li>
+    <ol class="tl reveal">
+      <?php foreach ($t['st'] as $k => [$day, $name, $items, $you, $res]): ?>
+      <li class="tl__i" style="--i:<?= $k ?>">
+        <span class="tl__dot"><?= $k < 3 ? $k + 1 : '✓' ?></span>
+        <div class="tl__card">
+          <span class="tl__day"><?= h($day) ?></span>
+          <h3><?= h($name) ?></h3>
+          <ul class="tl__list"><?php foreach ($items as $it): ?><li><?= h($it) ?></li><?php endforeach; ?></ul>
+          <dl class="tl__meta"><div><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd></div><div class="tl__res"><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></div></dl>
+        </div>
+      </li>
       <?php endforeach; ?>
     </ol>
   </div>
@@ -148,13 +167,15 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
       <h2><?= h($t['bf_h']) ?></h2>
       <p><?= h($t['bf_p']) ?></p>
       <ul class="ticks"><?php foreach ($t['bf_list'] as $li): ?><li><?= h($li) ?></li><?php endforeach; ?></ul>
+      <p class="brief__ah"><?= h($t['bf_after_h']) ?></p>
+      <ol class="brief__after"><?php foreach ($t['bf_after'] as [$a, $b]): ?><li><b><?= h($a) ?></b><span><?= h($b) ?></span></li><?php endforeach; ?></ol>
     </div>
     <form class="quiz js-lead js-quiz reveal" action="/api/lead.php" method="post" novalidate>
       <input type="hidden" name="type" value="brief"><input type="hidden" name="lang" value="<?= $lang ?>"><input type="hidden" name="csrf" value="<?= (new Lead($config['storage']))->token() ?>">
       <input class="lf__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="quiz__top">
         <svg class="quiz__ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="quiz__arc" cx="22" cy="22" r="19" pathLength="100"/></svg>
-        <span class="quiz__n"><?= h($t['bf_step']) ?> <b class="js-qn">1</b> / 4</span>
+        <span class="quiz__n"><?= h($t['bf_step']) ?> <b class="js-qn">1</b> / 5</span>
       </div>
       <fieldset class="quiz__st is-on">
         <legend><?= h($t['bf_q'][0]) ?></legend>
@@ -166,12 +187,17 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
       </fieldset>
       <fieldset class="quiz__st">
         <legend><?= h($t['bf_q'][2]) ?></legend>
-        <div class="opts opts--3"><?php foreach ($t['bf_when'] as $v => $l): ?><label class="opt"><input type="radio" name="when" value="<?= $v ?>" required><span><?= h($l) ?></span></label><?php endforeach; ?></div>
+        <div class="opts opts--3"><?php foreach ($t['bf_has'] as $v => $l): ?><label class="opt"><input type="radio" name="has" value="<?= $v ?>" required><span><?= h($l) ?></span></label><?php endforeach; ?></div>
       </fieldset>
       <fieldset class="quiz__st">
         <legend><?= h($t['bf_q'][3]) ?></legend>
-        <label class="lf__f"><span><?= h($t['f_name']) ?></span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>
-        <label class="lf__f lf__f--tel"><span><?= h($t['f_phone']) ?></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" required></label>
+        <div class="opts opts--3"><?php foreach ($t['bf_when'] as $v => $l): ?><label class="opt"><input type="radio" name="when" value="<?= $v ?>" required><span><?= h($l) ?></span></label><?php endforeach; ?></div>
+      </fieldset>
+      <fieldset class="quiz__st">
+        <legend><?= h($t['bf_q'][4]) ?></legend>
+        <label class="lf__f"><span><?= h($t['bf_note']) ?></span><textarea name="note" maxlength="500" rows="2" placeholder="<?= h($t['bf_note_ph']) ?>"></textarea></label>
+        <div class="lf__row"><label class="lf__f"><span><?= h($t['f_name']) ?></span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>
+        <label class="lf__f lf__f--tel"><span><?= h($t['f_phone']) ?></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" required></label></div>
       </fieldset>
       <div class="quiz__done" aria-hidden="true">
         <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 22-24"/></svg>
@@ -206,11 +232,15 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 </section>
 
 <section class="sec faq" id="savollar">
-  <div class="wrap wrap--narrow">
-    <header class="sh reveal"><p class="kicker"><?= h($t['fq_kicker']) ?></p><h2><?= h($t['fq_h']) ?></h2></header>
-    <div class="faq__list reveal">
-      <?php foreach ($t['fq'] as $k => [$q, $a]): ?>
-      <details class="fq"<?= $k === 0 ? ' open' : '' ?>><summary><span><?= h(tx($q)) ?></span><i aria-hidden="true"></i></summary><div class="fq__a"><p><?= h(tx($a)) ?></p></div></details>
+  <div class="wrap">
+    <header class="sh reveal"><p class="kicker"><?= h($t['fq_kicker']) ?></p><h2><?= h($t['fq_h']) ?></h2><p><?= h($t['fq_p']) ?></p></header>
+    <div class="faq__grid">
+      <?php foreach (array_chunk($t['fq'], (int) ceil(count($t['fq']) / 2)) as $c => $col): ?>
+      <div class="faq__col">
+        <?php foreach ($col as $k => [$q, $a]): $n = $c * (int) ceil(count($t['fq']) / 2) + $k + 1; ?>
+        <details class="fq reveal" style="--i:<?= $k ?>"<?= $n === 1 ? ' open' : '' ?>><summary><span class="fq__n"><?= sprintf('%02d', $n) ?></span><span class="fq__q"><?= h(tx($q)) ?></span><i aria-hidden="true"></i></summary><div class="fq__a"><p><?= h(tx($a)) ?></p></div></details>
+        <?php endforeach; ?>
+      </div>
       <?php endforeach; ?>
     </div>
   </div>

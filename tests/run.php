@@ -52,7 +52,7 @@ check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn'
 
 $home = render('/')[1];
 check(substr_count($home, 'class="lf lf--') === 3 && str_contains($home, 'js-quiz'), 'home: 3 lead forms + brief quiz');
-check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
+check(substr_count($home, '<details class="fq ') === 8, 'home: 8 FAQ items');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 
 // Lead validation (no network: telegram.json is absent in tests).
@@ -66,7 +66,9 @@ check($L->validate(['csrf' => 'x'] + $ok)[1] === 'csrf', 'lead: bad csrf');
 check($L->validate(['website' => 'http://spam'] + $ok)[1] === 'spam', 'lead: honeypot');
 check($L->validate(['name' => '<script>'] + $ok)[1] === 'name', 'lead: name whitelist');
 check($L->validate(['type' => 'brief'] + $ok)[1] === 'brief', 'lead: brief needs answers');
-check($L->validate(['type' => 'brief', 'biz' => 'shop', 'when' => 'now', 'need' => ['site', 'evil']] + $ok)[0]['need'] === ['site'], 'lead: brief needs filtered');
+$br = ['type' => 'brief', 'biz' => 'shop', 'when' => 'now', 'has' => 'social', 'need' => ['site', 'evil'], 'note' => "Gul\ndo‘koni"] + $ok;
+check(($L->validate($br)[0]['need'] ?? null) === ['site'] && $L->validate($br)[0]['note'] === 'Gul do‘koni', 'lead: brief needs filtered, note cleaned');
+check($L->validate(['has' => 'x'] + $br)[1] === 'brief' && $L->validate(['note' => str_repeat('a', 501)] + $br)[1] === 'brief', 'lead: brief has/note checked');
 for ($i = 0; $i < 5; $i++) $L->allow('198.51.100.1');
 check(!$L->allow('198.51.100.1'), 'lead: rate limit');
 exec('rm -rf ' . escapeshellarg($tmp));

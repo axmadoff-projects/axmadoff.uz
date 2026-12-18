@@ -7,6 +7,7 @@ final class Lead {
     const BIZ = ['shop', 'service', 'edu', 'food', 'med', 'other'];
     const NEED = ['site', 'bot', 'channel', 'crm', 'app'];
     const WHEN = ['now', 'week', 'later'];
+    const HAS = ['none', 'social', 'site'];
 
     public function __construct(private string $storage) {}
 
@@ -44,8 +45,10 @@ final class Lead {
             $biz = (string) ($in['biz'] ?? '');
             $need = array_values(array_intersect(self::NEED, (array) ($in['need'] ?? [])));
             $when = (string) ($in['when'] ?? '');
-            if (!in_array($biz, self::BIZ, true) || !in_array($when, self::WHEN, true)) return [null, 'brief'];
-            $lead += ['biz' => $biz, 'need' => $need, 'when' => $when];
+            $has = (string) ($in['has'] ?? '');
+            $note = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($in['note'] ?? '')));
+            if (!in_array($biz, self::BIZ, true) || !in_array($when, self::WHEN, true) || !in_array($has, self::HAS, true) || mb_strlen($note) > 500) return [null, 'brief'];
+            $lead += ['biz' => $biz, 'need' => $need, 'has' => $has, 'when' => $when, 'note' => $note];
         }
         return [$lead, null];
     }
@@ -75,7 +78,7 @@ final class Lead {
         $cfg = json_decode((string) @file_get_contents($this->storage . '/telegram.json'), true);
         if (!is_array($cfg) || empty($cfg['token']) || empty($cfg['chat'])) return;
         $lines = ['Yangi ariza (' . $lead['type'] . ')', $lead['name'] !== '' ? 'Ism: ' . $lead['name'] : null, 'Tel: ' . $lead['phone']];
-        foreach (['biz', 'when'] as $k) if (isset($lead[$k])) $lines[] = $k . ': ' . $lead[$k];
+        foreach (['biz', 'has', 'when', 'note'] as $k) if (!empty($lead[$k])) $lines[] = $k . ': ' . $lead[$k];
         if (!empty($lead['need'])) $lines[] = 'need: ' . implode(', ', $lead['need']);
         $ch = curl_init('https://api.telegram.org/bot' . rawurlencode((string) $cfg['token']) . '/sendMessage');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => ['chat_id' => (string) $cfg['chat'], 'text' => implode("\n", array_filter($lines))],
