@@ -1,79 +1,76 @@
 <?php
-/** Axmadoff character: flat-3D illustration drawn after the owner's photo (dark hair, navy suit, white shirt). Inline SVG so CSS can animate it. */
+/** Axmadoff character: an IT guy in a navy zip hoodie, drawn after the owner's photos (round face, short dark hair brushed up). Inline SVG so CSS can animate it. */
 function ax_character(string $cls = 'char'): string {
+    static $n = 0;
+    $p = 'ax' . ++$n; // unique gradient ids when the character is drawn twice on a page
     return <<<SVG
 <svg class="$cls" viewBox="0 0 400 460" role="img" aria-label="Axmadoff">
   <defs>
-    <linearGradient id="axSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cfae"/><stop offset="1" stop-color="#e8b08b"/></linearGradient>
-    <linearGradient id="axSkinS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9976f"/><stop offset="1" stop-color="#e5a985"/></linearGradient>
-    <linearGradient id="axHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#17100d"/></linearGradient>
-    <linearGradient id="axSuit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a78"/><stop offset=".55" stop-color="#1b2550"/><stop offset="1" stop-color="#121a3a"/></linearGradient>
-    <linearGradient id="axLapel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34458c"/><stop offset="1" stop-color="#1d2858"/></linearGradient>
-    <linearGradient id="axRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7167f2" stop-opacity=".0"/><stop offset="1" stop-color="#00c9d6" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="{$p}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c9a6"/><stop offset="1" stop-color="#e2a57f"/></linearGradient>
+    <linearGradient id="{$p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf8d68"/><stop offset="1" stop-color="#dda07b"/></linearGradient>
+    <linearGradient id="{$p}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a20"/><stop offset="1" stop-color="#140d0a"/></linearGradient>
+    <linearGradient id="{$p}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3d7a"/><stop offset=".6" stop-color="#1c2856"/><stop offset="1" stop-color="#131b3d"/></linearGradient>
+    <linearGradient id="{$p}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243267"/><stop offset="1" stop-color="#18224a"/></linearGradient>
+    <linearGradient id="{$p}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9eef7"/><stop offset="1" stop-color="#c5cfe0"/></linearGradient>
+    <linearGradient id="{$p}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7167f2"/><stop offset="1" stop-color="#00c9d6"/></linearGradient>
   </defs>
   <g class="char__body">
-    <!-- suit -->
-    <path d="M38 460c4-62 26-104 74-122 22-8 48-14 62-20h52c14 6 40 12 62 20 48 18 70 60 74 122z" fill="url(#axSuit)"/>
-    <path d="M362 460c-4-62-26-104-74-122-10-4-20-7-30-10l40 132z" fill="url(#axRim)"/>
-    <!-- shirt -->
-    <path d="M168 318h64l-6 30-26 112-26-112z" fill="#f4f7fc"/>
-    <path d="M200 372l-9 88h18z" fill="#dfe6f2"/>
-    <!-- collar -->
-    <path d="M170 312l30 34-20 24-22-40z" fill="#fff"/>
-    <path d="M230 312l-30 34 20 24 22-40z" fill="#eef2f9"/>
-    <!-- lapels -->
-    <path d="M160 322l20 50-16 8 36 80H112c10-48 26-104 48-138z" fill="url(#axLapel)"/>
-    <path d="M240 322l-20 50 16 8-36 80h88c-10-48-26-104-48-138z" fill="url(#axLapel)"/>
-    <path d="M150 330l-10 30 14 4" fill="none" stroke="#0f1633" stroke-opacity=".35" stroke-width="2"/>
-    <rect x="262" y="392" width="30" height="5" rx="2.5" fill="#0f1633" opacity=".35"/>
+    <!-- hoodie body -->
+    <path d="M34 460c2-60 22-102 66-122 26-12 56-18 74-24h52c18 6 48 12 74 24 44 20 64 62 66 122z" fill="url(#{$p}c)"/>
+    <!-- hood lying around the neck -->
+    <path d="M128 318c8-22 36-36 72-36s64 14 72 36c4 14-2 28-14 34-16-14-36-20-58-20s-42 6-58 20c-12-6-18-20-14-34z" fill="url(#{$p}k)"/>
+    <!-- shirt collar (light blue, like the photo) -->
+    <path d="M172 312l28 30 28-30 6 22-34 28-34-28z" fill="#a9c3ec"/>
+    <path d="M186 330l14 14 14-14v20l-14 12-14-12z" fill="#dbe7fb"/>
+    <!-- zip and drawstrings -->
+    <path d="M200 362v98" stroke="#0e1530" stroke-width="3"/>
+    <rect x="195" y="372" width="10" height="16" rx="3" fill="#c9d2e4"/>
+    <path class="char__str" d="M176 350c-4 26-2 50 2 70" stroke="#e8edf6" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path class="char__str" d="M224 350c4 26 2 50-2 70" stroke="#e8edf6" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="178" cy="422" r="3.5" fill="#e8edf6"/><circle cx="222" cy="422" r="3.5" fill="#e8edf6"/>
+    <!-- pocket seam -->
+    <path d="M112 430c30-8 58-10 76-8M288 430c-30-8-58-10-76-8" stroke="#0e1530" stroke-opacity=".35" stroke-width="2.5" fill="none"/>
     <!-- neck -->
-    <path d="M166 262h68v46c0 14-16 26-34 26s-34-12-34-26z" fill="url(#axSkinS)"/>
-  </g>
-  <g class="char__holo">
-    <rect x="96" y="362" width="208" height="98" rx="16" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".55"/>
-    <rect x="112" y="378" width="40" height="8" rx="4" fill="#00e2ee"/>
-    <rect x="158" y="378" width="70" height="8" rx="4" fill="#ffffff" fill-opacity=".7"/>
-    <rect class="char__code" x="124" y="396" width="96" height="8" rx="4" fill="#ffffff" fill-opacity=".5"/>
-    <rect class="char__code" x="124" y="414" width="130" height="8" rx="4" fill="#b9b4ff" fill-opacity=".9"/>
-    <rect class="char__code" x="112" y="432" width="60" height="8" rx="4" fill="#ffffff" fill-opacity=".5"/>
-    <rect x="232" y="378" width="56" height="44" rx="10" fill="#7167f2" fill-opacity=".55"/>
-    <path d="M244 408l10-10 8 6 14-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M170 262h60v42c0 14-14 24-30 24s-30-10-30-24z" fill="url(#{$p}d)"/>
   </g>
   <g class="char__head">
-    <!-- ears -->
-    <ellipse cx="116" cy="196" rx="15" ry="24" fill="url(#axSkinS)"/>
-    <ellipse cx="284" cy="196" rx="15" ry="24" fill="url(#axSkinS)"/>
-    <!-- face: round, full cheeks -->
-    <path d="M200 92c-50 0-86 36-86 92 0 30 6 54 18 72 16 24 40 40 68 40s52-16 68-40c12-18 18-42 18-72 0-56-36-92-86-92z" fill="url(#axSkin)"/>
-    <path d="M132 256c16 24 40 40 68 40s52-16 68-40c-14 12-38 22-68 22s-54-10-68-22z" fill="#d9976f" opacity=".35"/>
-    <!-- hair: short sides, textured top swept up and to the side -->
-    <path d="M116 192c-4-26-2-52 8-74 16-34 50-52 92-52 30 0 54 8 70 26 14 16 20 40 18 66l-4 34c-4-20-10-34-18-44-6-8-14-12-24-14-26 8-62 8-92-2-16 4-28 12-36 24-6 10-10 22-14 36z" fill="url(#axHair)"/>
-    <path d="M150 84c26-22 70-26 104-8 14 8 24 20 28 34-16-18-40-28-68-28-24 0-46 6-64 2z" fill="#5a4234" opacity=".55"/>
-    <path d="M168 76c20-6 44-6 66 2" stroke="#6b4f3e" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/>
-    <path d="M136 140c18-22 44-32 74-30-26 6-44 16-58 34z" fill="#17100d"/>
-    <!-- face shading and light stubble -->
-    <path d="M268 150c10 20 14 44 10 72-4 20-12 36-24 50 20-30 26-74 14-122z" fill="#d9976f" opacity=".28"/>
-    <path d="M150 250c14 26 32 38 50 38s36-12 50-38c-6 26-26 46-50 46s-44-20-50-46z" fill="#7a5a4a" opacity=".12"/>
-    <!-- brows -->
-    <path d="M144 170c12-9 30-11 44-6" stroke="#22160f" stroke-width="8" stroke-linecap="round" fill="none"/>
-    <path d="M256 170c-12-9-30-11-44-6" stroke="#22160f" stroke-width="8" stroke-linecap="round" fill="none"/>
-    <!-- eyes -->
+    <ellipse cx="114" cy="200" rx="15" ry="23" fill="url(#{$p}d)"/>
+    <ellipse cx="286" cy="200" rx="15" ry="23" fill="url(#{$p}d)"/>
+    <!-- round, full face -->
+    <path d="M200 98c-52 0-88 34-88 92 0 34 8 58 22 76 16 22 40 36 66 36s50-14 66-36c14-18 22-42 22-76 0-58-36-92-88-92z" fill="url(#{$p}s)"/>
+    <path d="M270 154c10 22 14 48 8 76-4 16-10 28-20 40 20-30 26-72 12-116z" fill="#cf8d68" opacity=".3"/>
+    <path d="M140 262c16 22 38 34 60 34s44-12 60-34c-14 10-36 16-60 16s-46-6-60-16z" fill="#b97a5a" opacity=".25"/>
+    <!-- short dark hair, faded sides, front brushed up and to the side -->
+    <path d="M114 186c-4-30 0-60 16-82 18-26 46-38 76-38 34 0 60 12 74 34 12 18 16 44 12 76l-4 12c-2-20-8-36-16-46-18 4-36-2-48-12-14 10-40 16-70 14-16 6-28 18-34 34z" fill="url(#{$p}h)"/>
+    <path d="M150 84c18-16 46-24 74-20 24 4 42 14 52 30-20-12-44-16-68-14-22 2-42 4-58 4z" fill="#5c4334" opacity=".6"/>
+    <path d="M176 70c14-6 34-8 52-2M196 64c16-2 30 0 44 6" stroke="#6f5240" stroke-width="3" stroke-linecap="round" fill="none" opacity=".5"/>
+    <path d="M114 186c0-12 2-22 6-30l6 34zM286 186c0-12-2-22-6-30l-6 34z" fill="#3b2a20" opacity=".45"/>
+    <!-- straight thick brows -->
+    <path d="M146 172c12-6 28-7 40-3" stroke="#24170f" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M254 172c-12-6-28-7-40-3" stroke="#24170f" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <!-- calm, slightly narrow eyes -->
     <g class="char__eyes">
-      <ellipse cx="166" cy="194" rx="15" ry="9" fill="#fff"/>
-      <ellipse cx="234" cy="194" rx="15" ry="9" fill="#fff"/>
-      <circle class="char__pupil" cx="168" cy="194" r="7.5" fill="#2a1a12"/>
-      <circle class="char__pupil" cx="236" cy="194" r="7.5" fill="#2a1a12"/>
-      <circle cx="171" cy="191" r="2.4" fill="#fff"/>
-      <circle cx="239" cy="191" r="2.4" fill="#fff"/>
-      <path class="char__lid" d="M150 190c8-8 24-9 32 0v-8h-32z" fill="url(#axSkin)"/>
-      <path class="char__lid" d="M218 190c8-8 24-9 32 0v-8h-32z" fill="url(#axSkin)"/>
+      <path d="M152 196c8-9 24-9 32 0-8 6-24 6-32 0z" fill="#fff"/>
+      <path d="M216 196c8-9 24-9 32 0-8 6-24 6-32 0z" fill="#fff"/>
+      <circle class="char__pupil" cx="169" cy="196" r="6.5" fill="#2a1a12"/>
+      <circle class="char__pupil" cx="233" cy="196" r="6.5" fill="#2a1a12"/>
+      <circle cx="171.5" cy="193.5" r="2" fill="#fff"/><circle cx="235.5" cy="193.5" r="2" fill="#fff"/>
+      <path class="char__lid" d="M150 196c8-11 26-11 36 0v-10h-36z" fill="url(#{$p}s)"/>
+      <path class="char__lid" d="M214 196c8-11 26-11 36 0v-10h-36z" fill="url(#{$p}s)"/>
+      <path d="M152 196c8-9 24-9 32 0M216 196c8-9 24-9 32 0" stroke="#5b3b2c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </g>
-    <!-- nose -->
-    <path d="M200 200c-2 16-8 30-12 36 6 4 18 4 24 0" fill="none" stroke="#c98763" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- confident half smile -->
-    <path d="M176 256c14 8 34 8 50-4" fill="none" stroke="#9d5a45" stroke-width="5" stroke-linecap="round"/>
-    <ellipse cx="146" cy="238" rx="14" ry="8" fill="#f08f7e" opacity=".22"/>
-    <ellipse cx="254" cy="238" rx="14" ry="8" fill="#f08f7e" opacity=".22"/>
+    <path d="M200 204c-2 14-6 24-10 30 6 4 16 4 22 0" fill="none" stroke="#c07d5a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- small closed smile -->
+    <path d="M182 258c10 5 26 5 38-2" fill="none" stroke="#92513d" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse cx="148" cy="240" rx="14" ry="8" fill="#f08f7e" opacity=".18"/>
+    <ellipse cx="252" cy="240" rx="14" ry="8" fill="#f08f7e" opacity=".18"/>
+  </g>
+  <!-- laptop held in front, lid facing the viewer -->
+  <g class="char__laptop">
+    <path d="M92 382h216l-8 78H100z" fill="url(#{$p}l)"/>
+    <path d="M92 382h216" stroke="#fff" stroke-width="3"/>
+    <circle cx="200" cy="420" r="17" fill="url(#{$p}g)" class="char__logo"/>
+    <path d="M193 428l7-17 7 17M195.5 422h9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </g>
 </svg>
 SVG;

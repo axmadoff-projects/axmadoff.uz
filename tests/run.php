@@ -50,4 +50,25 @@ check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: w
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
 check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn');
 
+$home = render('/')[1];
+check(substr_count($home, 'class="lf lf--') === 3 && str_contains($home, 'js-quiz'), 'home: 3 lead forms + brief quiz');
+check(substr_count($home, '<details class="fq"') === 6, 'home: 6 FAQ items');
+check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
+
+// Lead validation (no network: telegram.json is absent in tests).
+require_once __DIR__ . '/../app/Lead.php';
+$tmp = sys_get_temp_dir() . '/axlead-' . getmypid();
+$L = new Lead($tmp);
+check(Lead::phone('+998 90 123-45-67') === '+998901234567' && Lead::phone('901234567') === '+998901234567' && Lead::phone('12345') === null, 'lead: phone normalised');
+$ok = ['csrf' => $L->token(), 'type' => 'quick', 'phone' => '+998 90 123 45 67', 'lang' => 'uz', 'website' => ''];
+check($L->validate($ok)[1] === null, 'lead: valid quick');
+check($L->validate(['csrf' => 'x'] + $ok)[1] === 'csrf', 'lead: bad csrf');
+check($L->validate(['website' => 'http://spam'] + $ok)[1] === 'spam', 'lead: honeypot');
+check($L->validate(['name' => '<script>'] + $ok)[1] === 'name', 'lead: name whitelist');
+check($L->validate(['type' => 'brief'] + $ok)[1] === 'brief', 'lead: brief needs answers');
+check($L->validate(['type' => 'brief', 'biz' => 'shop', 'when' => 'now', 'need' => ['site', 'evil']] + $ok)[0]['need'] === ['site'], 'lead: brief needs filtered');
+for ($i = 0; $i < 5; $i++) $L->allow('198.51.100.1');
+check(!$L->allow('198.51.100.1'), 'lead: rate limit');
+exec('rm -rf ' . escapeshellarg($tmp));
+
 exit($fail ? 1 : 0);

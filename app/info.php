@@ -7,10 +7,11 @@ $INFO = [
             'Bugun ishning bir qismini sun’iy intellekt bajaradi: kod, matn va tekshiruv tezlashadi. Vazifa, sifat va ishga tushirish uchun Axmadoff javob beradi.',
             'Ishlar: kurstoday.uz — banklardagi valyuta kursini solishtiruvchi sayt, Telegram-kanalga avtopost va yordam chati bilan; arzonbek.uz — texnika narxlarini solishtiruvchi AI yordamchi (tez kunda).',
         ]],
-        'privacy' => ['Maxfiylik siyosati — Axmadoff', 'axmadoff.uz qanday ma’lumot to‘playdi: cookie yo‘q, shakllar yo‘q, faqat server jurnallari.', 'Maxfiylik siyosati', [
-            'Sayt cookie fayllaridan foydalanmaydi va shaxsiy ma’lumotlarni so‘ramaydi.',
+        'privacy' => ['Maxfiylik siyosati — Axmadoff', 'axmadoff.uz qanday ma’lumot to‘playdi: faqat ariza shakllaridagi ism va telefon.', 'Maxfiylik siyosati', [
+            'Sayt reklama va kuzatuv cookie fayllaridan foydalanmaydi.',
+            'Ariza qoldirsangiz, ismingiz, telefon raqamingiz va brif javoblaringiz serverda saqlanadi va Telegram orqali bizga yuboriladi. Ular faqat siz bilan bog‘lanish va buyurtma bo‘yicha ishlash uchun ishlatiladi, uchinchi shaxslarga berilmaydi.',
             'Server texnik jurnallarni (IP manzil, sana, so‘ralgan sahifa) xavfsizlik uchun qisqa muddat saqlaydi.',
-            'Siz Telegram orqali yozsangiz, xabaringiz faqat buyurtma bo‘yicha javob berish uchun ishlatiladi va uchinchi shaxslarga berilmaydi.',
+            'Ma’lumotlaringizni o‘chirishni xohlasangiz, biz bilan bog‘laning.',
         ]],
     ],
     'ru' => [
@@ -19,10 +20,11 @@ $INFO = [
             'Сегодня часть работы делает искусственный интеллект: код, тексты и проверки ускоряются. За задачу, качество и запуск отвечает Axmadoff.',
             'Работы: kurstoday.uz — сайт сравнения курсов валют в банках с автопостингом в Telegram-канал и чатом поддержки; arzonbek.uz — AI-помощник для сравнения цен на технику (скоро запуск).',
         ]],
-        'privacy' => ['Политика конфиденциальности — Axmadoff', 'Какие данные собирает axmadoff.uz: без cookie и форм, только журналы сервера.', 'Политика конфиденциальности', [
-            'Сайт не использует cookie и не запрашивает персональные данные.',
+        'privacy' => ['Политика конфиденциальности — Axmadoff', 'Какие данные собирает axmadoff.uz: только имя и телефон из форм заявок.', 'Политика конфиденциальности', [
+            'Сайт не использует рекламные и отслеживающие cookie.',
+            'Если вы оставляете заявку, имя, номер телефона и ответы брифа хранятся на сервере и приходят нам в Telegram. Они используются только для связи с вами и работы по заказу и не передаются третьим лицам.',
             'Сервер недолго хранит технические журналы (IP-адрес, дата, запрошенная страница) для безопасности.',
-            'Если вы пишете в Telegram, сообщение используется только для ответа по заказу и не передаётся третьим лицам.',
+            'Чтобы удалить ваши данные, свяжитесь с нами.',
         ]],
     ],
 ];

@@ -18,14 +18,15 @@
 
   // Fullscreen menu.
   var menu = d.getElementById('menu'), btns = d.querySelectorAll('.js-menu');
-  function setMenu(open) {
+  function setMenu(open, from) {
+    if (open && from) { var r = from.getBoundingClientRect(); menu.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); menu.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
     root.classList.toggle('menu-open', open);
     if (open) menu.hidden = false;
     btns.forEach(function (b) { b.setAttribute('aria-expanded', open); });
     if (open) { var a = menu.querySelector('a'); a && setTimeout(function () { a.focus(); }, 50); }
   }
-  btns.forEach(function (b) { b.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open')); }); });
-  if (menu) menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  btns.forEach(function (b) { b.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open'), b); }); });
+  if (menu) menu.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href').indexOf('#') > -1) setMenu(false); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); btns[0].focus(); } });
 
   // Reveal once on scroll.
@@ -66,7 +67,75 @@
 
   // Years counter in the hero badge.
   d.querySelectorAll('.js-count').forEach(function (el) {
-    if (calm) return;
+  
+  // Phone mask: "+998 90 123 45 67".
+  function fmtPhone(v) {
+    var x = v.replace(/\D/g, '');
+    if (!x) return '';
+    if (x.slice(0, 6) === '998998') x = x.slice(3); // full number pasted after the "+998 " prefix
+    if (x.slice(0, 3) !== '998') x = '998' + x;
+    x = x.slice(0, 12);
+    return ('+998 ' + x.slice(3, 5) + ' ' + x.slice(5, 8) + ' ' + x.slice(8, 10) + ' ' + x.slice(10, 12)).replace(/\s+$/, '');
+  }
+  d.querySelectorAll('input[type=tel]').forEach(function (i) {
+    i.addEventListener('focus', function () { if (!i.value) i.value = '+998 '; });
+    i.addEventListener('blur', function () { if (i.value.replace(/\D/g, '').length <= 3) i.value = ''; });
+    i.addEventListener('input', function () { i.value = fmtPhone(i.value) || i.value.replace(/[^+]/g, ''); });
+  });
+
+  // Lead forms: send with fetch, animate busy / ok / error.
+  var i18n = {}; try { i18n = JSON.parse(d.getElementById('ax-i18n').textContent); } catch (e) {}
+  var errs = i18n.err || {};
+  function fail(f, code) {
+    var m = f.querySelector('.lf__msg');
+    f.classList.remove('is-busy', 'is-err'); void f.offsetWidth; f.classList.add('is-err');
+    m.textContent = errs[code] || errs.net || '';
+  }
+  d.querySelectorAll('form.js-lead').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (f.classList.contains('is-busy') || f.classList.contains('is-ok')) return;
+      var tel = f.querySelector('input[name=phone]');
+      if (tel.value.replace(/\D/g, '').length !== 12) { fail(f, 'phone'); tel.focus(); return; }
+      f.classList.remove('is-err'); f.classList.add('is-busy'); f.querySelector('.lf__msg').textContent = '';
+      fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.ok) return fail(f, j.error);
+          f.classList.remove('is-busy'); f.classList.add('is-ok');
+          var m = f.querySelector('.lf__msg'); m.textContent = m.dataset.ok;
+          if (f.classList.contains('js-quiz')) setTimeout(function () { f.classList.add('is-done'); }, 700);
+          f.querySelectorAll('input:not([type=hidden])').forEach(function (i) { i.disabled = true; });
+        })
+        .catch(function () { fail(f, 'net'); });
+    });
+  });
+
+  // Brief quiz: one question per step, progress ring, auto-advance on a single choice.
+  var q = d.querySelector('.js-quiz');
+  if (q) {
+    var st = q.querySelectorAll('.quiz__st'), at = 0, qn = q.querySelector('.js-qn'),
+        next = q.querySelector('.js-next-q'), back = q.querySelector('.js-back'), send = q.querySelector('.js-send');
+    var show = function (n, dir) {
+      st[at].classList.remove('is-on', 'is-back');
+      at = n;
+      st[at].classList.add('is-on'); st[at].classList.toggle('is-back', dir < 0);
+      q.style.setProperty('--p', (at + 1) * 25);
+      qn.textContent = at + 1;
+      back.hidden = at === 0; next.hidden = at === st.length - 1; send.hidden = at !== st.length - 1;
+      var first = st[at].querySelector('input'); if (first && dir) first.focus({ preventScroll: true });
+    };
+    var filled = function () {
+      var s = st[at], ins = s.querySelectorAll('input[type=radio],input[type=checkbox]');
+      return !ins.length || [].some.call(ins, function (i) { return i.checked; });
+    };
+    next.addEventListener('click', function () { if (filled()) show(at + 1, 1); else st[at].querySelector('.opts').animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); });
+    back.addEventListener('click', function () { show(at - 1, -1); });
+    q.addEventListener('change', function (e) { if (e.target.type === 'radio') setTimeout(function () { if (at < st.length - 1) show(at + 1, 1); }, 280); });
+    show(0, 0);
+  }
+
+  if (calm) return;
     var to = +el.dataset.to, t0 = 0; el.textContent = '0';
     setTimeout(function () { t0 = performance.now(); (function step(t) { var k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0); }, 1200);
   });
@@ -78,7 +147,7 @@
   function par() {
     ticking = false;
     sb.forEach(function (el) {
-      var r = el.parentNode.getBoundingClientRect(), k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      var r = el.parentNode.getBoundingClientRect(), k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
       el.style.transform = 'translateY(' + (k * 60 * el.dataset.scroll).toFixed(1) + 'px)';
     });
   }
@@ -127,8 +196,13 @@
     b.addEventListener('mouseleave', function () { b.style.transform = ''; });
   });
 
+  // Spotlight on package cards.
+  d.querySelectorAll('.pk__i').forEach(function (c) {
+    c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px'); });
+  });
+
   // Light follows the cursor on the contact card.
-  var cc = d.querySelector('.contact__card');
+  var cc = d.querySelector('.ft__cta');
   cc && cc.addEventListener('mousemove', function (e) {
     var r = cc.getBoundingClientRect();
     cc.style.setProperty('--mx', (e.clientX - r.left) + 'px'); cc.style.setProperty('--my', (e.clientY - r.top) + 'px');
