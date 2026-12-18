@@ -12,7 +12,7 @@ $INFO = [
             ['crm', 'Tizimlar va integratsiyalar', 'CRM, ichki hisob tizimlari, to‘lov tizimlari, banklar, 1C va tashqi servislar bilan integratsiya. Qo‘lda bajariladigan ishni avtomatlashtiramiz.'],
             ['design', 'Istalgan murakkablikdagi saytlar', 'Promo-sayt va landingdan portallar, kabinetli servislar va ko‘p tilli loyihalargacha. Promo-paket esa shu katta tajribaning ixcham, tez va arzon ko‘rinishi.'],
             ['speed', 'AI bilan tezlik', 'Kod, dizayn, matn va tekshiruvning katta qismini AI bajaradi. Vazifani tushunish, sifat va ishga tushirish esa tajribali qo‘llarda qoladi.'],
-            ['key', 'Kalit topshirish', 'Domendan to topshirishgacha hammasini o‘zimiz qilamiz. Siz faqat ma’qullaysiz va to‘laysiz, birinchi yil himoya va yordam bizdan.'],
+            ['key', 'G‘oyadan natijagacha', 'Noldan 100% ishga tushirishni kafolatlaymiz: domendan to topshirishgacha hammasini o‘zimiz qilamiz. Siz faqat ma’qullaysiz va to‘laysiz, birinchi yil himoya va yordam bizdan.'],
             ['site', 'Real ishlar', 'kurstoday.uz: banklardagi valyuta kurslarini solishtiradigan sayt, Telegram-kanalga avtopost va yordam chati bilan. arzonbek.uz: texnika narxlarini solishtiradigan AI-yordamchi, tez orada.'],
         ]],
         'privacy' => ['Maxfiylik siyosati | Axmadoff', 'axmadoff.uz qanday ma’lumot to‘playdi: faqat ariza shakllaridagi ism, telefon va brif javoblari.', 'Maxfiylik siyosati',

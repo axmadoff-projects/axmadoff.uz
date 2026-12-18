@@ -3,7 +3,7 @@
 return [
     'uz' => [
         'locale' => 'uz_UZ',
-        'title' => 'Promo-sayt {days} kunda kalit topshirish bilan | Axmadoff',
+        'title' => 'Promo-sayt {days} kunda: g‘oyadan natijagacha | Axmadoff',
         'desc' => 'G‘oya sizdan, natija bizdan: domen, hosting, sayt, Telegram-bot va kanal {days} kunda. 1 yil himoya va texnik yordam narxga kiradi. {price} so‘m.',
         'nav' => ['paket' => 'Promo paket', 'bonus' => 'Bonus: 1 yil', 'ishlar' => 'Ishlar', 'jarayon' => 'Jarayon', 'brif' => 'Brif', 'xizmatlar' => 'Xizmatlar', 'savollar' => 'Savollar', 'aloqa' => 'Aloqa'],
         'cta' => 'Loyihani boshlash',
@@ -157,7 +157,7 @@ return [
         'f_err' => ['phone' => 'Raqamni tekshiring: +998 va 9 ta raqam.', 'name' => 'Ismni harflar bilan yozing.', 'rate' => 'Juda ko‘p urinish. Biroz kuting.', 'csrf' => 'Sahifani yangilang va qayta yuboring.', 'net' => 'Yuborib bo‘lmadi. Qayta urinib ko‘ring yoki Telegramga yozing.'],
         'f_agree' => 'Yuborish orqali siz maxfiylik siyosatiga rozilik bildirasiz.',
 
-        'ft_about' => 'Promo-saytlar, Telegram-botlar, CRM va mobil ilovalar. Hammasi AI bilan, kalit topshirish bilan.',
+        'ft_about' => 'Promo-saytlar, Telegram-botlar, CRM va mobil ilovalar. Hammasi AI bilan: g‘oyadan natijagacha, noldan 100% ishga tushirish.',
         'ft_nav' => 'Sahifa',
         'ft_svc' => 'Xizmatlar',
         'ft_ct' => 'Aloqa',
