@@ -989,3 +989,22 @@ p{margin:0}
 @keyframes tyText{to{clip-path:inset(0 0 0 0)}}
 @keyframes tySpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-44px) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.lf--quick.is-ok>.lf__f,.lf--quick.is-ok>.lf__btn,.lf--menu.is-ok>.lf__f,.lf--menu.is-ok>.lf__btn{animation:none;opacity:0}.is-ok>.lf__ty .lf__tyc,.is-ok>.lf__ty .lf__tyc svg,.is-ok>.lf__ty span{animation:none;transform:none;stroke-dashoffset:0;clip-path:none}.lf--quick.is-ok,.lf--menu.is-ok{animation:none}}
+/* v8 touch performance (iOS Safari): no blur layers, no continuous repaints, cheap fade-in menu, page behind is frozen while the menu is open */
+@media (hover:none),(max-width:900px){
+  .hd .is-scrolled .hd__in,.is-scrolled .hd__in{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.96)}
+  .lf--call,.menu__card,.toast,.orbit__i{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .menu__card{background:rgba(255,255,255,.94)}
+  .ch{filter:none!important}
+  .ai__m{filter:none}
+  .blob,.logo__mark,.menu__bg i,.char__head{animation:none!important}
+  .logo__mark{background-size:100% 100%}
+  .menu__bg i{filter:none;width:90vw;height:90vw;opacity:.35;background:radial-gradient(closest-side,currentColor,transparent)!important}
+  .menu__bg i:nth-child(1){color:#7167f2}.menu__bg i:nth-child(2){color:#00c9d6}.menu__bg i:nth-child(3){color:#9fb7ff}
+  .menu{clip-path:none;opacity:0;transform:translate3d(0,-12px,0);transition:opacity .28s ease,transform .28s ease,visibility 0s .28s;will-change:opacity}
+  .menu-open .menu{clip-path:none;opacity:1;transform:none;transition:opacity .28s ease,transform .28s ease}
+  .menu__list a{transform:none;transition:none}
+  .menu__card{opacity:1;transform:none;transition:none}
+  html.menu-open,html.menu-open body{overflow:hidden;overscroll-behavior:none}
+  .menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .menu-open main,.menu-open .ft{visibility:hidden}
+}
