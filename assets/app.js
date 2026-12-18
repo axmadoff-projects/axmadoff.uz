@@ -144,7 +144,7 @@
       st[at].classList.remove('is-on', 'is-back');
       at = n;
       st[at].classList.add('is-on'); st[at].classList.toggle('is-back', dir < 0);
-      q.style.setProperty('--p', (at + 1) * 25);
+      q.style.setProperty('--p', Math.round((at + 1) * 100 / st.length));
       qn.textContent = at + 1;
       back.hidden = at === 0; next.hidden = at === st.length - 1; send.hidden = at !== st.length - 1;
       var first = st[at].querySelector('input'); if (first && dir) first.focus({ preventScroll: true });

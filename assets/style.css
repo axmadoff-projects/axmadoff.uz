@@ -417,7 +417,7 @@ p{margin:0}
 .quiz__top{display:flex;align-items:center;gap:14px;margin-bottom:24px}
 .quiz__ring{width:44px;height:44px;transform:rotate(-90deg)}
 .quiz__ring circle{fill:none;stroke:var(--mist);stroke-width:4}
-.quiz__ring .quiz__arc{stroke:var(--violet);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,25));transition:stroke-dashoffset .6s var(--ease)}
+.quiz__ring .quiz__arc{stroke:var(--violet);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,20));transition:stroke-dashoffset .6s var(--ease)}
 .quiz__n{font-weight:800;color:var(--muted);font-size:14px}.quiz__n b{color:var(--navy);font-size:18px}
 .quiz fieldset{border:0;margin:0;padding:0;min-width:0}
 .quiz__st{display:none}
