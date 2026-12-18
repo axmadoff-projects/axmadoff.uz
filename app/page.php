@@ -67,15 +67,15 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
   <a class="notch" href="#paket"><span><?= h($t['scroll']) ?></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l2.6 8.4L31 17l-8.4 2.6L20 28l-2.6-8.4L9 17l8.4-2.6zM31 26l1.2 3.8L36 31l-3.8 1.2L31 36l-1.2-3.8L26 31l3.8-1.2z"/></svg></a>
 </section>
 
-<section class="ai" aria-labelledby="ai-h">
-  <div class="wrap"><header class="sh sh--sm reveal"><p class="kicker"><?= h($t['ai_kicker']) ?></p><h2 id="ai-h"><?= h($t['ai_h']) ?></h2><p><?= h($t['ai_p']) ?></p></header></div>
-  <?php // Model names as text badges: official logos are trademarks, so no logo files. shortcut: list is hardcoded, move to config if it changes often.
-  $models = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Llama', 'Mistral', 'Qwen', 'Copilot', 'Midjourney'];
-  foreach ([1, -1] as $row): ?>
-  <div class="ai__row<?= $row < 0 ? ' ai__row--rev' : '' ?>" aria-hidden="<?= $row < 0 ? 'true' : 'false' ?>"><div class="ai__track">
-    <?php for ($r = 0; $r < 2; $r++): foreach (($row < 0 ? array_reverse($models) : $models) as $k => $m): ?><span class="ai__m"<?= $r ? ' aria-hidden="true"' : '' ?>><i style="--h:<?= ($k * 37) % 360 ?>"><?= h(mb_substr($m, 0, 1)) ?></i><?= h($m) ?></span><?php endforeach; endfor; ?>
-  </div></div>
-  <?php endforeach; ?>
+<section class="ai" aria-label="<?= h($t['ai_kicker']) ?>">
+  <?php $logos = require __DIR__ . '/ai-logos.php'; ?>
+  <svg width="0" height="0" class="ai__defs" aria-hidden="true"><?php foreach ($logos as $k => $l): ?><symbol id="ai<?= $k ?>" viewBox="0 0 24 24"><path d="<?= $l[2] ?>"/></symbol><?php endforeach; ?></svg>
+  <div class="wrap ai__in">
+    <p class="ai__lbl"><b><?= h($t['ai_kicker']) ?></b><span><?= h($t['ai_p']) ?></span></p>
+    <div class="ai__row"><div class="ai__track">
+      <?php for ($r = 0; $r < 2; $r++): foreach ($logos as $k => $l): ?><span class="ai__m" style="--c:<?= $l[1] ?>"<?= $r ? ' aria-hidden="true"' : '' ?>><svg aria-hidden="true"><use href="#ai<?= $k ?>"/></svg><?= h($l[0]) ?></span><?php endforeach; endfor; ?>
+    </div></div>
+  </div>
 </section>
 
 <section class="sec pk" id="paket">
