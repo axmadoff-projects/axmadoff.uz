@@ -17,15 +17,15 @@ function apidoc(array $config, string $path): void {
         return;
     }
     if ($ok && $path === '/api-doc/upload' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        // One-time load: refused once a spec exists, so the PIN cannot overwrite the data. shortcut: to replace, delete the file on the server.
+        // Load or replace the spec (previous file kept as spec.json.bak). shortcut: anyone with the PIN may replace it; fine for a 1-user doc.
         header('Content-Type: application/json');
         $f = $config['storage'] . '/apidoc/spec.json';
         $up = $_FILES['spec']['tmp_name'] ?? '';
         $raw = is_uploaded_file($up) || (PHP_SAPI === 'cli' && is_file($up)) ? (string) file_get_contents($up) : '';
         $j = json_decode($raw, true);
-        if (is_file($f)) { http_response_code(409); echo '{"error":"Файл уже загружен. Чтобы заменить, удалите его на сервере."}'; return; }
         if (!is_array($j) || !isset($j['ops'], $j['schemas'], $j['info']) || strlen($raw) > 8000000) { http_response_code(422); echo '{"error":"Это не файл спецификации."}'; return; }
         @mkdir(dirname($f), 0700, true);
+        if (is_file($f)) @rename($f, $f . '.bak');
         file_put_contents($f, $raw, LOCK_EX);
         echo '{"ok":1}';
         return;
@@ -71,6 +71,7 @@ function apidoc(array $config, string $path): void {
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>API-документация | Axmadoff</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="<?= asset('apidoc.css') ?>"></head>
 <body><div id="app"><p class="ad-boot">Загрузка…</p></div><noscript>Нужен JavaScript.</noscript>
+<script src="<?= asset('apidoc-uz.js') ?>"></script>
 <script src="<?= asset('apidoc.js') ?>" defer></script></body></html>
 <?php
 }
