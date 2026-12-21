@@ -17,6 +17,9 @@ $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if ($path === '/sitemap.xml') { require __DIR__ . '/sitemap.php'; exit; }
 if ($path === '/index.php') { header('Location: /', true, 301); exit; }
 
+if ($path === '/api-doc/' || $path === '/api-doc/spec.json') { require __DIR__ . '/app/apidoc.php'; apidoc($config, $path); exit; }
+if ($path === '/api-doc') { header('Location: /api-doc/', true, 301); exit; }
+
 const PAGES = ['' => 'home', 'about/' => 'about', 'privacy/' => 'privacy'];
 if (!preg_match('~^/(ru/)?([a-z/]*)$~', $path, $m)) $m = null;
 if ($m && $m[2] !== '' && !str_ends_with($m[2], '/') && isset(PAGES[$m[2] . '/'])) { // canonical URLs end with a slash
