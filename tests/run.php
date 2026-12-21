@@ -96,3 +96,4 @@ check(str_contains(apiRender('/api-doc/', $apiCk)[1], 'apidoc.js') && !str_conta
 check(hash('sha256', '1515') === $cfg['apidoc_pin'], 'api-doc: PIN 1515');
 check(trim((string) shell_exec('git -C ' . escapeshellarg(__DIR__ . '/..') . ' ls-files storage/apidoc')) === '', 'api-doc: spec not tracked in git');
 @unlink(__DIR__ . '/../storage/gate/api-' . hash('sha256', '203.0.113.10') . '.json');
+check(apiRender('/api-doc/upload', null)[0] === 403, 'api-doc: upload closed without cookie');

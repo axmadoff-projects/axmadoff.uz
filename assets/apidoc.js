@@ -386,16 +386,16 @@
     var cur = $('.si.on'); if (cur) cur.scrollIntoView({ block: 'nearest' });
   }
 
-  function empty(msg) {
+  function empty(msg, up) {
     app.innerHTML = '<main class="empty"><h1>Данные не загружены</h1><p>' + esc(msg) + '</p><p class="muted">Файл спецификации должен лежать на сервере в <code>storage/apidoc/spec.json</code> (в публичный репозиторий не попадает).</p></main>';
   }
   fetch('/api-doc/spec.json', { credentials: 'same-origin' }).then(function (r) {
-    if (r.status === 404) throw new Error('Файл спецификации на сервере не найден.');
+    if (r.status === 404) { var er = new Error('Файл спецификации на сервере не найден. Загрузите spec.json здесь, это делается один раз.'); er.up = 1; throw er; }
     if (!r.ok) throw new Error('Ошибка загрузки (' + r.status + '). Обновите страницу и введите PIN заново.');
     return r.json();
   }).then(function (d) {
     S = d; SCH = d.schemas;
     S.ops.forEach(function (o) { OPS[o.id] = o; OPKEY[o.m + ' ' + o.path] = o; o._s = (o.m + ' ' + o.path + ' ' + o.id + ' ' + o.tag + ' ' + o.s + ' ' + o.d).toLowerCase(); });
     shell(); route(); window.addEventListener('hashchange', route);
-  }).catch(function (e) { empty(e.message); });
+  }).catch(function (e) { empty(e.message, e.up); });
 })();

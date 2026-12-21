@@ -16,6 +16,20 @@ function apidoc(array $config, string $path): void {
         echo $raw;
         return;
     }
+    if ($ok && $path === '/api-doc/upload' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        // One-time load: refused once a spec exists, so the PIN cannot overwrite the data. shortcut: to replace, delete the file on the server.
+        header('Content-Type: application/json');
+        $f = $config['storage'] . '/apidoc/spec.json';
+        $up = $_FILES['spec']['tmp_name'] ?? '';
+        $raw = is_uploaded_file($up) || (PHP_SAPI === 'cli' && is_file($up)) ? (string) file_get_contents($up) : '';
+        $j = json_decode($raw, true);
+        if (is_file($f)) { http_response_code(409); echo '{"error":"Файл уже загружен. Чтобы заменить, удалите его на сервере."}'; return; }
+        if (!is_array($j) || !isset($j['ops'], $j['schemas'], $j['info']) || strlen($raw) > 8000000) { http_response_code(422); echo '{"error":"Это не файл спецификации."}'; return; }
+        @mkdir(dirname($f), 0700, true);
+        file_put_contents($f, $raw, LOCK_EX);
+        echo '{"ok":1}';
+        return;
+    }
     if ($path !== '/api-doc/') { http_response_code($ok ? 404 : 403); return; }
 
     $error = false;

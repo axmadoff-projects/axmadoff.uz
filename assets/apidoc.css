@@ -161,3 +161,4 @@ button,input,textarea{font:inherit;color:inherit}
   .tf{grid-template-columns:1fr;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.upl{display:inline-block;cursor:pointer}
