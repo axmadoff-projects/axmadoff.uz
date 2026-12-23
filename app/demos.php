@@ -49,9 +49,9 @@ function demo_art(string $k, array $d): string {
 function demo(string $k, array $d): string {
     $o = "<div class=\"dm dm--$k\"><div class=\"dm__a\">" . demo_art($k, $d) . '</div><p class="dm__n a"><b>' . h($d[1]) . '</b>';
     foreach ($d[2] as $x) $o .= '<span>' . h($x) . '</span>';
-    $o .= '<i></i></p><div class="dm__x"><h4>';
+    $o .= '<i></i></p><div class="dm__x"><div class="dm__h">';
     foreach ($d[3] as $i => $x) $o .= '<span><em style="--i:' . $i . '">' . h($x) . '</em></span>';
-    $o .= '</h4><p class="a" style="--i:5">' . h($d[4]) . '</p><b class="dm__b pop" style="--i:7">' . h($d[5]) . '</b></div>';
+    $o .= '</div><p class="a" style="--i:5">' . h($d[4]) . '</p><b class="dm__b pop" style="--i:7">' . h($d[5]) . '</b></div>';
     if ($k === 'burger') $o .= '<p class="dm__k pop" style="--i:11">' . h($d[6]) . '</p>';
     return $o . '</div>';
 }

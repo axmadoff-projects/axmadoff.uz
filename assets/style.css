@@ -293,7 +293,7 @@ h2{font-size:clamp(33px,4vw,62px)}
 .tag__b{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(36px,6vw,96px);align-items:start}
 /* the receipt comes out of a slot */
 .rc{view-timeline:--rc;overflow:hidden;overflow:clip;overflow-clip-margin:0px;padding:0 14px;border-top:8px solid #2e2e2e;border-radius:6px}
-.rc__p{position:relative;background:#fff;color:#000;padding:26px 28px 40px;--z:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%}
+.rc__p{position:relative;background:#fff;color:#000;padding:26px 28px 40px;--z:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100% repeat-x}
 .rc h3{font-size:24px;margin-bottom:12px}
 .rc li,.rc__t{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 .rc li{padding:8px 0;border-bottom:1px dashed #b5b5b5;font-size:17px;line-height:1.35}
@@ -696,23 +696,23 @@ details[open]>summary i::after{transform:rotate(0)}
 .dm__n b{margin-right:auto;font-size:1.35em;font-weight:700;letter-spacing:-.03em}
 .dm__n i{display:none;width:9em;height:5em;border:solid;border-width:1em 0}
 .dm__x{position:absolute;z-index:3;left:4.400em;top:14em;width:48em}
-.dm h4{margin:0;font-size:6.600em;font-weight:600;line-height:1.04;letter-spacing:-.04em}
-.dm h4 span{display:block;overflow:hidden;overflow:clip;padding:.04em .1em .12em 0;margin-bottom:-.1em;white-space:nowrap}
-.dm h4 em{display:block}
+.dm .dm__h{margin:0;font-size:6.600em;font-weight:600;line-height:1.04;letter-spacing:-.04em}
+.dm .dm__h span{display:block;overflow:hidden;overflow:clip;padding:.04em .1em .12em 0;margin-bottom:-.1em;white-space:nowrap}
+.dm .dm__h em{display:block}
 .dm__x>p{font-size:1.750em;margin:1.300em 0 1.500em;max-width:22em;line-height:1.4}
 .dm__b{display:inline-block;padding:1em 1.600em;border-radius:.8em;background:var(--t,#000);color:var(--b);font-size:1.600em;font-weight:700;line-height:1}
 .dm__a{position:absolute;inset:0;z-index:1}
 .tall .dm__n{height:17em;font-size:5em;height:5em;padding:0 1.200em}.tall .dm__n span{display:none}.tall .dm__n i{display:block;width:1.600em;height:1em;border-width:.2em 0}
-.tall .dm__x{left:6em;top:30em;width:92em}.tall .dm h4{font-size:14.500em}.tall .dm__x>p{font-size:5em;max-width:16em;margin:1em 0 1.100em}.tall .dm__b{font-size:4.800em}
+.tall .dm__x{left:6em;top:30em;width:92em}.tall .dm .dm__h{font-size:14.500em}.tall .dm__x>p{font-size:5em;max-width:16em;margin:1em 0 1.100em}.tall .dm__b{font-size:4.800em}
 /* entrance */
 .js .sm__box>*>div:not(.is-on) :is(.a,.pop){opacity:0}
-.js .sm__box>*>div:not(.is-on) h4 em{transform:translateY(112%)}
+.js .sm__box>*>div:not(.is-on) .dm__h em{transform:translateY(112%)}
 .js .sm__box>*>div:not(.is-on) .a{transform:translateY(2em)}.js .sm__box>*>div:not(.is-on) .pop{transform:scale(.5)}
-.sm__box .is-on h4 em{transition:transform .9s calc(.25s + var(--i)*.1s) var(--ease)}
+.sm__box .is-on .dm__h em{transition:transform .9s calc(.25s + var(--i)*.1s) var(--ease)}
 .sm__box .is-on :is(.a,.pop){transition:transform .6s calc(.2s + var(--i,0)*.09s) var(--ease),opacity .4s calc(.2s + var(--i,0)*.09s)}
 /* burger: the layers fly apart and fall together */
 .dm--burger{--b:#ffbf12;--t:#250b00}
-.near .dm--burger :is(h4,.dm__n b){font-family:Unb,Madefor;font-weight:900;letter-spacing:-.05em}.dm--burger h4{font-size:6em}.tall .dm--burger h4{font-size:12em}
+.near .dm--burger :is(.dm__h,.dm__n b){font-family:Unb,Madefor;font-weight:900;letter-spacing:-.05em}.dm--burger .dm__h{font-size:6em}.tall .dm--burger .dm__h{font-size:12em}
 .dm--burger .dm__b{background:#e3210f;color:#fff}
 .dm--burger .dm__a{left:49em;top:20em;transform:rotate(calc(var(--mx)*5deg));transform-origin:22em 16em}
 .dm--burger .dm__a::before{content:"";position:absolute;left:-3em;top:-15em;width:52em;height:52em;border-radius:50%;background:repeating-conic-gradient(#ffd34d 0 9deg,#ffbf12 9deg 18deg);transform:rotate(calc(var(--mx)*-20deg))}
@@ -724,7 +724,7 @@ details[open]>summary i::after{transform:rotate(0)}
 .tall .dm--burger .dm__a{left:2em;top:57em;font-size:2em}.tall .dm__k{right:1em;top:auto;bottom:1em;font-size:6em}
 /* tyre: rolls in, then turns after the pointer */
 .dm--auto{--b:#0d0e10;--t:#fff}
-.near .dm--auto :is(h4,.dm__n b){font-family:Osw,Madefor;font-weight:700;letter-spacing:-.02em}.dm--auto h4{font-size:8.600em}.tall .dm--auto h4{font-size:19em}
+.near .dm--auto :is(.dm__h,.dm__n b){font-family:Osw,Madefor;font-weight:700;letter-spacing:-.02em}.dm--auto .dm__h{font-size:8.600em}.tall .dm--auto .dm__h{font-size:19em}
 .dm--auto .dm__b{background:#ff4a1c;color:#000}
 .dm--auto .dm__a::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 56%,#5c1a08,#0d0e10 58%)}
 .dm--auto .dm__a>img,.dm--auto .roll{position:absolute;right:-1em;top:3em;width:56em;height:56em}
@@ -739,7 +739,7 @@ details[open]>summary i::after{transform:rotate(0)}
 .tall .dm--auto .dm__a>img,.tall .dm--auto .roll{width:130em;height:130em;right:-38em;top:104em}.tall .dm--auto u{margin-top:100em}
 /* tour: mountains and domes at different depths */
 .dm--tour{--b:#ffb36b;--t:#3d1034}
-.near .dm--tour :is(h4,.dm__n b){font-family:Cor,Madefor;font-weight:700;letter-spacing:-.035em}.dm--tour h4{font-size:9em;line-height:.92}.tall .dm--tour h4{font-size:18.500em}
+.near .dm--tour :is(.dm__h,.dm__n b){font-family:Cor,Madefor;font-weight:700;letter-spacing:-.035em}.dm--tour .dm__h{font-size:9em;line-height:.92}.tall .dm--tour .dm__h{font-size:18.500em}
 .dm--tour .dm__b{background:#3d1034;color:#ffd98f}.dm--tour .dm__x{top:10.500em}.tall .dm--tour .dm__x{top:27em}
 .dm--tour .dm__a{background:linear-gradient(#ffd27a,#ff9b6b 70%)}
 .dm__a>svg:first-child:not(.gl){position:absolute;left:-4%;bottom:-3%;width:108%;height:108%}
@@ -749,7 +749,7 @@ details[open]>summary i::after{transform:rotate(0)}
 .js .sm__box>*>div:not(.is-on) .dm--tour :is(.p2,.p3,.p4){translate:0 160px}
 /* juice: slices circle the glass */
 .dm--sharbat{--b:#c6ff00}
-.dm--sharbat h4{font-weight:700;font-size:7.600em}.tall .dm--sharbat h4{font-size:15em}
+.dm--sharbat .dm__h{font-weight:700;font-size:7.600em}.tall .dm--sharbat .dm__h{font-size:15em}
 .dm--sharbat .dm__a::before{content:"";position:absolute;right:5em;top:7em;width:44em;height:44em;border-radius:50%;background:#ff8a2b}
 .dm--sharbat .gl{position:absolute;right:14em;top:7em;height:44em;--rind:#7fb800;--pulp:#ff5a1c;transform:rotate(calc(4deg + var(--mx)*6deg));transition:transform .5s ease-out}
 .dm--sharbat .cz{position:absolute;width:15em;--rind:#ff5c1a;--pulp:#ffa04d;translate:calc(var(--mx)*var(--d,2em)) calc(var(--my)*var(--d,2em));transition:translate .5s ease-out}
@@ -761,12 +761,12 @@ details[open]>summary i::after{transform:rotate(0)}
 .dm--uy .dm__a{background:linear-gradient(#2d6fd6,#8fc7ff 60%,#ffd9a0)}
 .dm--uy .dm__a>svg{z-index:2}.dm--uy .night{position:absolute;inset:0;background:linear-gradient(#070b2e,#3a2a7a 62%,#ff7a4d)}
 .dm--uy .sun{transition:transform 1s}.dm--uy .near{transform:translateX(calc(var(--mx)*-14px))}.tall .dm--uy .near{transform:translate(-90px,175px)}.dm--uy .far{transform:translateX(calc(var(--mx)*-5px))}.dm--uy :is(.near,.far){transition:transform .5s ease-out}
-.dm--uy .dm__b{background:#ffd36b;color:#141a44}.dm--uy h4{font-weight:600;font-size:6em}.tall .dm--uy h4{font-size:13em}
+.dm--uy .dm__b{background:#ffd36b;color:#141a44}.dm--uy .dm__h{font-weight:600;font-size:6em}.tall .dm--uy .dm__h{font-size:13em}
 .run .is-on .dm--uy .night{animation:dusk 9s ease-in-out infinite}.run .is-on .dm--uy .lit{animation:lit 9s calc(var(--z)*.45s) steps(1) infinite}.run .is-on .dm--uy .sun{animation:set 9s ease-in-out infinite}
 @keyframes dusk{0%,8%,100%{opacity:0}38%,85%{opacity:1}}@keyframes lit{0%,26%{opacity:.06}27%,92%{opacity:1}93%,100%{opacity:.06}}@keyframes set{0%,8%{transform:none}45%,84%{transform:translateY(300px)}85%{transform:translateY(-200px)}100%{transform:none}}
 /* gym: running words behind a floating dumbbell */
 .dm--sport{--b:#ffe600}
-.near .dm--sport :is(h4,.dm__n b,.dm__a span){font-family:Unb,Madefor;font-weight:900}.dm--sport h4{font-size:6.400em;letter-spacing:-.05em}.tall .dm--sport h4{font-size:11.500em}
+.near .dm--sport :is(.dm__h,.dm__n b,.dm__a span){font-family:Unb,Madefor;font-weight:900}.dm--sport .dm__h{font-size:6.400em;letter-spacing:-.05em}.tall .dm--sport .dm__h{font-size:11.500em}
 .dm--sport .dm__a span{position:absolute;left:0;top:0;font-size:15em;line-height:1;white-space:nowrap;letter-spacing:-.05em;color:#f3d300}
 .dm--sport .dm__a span:nth-child(2){top:1em;left:-4em}.dm--sport .dm__a span:nth-child(3){top:2em;left:-2em}.dm--sport .dm__a span:nth-child(4){top:3em;left:-5em}
 .run .is-on .dm--sport .dm__a span{animation:run 22s linear infinite}.run .is-on .dm--sport .dm__a span:nth-child(even){animation-direction:reverse}
@@ -778,7 +778,7 @@ details[open]>summary i::after{transform:rotate(0)}
 .tall .dm--sport .dm__a span{font-size:46em}.tall .dm--sport .dm__a b{width:92em;right:4em;top:114em}
 /* dentist: a yellow tooth is brushed white */
 .dm--tish{--b:#8fe9ff;--t:#04235c}
-.dm--tish h4{font-weight:700;font-size:7.400em}.tall .dm--tish h4{font-size:15.500em}.dm--tish .dm__b{background:#0a62ff;color:#fff}
+.dm--tish .dm__h{font-weight:700;font-size:7.400em}.tall .dm--tish .dm__h{font-size:15.500em}.dm--tish .dm__b{background:#0a62ff;color:#fff}
 .dm--tish .dm__a>b{position:absolute;right:11em;top:6.500em;width:33em;height:45.400em;transform:rotate(calc(var(--mx)*9deg));transition:transform .5s ease-out}
 .dm--tish b img{position:absolute;inset:0;width:100%;height:100%}.dm--tish .yl{filter:sepia(1) saturate(2.200) brightness(.93)}
 .run .is-on .dm--tish .wt{animation:brush 7s cubic-bezier(.6,0,.3,1) infinite}
@@ -792,7 +792,7 @@ details[open]>summary i::after{transform:rotate(0)}
 .tall .dm--tish .dm__a{top:50em;font-size:1.800em}
 /* school: big letters drop in and look after the pointer */
 .dm--kurs{--b:#fff3c9}
-.near .dm--kurs :is(h4,.dm__n b){font-family:Unb,Madefor;font-weight:800;letter-spacing:-.05em}.dm--kurs h4{font-size:5.600em}.tall .dm--kurs h4{font-size:11.500em}.dm--kurs .dm__b{background:#2b6bff;color:#fff;border-radius:3em}
+.near .dm--kurs :is(.dm__h,.dm__n b){font-family:Unb,Madefor;font-weight:800;letter-spacing:-.05em}.dm--kurs .dm__h{font-size:5.600em}.tall .dm--kurs .dm__h{font-size:11.500em}.dm--kurs .dm__b{background:#2b6bff;color:#fff;border-radius:3em}
 .dm--kurs .dm__a b{position:absolute;width:24em;left:49em;top:7em;transform:translate(calc(var(--mx)*var(--i)*1em),calc(var(--my)*var(--i)*.7em));transition:transform .5s ease-out}
 .dm--kurs .dm__a b:nth-child(2){left:71em;top:11em}.dm--kurs .dm__a b:nth-child(3){left:52em;top:31em;width:21em}.dm--kurs .dm__a b:nth-child(4){left:73em;top:34em;width:17em}
 .dm--kurs .dm__a img{width:100%;height:auto;filter:drop-shadow(0 1.400em 1em #0003)}
@@ -802,12 +802,12 @@ details[open]>summary i::after{transform:rotate(0)}
 /* photo sites: the picture breathes, light and steam move */
 .dm:is(.dm--nafis,.dm--qahva) .dm__a>img{position:absolute;left:25em;top:-6em;width:92em;height:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 26%);mask:linear-gradient(90deg,#0000,#000 26%);transform:translate(calc(var(--mx)*-1.300em),calc(var(--my)*-1em));transition:transform .6s ease-out}
 .is-on .dm:is(.dm--nafis,.dm--qahva) .dm__a>img{animation:zoom 2s var(--ease) backwards}@keyframes zoom{from{scale:1.25}}
-.dm--nafis{--b:#fc7d87;--t:#4a0014}.near .dm--nafis :is(h4,.dm__n b){font-family:Cor,Madefor;font-weight:600}.dm--nafis h4{font-size:9.500em;line-height:.92}.tall .dm--nafis h4{font-size:20em}.dm--nafis .dm__b{border-radius:3em;color:#fff}
+.dm--nafis{--b:#fc7d87;--t:#4a0014}.near .dm--nafis :is(.dm__h,.dm__n b){font-family:Cor,Madefor;font-weight:600}.dm--nafis .dm__h{font-size:9.500em;line-height:.92}.tall .dm--nafis .dm__h{font-size:20em}.dm--nafis .dm__b{border-radius:3em;color:#fff}
 .dm--nafis .dm__a i{position:absolute;inset:-20% auto -20% -30%;width:22%;background:linear-gradient(90deg,#fff0,#ffffff80,#fff0);transform:rotate(14deg)}.run .is-on .dm--nafis .dm__a i{animation:gleam 5s 1s ease-in-out infinite}@keyframes gleam{0%{translate:0}45%,100%{translate:750%}}
-.dm--qahva{--b:#df5514;--t:#2b0b00}.near .dm--qahva :is(h4,.dm__n b){font-family:Cor,Madefor;font-weight:700}.dm--qahva h4{font-size:9.500em;line-height:.92}.tall .dm--qahva h4{font-size:18em}.dm--qahva .dm__b{background:#0a4a35;color:#fff}
+.dm--qahva{--b:#df5514;--t:#2b0b00}.near .dm--qahva :is(.dm__h,.dm__n b){font-family:Cor,Madefor;font-weight:700}.dm--qahva .dm__h{font-size:9.500em;line-height:.92}.tall .dm--qahva .dm__h{font-size:18em}.dm--qahva .dm__b{background:#0a4a35;color:#fff}
 .dm--qahva .sm1{position:absolute;overflow:visible;left:44em;top:13em;width:7em;fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.55}.dm--qahva .sm1 path{stroke-dasharray:70 200;stroke-dashoffset:70}
 .run .is-on .dm--qahva .sm1 path{animation:steam 3.600s linear infinite}.dm--qahva .sm1 path+path{animation-delay:1.500s!important}@keyframes steam{from{stroke-dashoffset:70}to{stroke-dashoffset:-250}}
 .dm.dm--qahva .dm__a>img{left:14em;width:86em;top:-3em}.tall .dm:is(.dm--nafis,.dm--qahva) .dm__a>img{left:-34em;width:170em;top:80em;-webkit-mask:linear-gradient(#0000,#000 30%);mask:linear-gradient(#0000,#000 30%)}.tall .dm--qahva .sm1{left:25em;top:125em;width:10em}
 @media (max-width:760px){.sm__box{width:auto;padding:0 22px;--T:min(440px,100vw - 44px)}.sm__win{--w:var(--T);height:calc(var(--w)*1.62);margin:auto;border-radius:24px}.sm__ph{display:none}.sm__tabs{border-radius:0;width:100%;max-width:none;padding:6px 22px;margin-bottom:20px}.sm__go{margin-top:28px}
-  .sm__win.tall .dm__x{top:22em}.sm__win.tall .dm:is(.dm--nafis,.dm--qahva) .dm__a>img{top:50em}.sm__win.tall .dm--qahva .sm1{top:95em}.sm__win.tall .dm--tour .dm__x{top:20em}.sm__win.tall .dm--burger .dm__a{top:57em;left:6em;font-size:1.750em}.sm__win.tall .dm--auto .dm__a>img,.sm__win.tall .dm--auto .roll{top:78em}.sm__win.tall .dm--sharbat .dm__a{top:42em}.sm__win.tall .dm--tish .dm__a{top:42em;font-size:1.650em}.sm__win.tall .dm--kurs .dm__a{top:40em;font-size:1.700em;left:-44em}.sm__win.tall .dm--sport .dm__a b{top:92em}.sm__win.tall .dm--burger h4{font-size:11.500em}}
+  .sm__win.tall .dm__x{top:22em}.sm__win.tall .dm:is(.dm--nafis,.dm--qahva) .dm__a>img{top:50em}.sm__win.tall .dm--qahva .sm1{top:95em}.sm__win.tall .dm--tour .dm__x{top:20em}.sm__win.tall .dm--burger .dm__a{top:57em;left:6em;font-size:1.750em}.sm__win.tall .dm--auto .dm__a>img,.sm__win.tall .dm--auto .roll{top:78em}.sm__win.tall .dm--sharbat .dm__a{top:42em}.sm__win.tall .dm--tish .dm__a{top:42em;font-size:1.650em}.sm__win.tall .dm--kurs .dm__a{top:40em;font-size:1.700em;left:-44em}.sm__win.tall .dm--sport .dm__a b{top:92em}.sm__win.tall .dm--burger .dm__h{font-size:11.500em}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}.open{display:none!important}@view-transition{navigation:none}}
