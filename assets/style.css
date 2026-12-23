@@ -260,7 +260,7 @@ h2{font-size:clamp(33px,4vw,62px)}
 }
 
 /* Price and the promise */
-.pr{background:var(--mist);padding:calc(var(--gap)*.8) 0 calc(var(--gap) + 44px);text-align:center}
+.pr{background:var(--mist);padding:var(--gap) 0 calc(var(--gap) + 44px);text-align:center}
 .pr__h{font-size:clamp(23px,2.2vw,34px);max-width:none}
 .pr__n{font-size:min(14.6vw,23svh,190px);line-height:1;letter-spacing:-.07em;word-spacing:.02em;white-space:nowrap;margin:.1em 0 .24em -.05em}
 .od{position:relative;display:inline-block;overflow:hidden;overflow:clip;line-height:1.1;color:#0000}
