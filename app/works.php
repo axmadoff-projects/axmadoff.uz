@@ -32,7 +32,7 @@ return [
         'ru' => ['Telegram-бот и Mini App', 'Бот, который сравнивает цены на технику внутри Telegram', ['Каталог, поиск и сравнение, не выходя из Telegram', 'Пишет, когда цена упала до нужной', 'Самая большая разница в ценах на отдельном экране', 'Кнопка ведёт сразу в магазин'], [['8', 'магазинов'], ['21', 'раздел']]],
     ],
     'informer' => [
-        'name' => 'KursToday informer', 'bg' => '#0a7d4b', 'link' => ['uz' => 'https://kurstoday.uz/informer/', 'ru' => 'https://kurstoday.uz/ru/informer/'],
+        'name' => 'KursToday informer', 'bg' => '#08693f', 'link' => ['uz' => 'https://kurstoday.uz/informer/', 'ru' => 'https://kurstoday.uz/ru/informer/'],
         'img' => [['desk', 'work/informer-0-{l}', 1200, 933], ['card', 'work/informer-1-{l}', 680, 372], ['card', 'work/informer-2-{l}', 680, 372]],
         'uz' => ['Boshqa saytlar uchun vidjet', 'Istalgan saytga qo‘yiladigan valyuta kurslari jadvali', ['Valyuta, til va mavzuni o‘zingiz tanlaysiz', 'Tayyor kodni saytingizga qo‘yasiz', 'Kurslar o‘zi yangilanadi', 'Bepul va ro‘yxatdan o‘tmasdan'], [['5', 'valyuta'], ['2', 'mavzu: oq va qora']]],
         'ru' => ['Виджет для чужих сайтов', 'Таблица курсов валют, которую ставят на любой сайт', ['Валюты, язык и тему выбираете сами', 'Готовый код вставляете на свой сайт', 'Курсы обновляются сами', 'Бесплатно и без регистрации'], [['5', 'валют'], ['2', 'темы: светлая и тёмная']]],
