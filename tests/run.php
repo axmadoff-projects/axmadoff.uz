@@ -33,7 +33,7 @@ check(str_contains($html, "599\u{202F}999"), 'home: price shown');
 preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $ld);
 $j = json_decode($ld[1] ?? '', true);
 check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
-check(substr_count($html, '<article class="slide') === 2, 'home: 2 works');
+check(substr_count($html, '<article class="work"') === 2, 'home: 2 works');
 
 foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/'] as $p) check(render($p)[0] === 404, "$p: 404");
 check(str_contains(render('/ru/nope/')[1], 'Страница не найдена'), '404 in Russian under /ru/');
@@ -42,20 +42,17 @@ $sm = render('/sitemap.xml')[1];
 check(substr_count($sm, '<loc>') === 6 && simplexml_load_string($sm) !== false, 'sitemap: 6 valid URLs');
 
 [$st, $html] = render('/', false);
-check(str_contains($html, 'name="pin"') && str_contains($html, 'noindex') && !str_contains($html, 'class="slide'), 'gate: PIN form instead of the site');
+check(str_contains($html, 'name="pin"') && str_contains($html, 'noindex') && !str_contains($html, 'class="work'), 'gate: PIN form instead of the site');
 check(str_contains(render('/ru/', false)[1], 'Введите PIN-код'), 'gate: Russian under /ru/');
 check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: wrong PIN shows error');
 @unlink(__DIR__ . '/../storage/gate/' . hash('sha256', '203.0.113.9') . '.json');
 
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
-check(str_contains(render('/')[1], '<svg class="char"'), 'home: character drawn');
-
 $home = render('/')[1];
-check(substr_count($home, 'class="lf lf--') === 3 && str_contains($home, 'js-quiz'), 'home: 3 lead forms + brief quiz');
+check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') === 1 && str_contains($home, 'js-quiz'), 'home: only the brief form');
+check(strpos($home, 'class="hx"') < strpos($home, 'id="jarayon"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
 check(substr_count($home, '<details class="fq ') === 8, 'home: 8 FAQ items');
-check(substr_count($home, 'class="demo__chip ') + substr_count($home, 'class="demo__chip"') === 5 && substr_count($home, 'class="demo__site') === 5, 'hero: 5 demo niches');
-check(str_contains($home, 'class="hero__price" data-in="4"><b>599') && !str_contains($home, 'price-chip') && !str_contains($home, 'class="notch"'), 'hero: price pill, no price card or scroll notch');
-check(!str_contains($home, 'hero__tg'), 'hero: no Telegram button while link is empty');
+check(substr_count($home, '<li class="day" data-step>') === 4 && str_contains($home, 'id="ax-scene"'), 'home: 4 story steps and 3D data');
 check(!preg_match('~kalit~iu', $home . render('/about/')[1]), 'uz: no "kalit"');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 
@@ -78,12 +75,11 @@ for ($i = 0; $i < 5; $i++) $L->allow('198.51.100.1');
 check(!$L->allow('198.51.100.1'), 'lead: rate limit');
 exec('rm -rf ' . escapeshellarg($tmp));
 
-exit($fail ? 1 : 0);
 
 // /api-doc/: own PIN 1515, data file stays out of git
 function apiRender(string $path, ?string $cookie, array $post = []): array {
     $code = '$_SERVER["REQUEST_URI"]=' . var_export($path, true) . '; $_SERVER["REMOTE_ADDR"]="203.0.113.10";' . ($cookie ? '$_COOKIE["ax_api"]=' . var_export($cookie, true) . ';' : '')
-        . ($post ? '$_SERVER["REQUEST_METHOD"]="POST"; $_POST=' . var_export($post, true) . ';' : '') . 'ob_start(); require ' . var_export(__DIR__ . '/../index.php', true) . '; $o=ob_get_clean(); echo http_response_code() ?: 200, "\n", $o;';
+        . ($post ? '$_SERVER["REQUEST_METHOD"]="POST"; $_POST=' . var_export($post, true) . ';' : '') . 'ob_start(); register_shutdown_function(function () { $o=ob_get_clean(); echo http_response_code() ?: 200, "\n", $o; }); require ' . var_export(__DIR__ . '/../index.php', true) . ';';
     [$st, $body] = explode("\n", (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' 2>&1'), 2) + [1 => ''];
     return [(int) $st, $body];
 }
@@ -97,3 +93,5 @@ check(hash('sha256', '1515') === $cfg['apidoc_pin'], 'api-doc: PIN 1515');
 check(trim((string) shell_exec('git -C ' . escapeshellarg(__DIR__ . '/..') . ' ls-files storage/apidoc')) === '', 'api-doc: spec not tracked in git');
 @unlink(__DIR__ . '/../storage/gate/api-' . hash('sha256', '203.0.113.10') . '.json');
 check(apiRender('/api-doc/upload', null)[0] === 403, 'api-doc: upload closed without cookie');
+
+exit($fail ? 1 : 0);

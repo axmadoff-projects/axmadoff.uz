@@ -61,19 +61,6 @@
     d.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
   } else d.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('on'); });
 
-  // Works slider.
-  var slides = d.querySelectorAll('.slide'), cur = 0, num = d.querySelector('.js-cur');
-  function go(n) {
-    if (!slides.length) return;
-    slides[cur].classList.remove('is-on');
-    cur = (n + slides.length) % slides.length;
-    slides[cur].classList.add('is-on');
-    if (num) num.textContent = ('0' + (cur + 1)).slice(-2);
-  }
-  var p = d.querySelector('.js-prev'), n = d.querySelector('.js-next');
-  p && p.addEventListener('click', function () { go(cur - 1); });
-  n && n.addEventListener('click', function () { go(cur + 1); });
-
   // Price count-up when the offer card appears.
   var odo = d.querySelector('[data-odo]');
   if (odo && !calm && 'IntersectionObserver' in W) {
@@ -133,20 +120,14 @@
     });
   });
 
-  // Hero demo: chips switch the sample site; auto-rotate every 4 s until the first click (never with reduced motion).
-  var demo = d.querySelector('.js-demo');
-  if (demo) {
-    var chips = demo.querySelectorAll('.demo__chip'), sites = demo.querySelectorAll('.demo__site'),
-        dname = demo.querySelector('.js-demo-name'), dat = 0, auto = null;
-    var pick = function (n) {
-      dat = n;
-      chips.forEach(function (c, i) { c.classList.toggle('is-on', i === n); c.setAttribute('aria-pressed', i === n); });
-      sites.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
-      dname.textContent = chips[n].dataset.name;
-    };
-    chips.forEach(function (c, i) { c.addEventListener('click', function () { clearInterval(auto); pick(i); }); });
-    if (!calm) auto = setInterval(function () { pick((dat + 1) % chips.length); }, 4000);
-  }
+  // Business picker: redraws the 3D laptop and phone screens.
+  var chips = d.querySelectorAll('.js-pick .chip');
+  chips.forEach(function (c, i) {
+    c.addEventListener('click', function () {
+      chips.forEach(function (x, k) { x.classList.toggle('is-on', k === i); x.setAttribute('aria-pressed', k === i); });
+      d.dispatchEvent(new CustomEvent('ax:niche', { detail: i }));
+    });
+  });
 
   // Brief quiz: one question per step, progress ring, auto-advance on a single choice.
   var q = d.querySelector('.js-quiz');
@@ -175,43 +156,18 @@
   if (calm) return;
 
 
-  // Scroll parallax on service blobs (the reference moves its backgrounds with scroll).
-  var sb = innerWidth > 900 ? d.querySelectorAll('[data-scroll]') : [], ticking = false;
+  // Parallax: work screenshots and their phones move at different speeds.
+  var works = d.querySelectorAll('.work'), ticking = false;
   function par() {
     ticking = false;
-    sb.forEach(function (el) {
-      var r = el.parentNode.getBoundingClientRect(), k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
-      el.style.transform = 'translateY(' + (k * 60 * el.dataset.scroll).toFixed(1) + 'px)';
+    works.forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      el.style.setProperty('--k', Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3));
     });
   }
   W.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(par); } }, { passive: true }); par();
 
   if (!fine) return;
-
-  // Mouse depth in the hero.
-  var hero = d.querySelector('.hero'), layers = hero ? hero.querySelectorAll('[data-depth]') : [];
-  hero && hero.addEventListener('mousemove', function (e) {
-    var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-    layers.forEach(function (l) { var k = +l.dataset.depth; l.style.translate = (x * k).toFixed(1) + 'px ' + (y * k).toFixed(1) + 'px'; });
-  });
-
-  // The character looks at the cursor.
-  var pupils = d.querySelectorAll('.hero .char__pupil');
-  d.addEventListener('mousemove', function (e) {
-    pupils.forEach(function (pu) {
-      var r = pu.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy) || 1;
-      pu.style.transform = 'translate(' + (dx / m * 3.5).toFixed(2) + 'px,' + (dy / m * 2.5).toFixed(2) + 'px)';
-    });
-  });
-
-  // 3D tilt on service pictures.
-  d.querySelectorAll('.tilt').forEach(function (el) {
-    el.addEventListener('mousemove', function (e) {
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      el.style.transform = 'rotateY(' + (x * 10).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg)';
-    });
-    el.addEventListener('mouseleave', function () { el.style.transform = ''; });
-  });
 
   // Soft cursor ring that grows over links.
   var ring = d.createElement('i'); ring.className = 'cursor'; d.body.appendChild(ring);
@@ -232,12 +188,5 @@
   // Spotlight on package cards.
   d.querySelectorAll('.pk__i').forEach(function (c) {
     c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px'); });
-  });
-
-  // Light follows the cursor on the contact card.
-  var cc = d.querySelector('.ft__cta');
-  cc && cc.addEventListener('mousemove', function (e) {
-    var r = cc.getBoundingClientRect();
-    cc.style.setProperty('--mx', (e.clientX - r.left) + 'px'); cc.style.setProperty('--my', (e.clientY - r.top) + 'px');
   });
 })();

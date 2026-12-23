@@ -31,23 +31,6 @@ function contacts(): string {
     return '<a class="ct ct--tel" href="tel:' . h($tel) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>' . h($config['phone']) . '</a>' . $tg;
 }
 
-/** Lead form posting to /api/lead.php; app.js sends it with fetch and animates the states. */
-function lead_form(string $type, string $btn, bool $name = false): string {
-    global $t, $lang, $config;
-    static $tok = null;
-    $tok ??= (new Lead($config['storage']))->token();
-    $f = '<form class="lf lf--' . $type . ' js-lead" action="/api/lead.php" method="post" novalidate>'
-        . '<input type="hidden" name="type" value="' . $type . '"><input type="hidden" name="lang" value="' . $lang . '"><input type="hidden" name="csrf" value="' . $tok . '">'
-        . '<input class="lf__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
-    if ($name) $f .= '<label class="lf__f"><span>' . h($t['f_name']) . '</span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>';
-    $f .= '<label class="lf__f lf__f--tel"><span>' . h($t['f_phone']) . '</span><i class="lf__in"><b class="lf__pre" aria-hidden="true">+998</b><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" required></i></label>'
-        . '<button class="btn btn--glow lf__btn" type="submit"><span class="lf__t">' . h($btn) . '</span><svg class="lf__ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><i class="lf__spin" aria-hidden="true"></i></button>'
-        . '<p class="lf__msg" role="status" aria-live="polite" data-ok="' . h($t['f_ok']) . '"></p>'
-        . (in_array($type, ['quick', 'menu'], true) ? '<div class="lf__ty" aria-hidden="true"><i class="lf__tyc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><i style="--a:0deg;--c:#0e9f55"></i><i style="--a:45deg;--c:#7167f2"></i><i style="--a:90deg;--c:#00c9d6"></i><i style="--a:135deg;--c:#f5b82e"></i><i style="--a:180deg;--c:#0e9f55"></i><i style="--a:225deg;--c:#3f7ff0"></i><i style="--a:270deg;--c:#ff7a59"></i><i style="--a:315deg;--c:#00c9d6"></i></i><span><b>' . h($t['ty_h']) . '</b><small>' . h($t['ty_p']) . '</small></span></div>' : '')
-        . '</form>';
-    return $f;
-}
-
 function page_head(string $title, string $desc, string $key, string $ld = ''): void {
     global $t, $lang, $config, $page;
     $base = $config['url'];
@@ -87,7 +70,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
   <div class="hd__in">
     <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>
     <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>">
-      <?php foreach (['paket', 'bonus', 'ishlar', 'jarayon', 'savollar'] as $id): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>" data-spy="<?= $id ?>"><?= h($t['nav'][$id]) ?></a><?php endforeach; ?>
+      <?php foreach (['jarayon', 'paket', 'ishlar', 'xizmatlar', 'savollar'] as $id): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>" data-spy="<?= $id ?>"><?= h($t['nav'][$id]) ?></a><?php endforeach; ?>
       <i class="hd__ink" aria-hidden="true"></i>
     </nav>
     <a class="hd__tel" href="tel:<?= h(preg_replace('/[^\d+]/', '', $config['phone'])) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span><?= h($config['phone']) ?></span></a>
@@ -106,8 +89,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
       <p class="kicker"><?= h($t['pk_kicker']) ?></p>
       <p class="menu__offer"><?= h(tx($t['mn_offer'])) ?></p>
       <p class="menu__price"><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?></p>
-      <p class="menu__ft"><?= h($t['mn_form']) ?></p>
-      <?= lead_form('menu', $t['mn_btn']) ?>
+      <a class="btn btn--glow" href="<?= page_url($lang, '') ?>#brif"><?= h($t['hd_cta']) ?></a>
       <div class="menu__ct"><?= contacts() ?></div>
       <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a>
     </div>
@@ -120,18 +102,7 @@ function page_foot(): void {
     global $t, $lang, $config;
     ?>
 <footer class="ft" id="aloqa">
-  <svg class="ft__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q360 70 720 40T1440 30V80H0z"/></svg>
   <div class="wrap">
-    <div class="ft__cta reveal">
-      <i class="ft__glow" aria-hidden="true"></i>
-      <div class="ft__cta-txt">
-        <p class="kicker"><?= h($t['ct_kicker']) ?></p>
-        <h2><?= h($t['ct_h']) ?></h2>
-        <p><?= h($t['ct_p']) ?></p>
-        <div class="ft__ct"><?= contacts() ?></div>
-      </div>
-      <?= lead_form('call', $t['ct_btn'], true) ?>
-    </div>
     <div class="ft__grid">
       <div class="ft__brand">
         <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>

@@ -1,6 +1,5 @@
 <?php
-/** Home page (uz at /, ru at /ru/). Sales landing for the promo-site package; design follows the EMG reference layout. */
-require_once __DIR__ . '/character.php';
+/** Home page (uz at /, ru at /ru/). Told top to bottom: who we are, the 3 days (with a 3D scene), package, works, services, FAQ, and only then the form. */
 $base = $config['url'];
 $home = $base . page_url($lang, '');
 $ld = [
@@ -40,45 +39,43 @@ $ic = [
 $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k] . '</svg>';
 ?>
 <main>
-<section class="hero" id="top">
-  <div class="wrap hero__in">
-    <div class="hero__txt">
-      <p class="hero__kicker" data-in="1"><i></i><?= h($t['kicker']) ?></p>
-      <p class="hero__tag" data-in="1"><?= h($t['tagline']) ?></p>
-      <h1 class="hero__h1"><?php foreach ($t['h1'] as $r => $line): $line = tx($line); ?><span class="hero__line<?= $r ? ' hero__line--2' : '' ?>"><?php if ($r): ?><span class="wd"><span class="ch" style="--i:6"><?= h($line) ?></span></span><?php else: foreach (preg_split('/(\s)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $w): ?><?= trim($w) === '' ? ' ' : '<span class="wd"><span class="ch" style="--i:' . $k . '">' . h($w) . '</span></span>' ?><?php endforeach; endif; ?></span><?php endforeach; ?></h1>
-      <ul class="hero__inc" data-in="4"><?php foreach ($t['h1_inc'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
-      <p class="hero__lead" data-in="4"><?= h(tx($t['lead'])) ?></p>
-      <p class="hero__price" data-in="4"><b><?= money($config['price']) ?> <?= h($t['sum']) ?></b><span><?= h($t['price_note']) ?></span></p>
-      <div class="hero__form" data-in="5">
-        <div class="hero__cta"><?= lead_form('quick', $t['quick_btn']) ?><?php if ($config['telegram'] !== ''): ?><a class="hero__tg" href="<?= h($config['telegram']) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg><?= h($t['tg_btn']) ?></a><?php endif; ?></div>
-        <p class="hero__note"><?= h($t['quick_note']) ?></p>
-      </div>
-    </div>
-    <div class="hero__demo js-demo" data-in="3">
-      <p class="demo__lbl"><?= h($t['demo_label']) ?></p>
-      <div class="demo__chips" role="group" aria-label="<?= h($t['demo_label']) ?>">
-        <?php foreach ($t['demo'] as $k => $d): ?><button type="button" class="demo__chip<?= $k ? '' : ' is-on' ?>" aria-pressed="<?= $k ? 'false' : 'true' ?>" data-k="<?= $k ?>" data-name="<?= h($d[1]) ?>" style="--ac:<?= $d[4] ?>"><?= h($d[0]) ?></button><?php endforeach; ?>
-      </div>
-      <div class="demo__stage">
-        <div class="demo__who"><div class="blob blob--hero"></div><div class="hero__char"><?= ax_character() ?></div></div>
-        <div class="demo__win" aria-hidden="true">
-          <div class="demo__bar"><i></i><i></i><i></i><span>axmadoff.uz/misol</span></div>
-          <?php foreach ($t['demo'] as $k => [$chip, $name, $head, $cards, $ac]): ?>
-          <div class="demo__site<?= $k ? '' : ' is-on' ?>" style="--ac:<?= $ac ?>">
-            <div class="demo__nav"><b><?= h($name) ?></b><span></span><span></span><em></em></div>
-            <p class="demo__h"><?= h($head) ?></p>
-            <span class="demo__btn"></span>
-            <div class="demo__cards"><?php foreach ($cards as $c): ?><span><i></i><?= h($c) ?></span><?php endforeach; ?></div>
-          </div>
-          <?php endforeach; ?>
+<div class="show" id="top">
+  <div class="stage" aria-hidden="true"><canvas></canvas></div>
+  <section class="hx" data-step>
+    <div class="wrap">
+      <div class="hx__txt">
+        <p class="hx__who" data-in="1"><?= h(tx($t['who'])) ?></p>
+        <h1 data-in="2"><?php foreach ($t['h1'] as $k => $line): ?><span<?= $k ? ' class="hx__days"' : '' ?>><?= h(tx($line)) ?> </span><?php endforeach; ?></h1>
+        <p class="hx__lead" data-in="3"><?= h(tx($t['lead'])) ?></p>
+        <p class="hx__price" data-in="4"><b><?= money($config['price']) ?> <?= h($t['sum']) ?></b> <span><?= h($t['price_note']) ?></span></p>
+        <p class="hx__go" data-in="5"><a class="btn btn--glow magnet" href="#jarayon"><?= h(tx($t['see'])) ?></a><a class="hx__more" href="#paket"><?= h($t['pk_more']) ?></a></p>
+        <div class="hx__pick js-pick" data-in="6">
+          <p><?= h($t['pick']) ?></p>
+          <div role="group" aria-label="<?= h($t['demo_label']) ?>"><?php foreach ($t['demo'] as $k => $d): ?><button type="button" class="chip<?= $k ? '' : ' is-on' ?>" aria-pressed="<?= $k ? 'false' : 'true' ?>" style="--ac:<?= $d[4] ?>"><?= h($d[0]) ?></button><?php endforeach; ?></div>
         </div>
       </div>
-      <ol class="demo__days" aria-hidden="true"><?php foreach ($t['demo_days'] as $k => $dd): [$day, $what] = explode(' · ', $dd); ?><li style="--d:<?= $k ?>"><i><?= $k + 1 ?></i><b><?= h($day) ?></b><span><?= h(rtrim($what, ' ✓')) ?></span></li><?php endforeach; ?></ol>
-      <p class="demo__lead" aria-hidden="true"><i><?= $svg('bot') ?></i><span><?= h($t['demo_lead']) ?> <b class="js-demo-name"><?= h($t['demo'][0][1]) ?></b></span></p>
-      <p class="demo__note"><?= h($t['demo_note']) ?></p>
     </div>
-  </div>
-</section>
+  </section>
+  <section class="story" id="jarayon">
+    <div class="wrap">
+      <header class="story__h"><h2><?= h(tx($t['st_h'])) ?></h2><p><?= h($t['st_p']) ?></p></header>
+      <ol>
+        <?php foreach ($t['st'] as $k => [$day, $name, $items, $you, $res]): ?>
+        <li class="day" data-step>
+          <div class="day__card">
+            <p class="day__n"><?= h($day) ?></p>
+            <h3><?= h($name) ?></h3>
+            <ul><?php foreach ($items as $it): ?><li><?= h($it) ?></li><?php endforeach; ?></ul>
+            <dl><div><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd></div><div class="day__res"><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></div></dl>
+            <?php if ($k === 3): ?><p class="day__note"><?= h($t['yr_note']) ?></p><?php endif; ?>
+          </div>
+        </li>
+        <?php endforeach; ?>
+      </ol>
+    </div>
+  </section>
+</div>
+<script id="ax-scene" type="application/json"><?= json_encode(['demo' => array_map(fn($d) => [$d[0], $d[1], $d[2], $d[3], $d[4]], $t['demo']), 'chat' => $t['chat']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 
 <section class="ai" aria-label="<?= h($t['ai_kicker']) ?>">
   <?php $logos = require __DIR__ . '/ai-logos.php'; ?>
@@ -92,7 +89,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
 
 <section class="sec pk" id="paket">
   <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['pk_kicker']) ?></p><h2><?= h($t['pk_h']) ?></h2><p><?= h($t['pk_p']) ?></p></header>
+    <header class="sh reveal"><h2><?= h($t['pk_h']) ?></h2><p><?= h($t['pk_p']) ?></p></header>
     <ul class="pk__grid">
       <?php foreach ($t['pk'] as $k => [$key, $name, $text]): ?>
       <li class="pk__i reveal" style="--i:<?= $k % 4 ?>"><span class="pk__ic"><?= $svg($key) ?></span><span class="pk__no"><?= sprintf('%02d', $k + 1) ?></span><h3><?= h($name) ?></h3><p><?= h($text) ?></p></li>
@@ -103,79 +100,69 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
         <span><?= h($t['pk_price']) ?></span>
         <strong class="odo" data-odo="<?= $config['price'] ?>"><?= money($config['price']) ?></strong><small><?= h($t['sum']) ?></small>
       </div>
-      <p class="pk__proof"><span class="pk__days"><?= h(tx($t['pk_days'])) ?></span><?= h($t['pk_proof']) ?> <a class="link" href="<?= h($t['wk'][0][1]) ?>" target="_blank" rel="noopener">kurstoday.uz ↗</a></p>
+      <p class="pk__proof"><span class="pk__days"><?= h(tx($t['pk_days'])) ?></span><?= h($t['pk_proof']) ?> <a class="link" href="<?= h($t['wk'][0][1]) ?>" target="_blank" rel="noopener">kurstoday.uz</a></p>
       <a class="btn btn--glow magnet" href="#brif"><?= h($t['pk_cta']) ?><?= $arr ?></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec yr" id="bonus">
-  <div class="wrap">
-    <div class="yr__card reveal">
-      <i class="yr__glow" aria-hidden="true"></i>
-      <header class="yr__head">
-        <span class="yr__badge"><b><?= h($t['yr_term']) ?></b></span>
-        <div><p class="kicker"><?= h($t['yr_kicker']) ?></p><h2><?= h($t['yr_h']) ?></h2><p><?= h($t['yr_p']) ?></p></div>
-      </header>
-      <ul class="yr__list">
-        <?php foreach ($t['yr'] as $k => [$key, $name, $text]): ?><li style="--i:<?= $k ?>"><span class="yr__ic"><?= $svg($key) ?></span><h3><?= h($name) ?> <small><?= h($t['yr_term']) ?></small></h3><p><?= h($text) ?></p></li><?php endforeach; ?>
-      </ul>
-      <p class="yr__note"><?= h($t['yr_note']) ?></p>
     </div>
   </div>
 </section>
 
 <section class="sec works" id="ishlar">
   <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['wk_kicker']) ?></p><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
-    <div class="slider">
-      <?php foreach ($t['wk'] as $i => [$img, $url, $host, $tag, $text, $chips]): ?>
-      <article class="slide<?= $i === 0 ? ' is-on' : '' ?>">
-        <a class="slide__shot" href="<?= h($url) ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-          <span class="bar"><i></i><i></i><i></i><em><?= h($host) ?></em></span><?= $shot('work-' . $img . '.webp', 800, 500) ?>
-        </a>
-        <div class="slide__txt">
-          <span class="slide__no"><?= sprintf('%02d', $i + 1) ?></span>
-          <span class="slide__tag"><?= h($tag) ?></span>
-          <h3><?= h($host) ?></h3>
-          <p><?= h($text) ?></p>
-          <ul class="chips"><?php foreach ($chips as $k => $c): ?><li style="--i:<?= $k ?>"><?= h($c) ?></li><?php endforeach; ?></ul>
-          <a class="link" href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($t['open']) ?> ↗</a>
-        </div>
+    <header class="sh reveal"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
+    <?php foreach ($t['wk'] as [$img, $url, $host, $tag, $text, $chips]): ?>
+    <article class="work">
+      <a class="work__shot" href="<?= h($url) ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <span class="work__frame"><span class="bar"><i></i><i></i><i></i><em><?= h($host) ?></em></span><?= $shot('work-' . $img . '.webp', 800, 500) ?></span>
+        <?= $shot('work-' . $img . '-m.webp', 390, 844, 'work__phone') ?>
+      </a>
+      <div class="work__txt reveal">
+        <h3><?= h($host) ?></h3>
+        <p class="work__tag"><?= h($tag) ?></p>
+        <p><?= h($text) ?></p>
+        <ul class="chips"><?php foreach ($chips as $c): ?><li><?= h($c) ?></li><?php endforeach; ?></ul>
+        <a class="link" href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h($t['open']) ?></a>
+      </div>
+    </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="sec svcs" id="xizmatlar">
+  <div class="wrap">
+    <header class="sh reveal"><h2><?= h($t['sv_h']) ?></h2><p><?= h(tx($t['sv_p'])) ?></p></header>
+    <div class="sv__grid">
+      <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
+      <article class="sv reveal" style="--i:<?= $i % 2 ?>">
+        <span class="sv__no"><?= sprintf('%02d', $i + 1) ?></span>
+        <span class="sv__ic"><?= $svg($key) ?></span>
+        <h3><?= h($name) ?> <em class="ai-tag"><?= h($t['svc_ai']) ?></em></h3>
+        <p><?= h($text) ?></p>
+        <ul class="sv__tags"><?php foreach ($tags as $tag): ?><li><?= h($tag) ?></li><?php endforeach; ?></ul>
       </article>
       <?php endforeach; ?>
-    </div>
-    <div class="slider-nav">
-      <button class="arrow js-prev" type="button" aria-label="&larr;"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <span class="slider-count"><b class="js-cur">01</b> / <?= sprintf('%02d', count($t['wk'])) ?></span>
-      <button class="arrow js-next" type="button" aria-label="&rarr;"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
 </section>
 
-<section class="sec steps-sec" id="jarayon">
+<section class="sec faq" id="savollar">
   <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['st_kicker']) ?></p><h2><?= h(tx($t['st_h'])) ?></h2><p><?= h($t['st_p']) ?></p></header>
-    <ol class="tl reveal">
-      <?php foreach ($t['st'] as $k => [$day, $name, $items, $you, $res]): ?>
-      <li class="tl__i" style="--i:<?= $k ?>">
-        <span class="tl__dot"><?= $k < 3 ? $k + 1 : '✓' ?></span>
-        <div class="tl__card">
-          <span class="tl__day"><?= h($day) ?></span>
-          <h3><?= h($name) ?></h3>
-          <ul class="tl__list"><?php foreach ($items as $it): ?><li><?= h($it) ?></li><?php endforeach; ?></ul>
-          <dl class="tl__meta"><div><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd></div><div class="tl__res"><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></div></dl>
-        </div>
-      </li>
+    <header class="sh reveal"><h2><?= h($t['fq_h']) ?></h2><p><?= h($t['fq_p']) ?></p></header>
+    <div class="faq__grid">
+      <?php foreach (array_chunk($t['fq'], (int) ceil(count($t['fq']) / 2)) as $c => $col): ?>
+      <div class="faq__col">
+        <?php foreach ($col as $k => [$q, $a]): $n = $c * (int) ceil(count($t['fq']) / 2) + $k + 1; ?>
+        <details class="fq reveal" style="--i:<?= $k ?>"<?= $n === 1 ? ' open' : '' ?>><summary><span class="fq__n"><?= sprintf('%02d', $n) ?></span><span class="fq__q"><?= h(tx($q)) ?></span><i aria-hidden="true"></i></summary><div class="fq__a"><p><?= h(tx($a)) ?></p></div></details>
+        <?php endforeach; ?>
+      </div>
       <?php endforeach; ?>
-    </ol>
+    </div>
   </div>
 </section>
 
 <section class="sec brief" id="brif">
   <div class="wrap brief__in">
     <div class="brief__txt reveal">
-      <p class="kicker"><?= h($t['bf_kicker']) ?></p>
+      
       <h2><?= h($t['bf_h']) ?></h2>
       <p><?= h($t['bf_p']) ?></p>
       <ul class="ticks"><?php foreach ($t['bf_list'] as $li): ?><li><?= h($li) ?></li><?php endforeach; ?></ul>
@@ -209,7 +196,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
         <legend><?= h($t['bf_q'][4]) ?></legend>
         <label class="lf__f"><span><?= h($t['bf_note']) ?></span><textarea name="note" maxlength="500" rows="2" placeholder="<?= h($t['bf_note_ph']) ?>"></textarea></label>
         <div class="lf__row"><label class="lf__f"><span><?= h($t['f_name']) ?></span><input name="name" autocomplete="name" maxlength="60" placeholder=" "></label>
-        <label class="lf__f lf__f--tel"><span><?= h($t['f_phone']) ?></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" required></label></div>
+        <label class="lf__f lf__f--tel"><span><?= h($t['f_phone']) ?></span><i class="lf__in"><b class="lf__pre" aria-hidden="true">+998</b><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" required></i></label></div>
       </fieldset>
       <div class="quiz__done" aria-hidden="true">
         <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 22-24"/></svg>
@@ -225,38 +212,7 @@ $svg = fn(string $k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' . $ic[$k]
     </form>
   </div>
 </section>
-
-<section class="sec svcs" id="xizmatlar">
-  <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['sv_kicker']) ?></p><h2><?= h($t['sv_h']) ?></h2><p><?= h(tx($t['sv_p'])) ?></p></header>
-    <div class="sv__grid">
-      <?php foreach ($t['services'] as $i => [$key, $name, $tags, $text]): ?>
-      <article class="sv reveal" style="--i:<?= $i % 2 ?>">
-        <span class="sv__no"><?= sprintf('%02d', $i + 1) ?></span>
-        <span class="sv__ic"><?= $svg($key) ?></span>
-        <h3><?= h($name) ?> <em class="ai-tag"><?= h($t['svc_ai']) ?></em></h3>
-        <p><?= h($text) ?></p>
-        <ul class="sv__tags"><?php foreach ($tags as $tag): ?><li><?= h($tag) ?></li><?php endforeach; ?></ul>
-      </article>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
-<section class="sec faq" id="savollar">
-  <div class="wrap">
-    <header class="sh reveal"><p class="kicker"><?= h($t['fq_kicker']) ?></p><h2><?= h($t['fq_h']) ?></h2><p><?= h($t['fq_p']) ?></p></header>
-    <div class="faq__grid">
-      <?php foreach (array_chunk($t['fq'], (int) ceil(count($t['fq']) / 2)) as $c => $col): ?>
-      <div class="faq__col">
-        <?php foreach ($col as $k => [$q, $a]): $n = $c * (int) ceil(count($t['fq']) / 2) + $k + 1; ?>
-        <details class="fq reveal" style="--i:<?= $k ?>"<?= $n === 1 ? ' open' : '' ?>><summary><span class="fq__n"><?= sprintf('%02d', $n) ?></span><span class="fq__q"><?= h(tx($q)) ?></span><i aria-hidden="true"></i></summary><div class="fq__a"><p><?= h(tx($a)) ?></p></div></details>
-        <?php endforeach; ?>
-      </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
 </main>
 <a class="fab" href="#top" aria-label="<?= h($t['top']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<script src="<?= asset('scene.js') ?>" defer></script>
 <?php page_foot();
