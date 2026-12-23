@@ -184,7 +184,7 @@ function build(gl, data) {
       const work = act && inn > .7 ? 1 : 0; // the acting agent works with the arm nearest to the site
       a.arms[1].rotation.z = work ? 1.55 + (calm ? 0 : Math.sin(t * 7) * .22) : hop * 2 + end * (1.9 + Math.sin(t * 8 + i) * .25) + .05 + bob * .04; a.arms[0].rotation.z = work ? -.15 : -hop * 2 - end * (1.9 + Math.sin(t * 8 + i + 1) * .25) - .05 - bob * .04;
       if (act) look(a, .8, .35); else look(a, (mx * 5 - x) * .42, -my * .9 - .05);
-      a.blink -= dt; if (a.blink < 0) a.blink = 2.4 + Math.random() * 4.2; const lid = a.blink < .14 && !shot ? .12 : 1; a.eyes.forEach(e => { e.e.scale.y = e.e.scale.x * lid; });
+      a.blink -= dt; if (a.blink < 0) a.blink = 2.4 + Math.random() * 4.2; const lid = a.blink < .14 && !shot && !lazy ? .12 : 1; a.eyes.forEach(e => { e.e.scale.y = e.e.scale.x * lid; });
       if (a.plane) a.plane.position.y = 1.32 + bob * .03;
     });
 
@@ -211,19 +211,19 @@ function build(gl, data) {
   function greet(i) { if (i === hot) return; hot = i; if (i < 0) { tip.classList.remove('is-on'); return; } team[i].hop = 1; const [x, y] = place(i); tip.firstElementChild.textContent = data.names[i]; tip.lastElementChild.textContent = data.hello[i]; tip.style.left = clamp(x, 100, w - 100) + 'px'; tip.style.top = y + 'px'; tip.classList.add('is-on'); }
 
   function draw(now) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (dt > .034) slow++; frames++;
+    raf = 0; if (touch && !moved && now - last < 30) return ask(); /* phones idle at 30 fps, scroll at full rate */ moved = false; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (dt > .045) slow++; frames++;
     const e = 1 - Math.exp(-dt * 7); mx += (tx - mx) * e; my += (ty - my) * e;
-    // shortcut: a device that keeps missing 30 fps stops idling and draws only on scroll or touch; raise detail tiers if that ever looks too still
-    if (frames === 90 && slow > 45) { lazy = true; gl.setPixelRatio(1.2); w = 0; size(); }
+    // shortcut: a device that keeps missing 22 fps stops idling and draws only on scroll or touch; raise detail tiers if that ever looks too still
+    if (frames === 16 && slow > 10) { lazy = true; gl.setPixelRatio(1.2); w = 0; size(); }
     pose(dt); gl.render(scene, cam);
     if (seen && !document.hidden && !calm && !shot && (!lazy || team.some(a => a.hop > 0))) ask();
   }
-  let lazy = false; const ask = () => { if (!raf && w) raf = requestAnimationFrame(draw); };
+  let lazy = false, moved = false; const ask = () => { if (!raf && w) raf = requestAnimationFrame(draw); };
   const reach = () => { floods.forEach((f, i) => { const k = seg(p, i + .42, i + .86); f.style.transform = `translate(-50%,-50%) scale(${k.toFixed(4)})`; }); };
   function scroll() {
     const r = show.getBoundingClientRect(); seen = r.bottom > 0 && r.top < innerHeight; if (!seen) return;
     p = shot ? 0 : clamp(-r.top / (r.height - h)) * (N + 1); reach();
-    root.classList.toggle('is-open', p > .25); if (p > .1) greet(-1);
+    moved = true; root.classList.toggle('is-open', p > .25); if (p > .1) greet(-1);
     const on = p > N + .7 ? N : Math.min(N, Math.round(p)) - 1; caps.forEach((c, i) => c.classList.toggle('is-on', i === on && (i === N || Math.abs(p - i - 1) < .42)));
     ask();
   }
