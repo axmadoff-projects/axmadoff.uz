@@ -7,7 +7,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-(function () {
+function start() {
   var stage = document.querySelector('.stage'), cv = stage && stage.querySelector('canvas'), data = document.getElementById('ax-scene');
   if (!cv || !data) return;
   var D = JSON.parse(data.textContent), renderer;
@@ -159,9 +159,9 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
     var moving = Math.abs(goal - pos) > 0.001;
     pos = calm ? goal : pos + (goal - pos) * Math.min(1, dt * 7);
     world.rotation.y += (mx * 0.22 - world.rotation.y) * 0.06; world.rotation.x += (my * 0.1 - world.rotation.x) * 0.06;
-    // Idle float runs at ~30 fps on phones to spare the battery.
-    if (dirty || moving || !mobile || (frame.n = !frame.n)) { pose(pos, ms / 1000); renderer.render(scene, cam); dirty = false; }
-    if (!calm || moving) loop();
+    pose(pos, mobile ? pos * 2 : ms / 1000); renderer.render(scene, cam); dirty = false;
+    // Phones draw only while scrolling (battery, iOS lag); desktops keep the idle float.
+    if (moving || (!calm && !mobile)) loop();
   }
   function loop() { if (!raf) raf = requestAnimationFrame(frame); }
   function scroll() { goal = target(); loop(); }
@@ -176,4 +176,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
   (document.fonts ? Promise.all([document.fonts.load('800 40px Manrope'), document.fonts.load('800 40px Manrope', 'Ж')]) : Promise.resolve()).then(function () { paint(); uzTex.redraw(); dirty = true; loop(); });
   size(); goal = pos = target(); pose(pos, 0); renderer.render(scene, cam); loop();
   document.documentElement.classList.add('gl-on');
-})();
+}
+// Start after the text is on screen, when the browser is idle.
+function idle() { if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 }); else setTimeout(start, 200); }
+if (document.readyState === 'complete') idle(); else addEventListener('load', idle);
