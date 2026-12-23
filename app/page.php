@@ -69,7 +69,7 @@ $works = require __DIR__ . '/works.php';
     <div class="sm__win"><?php $n = 0; foreach ($t['dm'] as $k => $d): ?><div role="tabpanel" id="sp-<?= $k ?>" data-k="<?= $k ?>" aria-labelledby="st-<?= $k ?>"<?= $n++ ? '' : ' class="is-on"' ?>><?= demo($k, $d) ?></div><?php endforeach; ?></div>
     <div class="sm__ph tall" aria-hidden="true"></div>
   </div>
-  <p class="sm__go"><?= btn('#brif', $t['sm_go']) ?></p>
+  <p class="sm__go" data-like="<?= h($t['sm_like']) ?>"><?= btn('#brif', $t['sm_go']) ?></p>
 </section>
 
 <section class="wk dk over" id="ishlar">
@@ -151,6 +151,8 @@ $works = require __DIR__ . '/works.php';
           <button class="btn js-next-q" type="button"><?= h($t['bf_next']) ?></button>
           <button class="btn js-send" type="submit" hidden><?= h($t['bf_send']) ?></button>
         </div>
+        <div class="done lm" aria-hidden="true"><?= k3_cube() ?><p class="done__h"><span><?= h($t['bf_done_h']) ?></span></p><p class="done__p"><?= h($t['bf_done_p']) ?></p>
+          <ol><?php foreach (three_days() as $k => $d): ?><li style="--i:<?= $k ?>"><b><?= h($d) ?></b><span><?= h($t['ft_days'][$k]) ?></span></li><?php endforeach; ?></ol></div>
         <p class="lf__msg" role="status" aria-live="polite" data-ok="<?= h($t['bf_done_h'] . '. ' . $t['bf_done_p']) ?>"></p>
       </div>
       <div class="next"><h3><?= h($t['bf_n'][0]) ?></h3><ol><?php foreach (array_slice($t['bf_n'], 1) as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol></div>

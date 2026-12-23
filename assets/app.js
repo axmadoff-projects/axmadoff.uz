@@ -171,9 +171,15 @@
     });
     box.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || calm) return; if (auto) { auto = false; wait(); }
-      var q = win.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - q.left) / q.width * 2 - 1).toFixed(3)); box.style.setProperty('--my', ((e.clientY - q.top) / q.height * 2 - 1).toFixed(3));
+      box.classList.add('has-m'); var q = win.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - q.left) / q.width * 2 - 1).toFixed(3)); box.style.setProperty('--my', ((e.clientY - q.top) / q.height * 2 - 1).toFixed(3));
     });
-    box.addEventListener('pointerleave', function () { box.style.setProperty('--mx', 0); box.style.setProperty('--my', 0); });
+    box.addEventListener('pointerleave', function () { box.classList.remove('has-m'); box.style.setProperty('--mx', 0); box.style.setProperty('--my', 0); });
+    // "I want one like this": the order form already knows the business and the sample
+    $('.sm__go a', sm).addEventListener('click', function () {
+      var k = panes[at].dataset.k, biz = $('.js-quiz input[value=' + ({ burger: 'food', tish: 'med', nafis: 'med', kurs: 'edu', tour: 'service', auto: 'service', sport: 'service' }[k] || 'other') + ']'), note = $('.js-quiz textarea'), like = $('.sm__go', sm).dataset.like;
+      if (biz) biz.checked = true;
+      if (note && (!note.value || note.value.indexOf(like) === 0)) note.value = like + tabs[at].textContent;
+    });
     // a swipe on the phone screen changes the site
     var sx = 0, sy = 0; win.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     win.addEventListener('touchend', function (e) { var m = e.changedTouches[0].clientX - sx; if (Math.abs(m) > 50 && Math.abs(m) > 2 * Math.abs(e.changedTouches[0].clientY - sy)) { auto = false; wait(); pick((at + (m < 0 ? 1 : -1) + tabs.length) % tabs.length); } }, { passive: true });
@@ -215,6 +221,23 @@
   q.addEventListener('click', function (e) { if (!e.detail || e.target.type !== 'radio') return; var from = at; setTimeout(function () { if (at === from) show(at + 1, true); }, 380); });
   show(0);
 
+  // Confetti in the brand's shapes: little cubes and ticks fly out of the big cube, fall and are gone.
+  function boom() {
+    if ($$('.boom', q).length > 2) return;
+    var c = d.createElement('canvas'), x = c.getContext('2d'), k = Math.min(W.devicePixelRatio || 1, 2), tick = new Path2D('M-10 1 -6 -3 -2 1 6 -8 10 -4 -2 9Z');
+    c.className = 'boom'; q.appendChild(c); var r = c.getBoundingClientRect(), o = $('.done .cube', q).getBoundingClientRect(), t0 = 0;
+    c.width = r.width * k; c.height = r.height * k; var ox = o.left + o.width / 2 - r.left, oy = o.top + o.height / 2 - r.top, wide = Math.min(r.width, 1200);
+    var bits = Array.from({ length: wide > 700 ? 130 : 70 }, function (_, i) { var a = Math.random() * 6.283, v = .3 + Math.random() * .7; return { x: Math.cos(a) * v * wide * .95, y: Math.sin(a) * v * 460 - 300, s: .6 + Math.random() * 1.1, a: a, w: (Math.random() - .5) * 14, c: ['#000', '#fff', '#c6ff00', '#000'][i % 4], t: i % 3 === 0 }; });
+    requestAnimationFrame(function f(now) {
+      t0 = t0 || now; var t = (now - t0) / 1000, e = (1 - Math.exp(-2.6 * t)) / 2.6; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, r.width, r.height);
+      if (t > 3.4) return c.remove();
+      bits.forEach(function (b) {
+        x.setTransform(k, 0, 0, k, (ox + b.x * e * 1.6) * k, (oy + b.y * e * 2 + 210 * t * t) * k); x.rotate(b.a + b.w * e); x.scale(b.s, b.s * (b.t ? 1 : Math.cos(b.a + b.w * t))); x.globalAlpha = Math.min(1, (3.4 - t) * 2); x.fillStyle = b.c;
+        if (b.t) x.fill(tick); else x.fillRect(-7, -7, 14, 14);
+      });
+      requestAnimationFrame(f);
+    });
+  }
   function fail(code) { q.classList.remove('is-busy'); q.classList.add('is-err'); msg.textContent = errs[code] || errs.net || ''; }
   q.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -226,7 +249,11 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.ok) return fail(j.error);
+        var card = $('.quiz__q', q), box = card.getBoundingClientRect(), b = send.getBoundingClientRect(), h = $('.done__h span', q), nm = $('input[name=name]', q).value.trim().split(/\s+/)[0].slice(0, 18);
+        card.style.setProperty('--bx', b.left + b.width / 2 - box.left + 'px'); card.style.setProperty('--by', b.top + b.height / 2 - box.top + 'px');
+        if (nm) h.textContent = nm + ', ' + h.textContent.charAt(0).toLowerCase() + h.textContent.slice(1);
         q.classList.remove('is-busy'); q.classList.add('is-ok'); msg.textContent = msg.dataset.ok;
+        if (!calm) { setTimeout(boom, 2780); $('.done .cube', q).addEventListener('click', boom); }
         if (lenis) lenis.scrollTo(q, { offset: -90 }); else q.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
       })
       .catch(function () { fail('net'); });
