@@ -1,5 +1,5 @@
 <?php
-/** Home page (uz at /, ru at /ru/). The offer is told as a parcel: the box opens, packing list, try it on your business, the 3-day route, delivered works, bigger jobs, FAQ, and only then the order label (the only form). */
+/** Home page (uz at /, ru at /ru/). An AI crew builds the site: hero, 3D build story, who does what, why 3 days, price, try it, works, bigger jobs, FAQ, and only then the order form (the only form). */
 $base = $config['url'];
 $home = $base . page_url($lang, '');
 $ld = [
@@ -20,37 +20,58 @@ $art = [
     '<path d="M100 44Q66 22 22 32v92q44-10 78 12 34-22 78-12V32q-44-10-78 12z"/><path d="M100 44v92" stroke="var(--b)" stroke-width="6"/><path d="M40 56q24-3 42 6M40 78q24-3 42 6M160 56q-24-3-42 6M160 78q-24-3-42 6" fill="none" stroke="var(--b)" stroke-width="6" stroke-linecap="round"/>',
     '<path d="M150 26a34 34 0 0 0-44 42L40 118a15 15 0 0 0 22 22l54-62a34 34 0 0 0 42-44l-20 20-16-4-4-16z"/><circle cx="51" cy="129" r="6" fill="var(--b)"/>',
 ];
-$box = $t['box'];
+$ag = $t['agents'];
+$bars = [[0, .6], [.3, 1.5], [.8, 2.4], [.8, 2.5], [1.2, 2.4], [1.6, 2.7], [2.2, 3]]; // when each agent works, in days: they overlap on purpose
 ?>
 <main>
 <div class="show" id="show">
   <div class="stage">
-    <picture class="stage__img"><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="<?= asset("img/box-m-$lang.webp") ?>"><img src="<?= asset("img/box-$lang.webp") ?>" alt="" width="1600" height="900" fetchpriority="high"></picture>
+    <div class="flood" aria-hidden="true"><?php foreach ([...array_column($ag, 0), 'end'] as $k): ?><i class="c-<?= $k ?>"></i><?php endforeach; ?></div>
+    <picture class="stage__img"><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="<?= asset('img/crew-m.webp') ?>"><img src="<?= asset('img/crew.webp') ?>" alt="" width="1600" height="900" fetchpriority="high"></picture>
     <canvas aria-hidden="true"></canvas>
     <section class="hx">
       <h1><?php foreach ($t['h1'] as $line): ?><span><?= h(tx($line)) ?> </span><?php endforeach; ?></h1>
       <p class="hx__lead"><?= h(tx($t['lead'])) ?></p>
-      <p class="hx__go"><?= tape('#quti', $t['see']) ?><a class="ln" href="#paket"><?= h($t['pk_more']) ?></a></p>
+      <p class="hx__go"><?= btn('#qurilish', $t['see']) ?></p>
     </section>
-    <ul class="caps">
-      <?php foreach ($t['caps'] as [$n, $x]): ?><li><h2><?= h($n) ?></h2><p><?= h($x) ?></p></li><?php endforeach; ?>
-    </ul>
+    <p class="tip" aria-hidden="true"><b></b><span></span></p>
+    <ol class="caps">
+      <?php foreach ($ag as $k => [$key, $n, , $x]): ?><li class="c-<?= $key ?>"><b><?= h($t['d'][$k]) ?></b><h2><?= h($n) ?></h2><p><?= h($x) ?></p></li><?php endforeach; ?>
+      <li class="caps__end"><h2><?= h($t['end'][0]) ?></h2><p><?= h($t['end'][1]) ?></p></li>
+    </ol>
   </div>
-  <i class="show__to" id="quti"></i>
+  <i class="show__to" id="qurilish"></i>
 </div>
-<script id="ax-scene" type="application/json"><?= json_encode(['box' => [$box['from'], 'Axmadoff', $box['to'], $box['you'], $box['term'], tx($box['days']), $box['pay'], $box['after'], money($config['price']) . ' ' . $t['sum']],
-    'site' => $t['demo'][0], 'chat' => [$t['dm_new'], $t['demo'][0][5]], 'ok' => $t['dm_now']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<script id="ax-scene" type="application/json"><?= json_encode(['names' => array_column($ag, 1), 'hello' => $t['hello'], 'bot' => $ag[4][1], 'site' => $t['demo'][0], 'chat' => [$t['dm_new'], $t['demo'][0][5]]], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 
-<section class="pk" id="paket">
-  <div class="slip">
-    <header><h2><?= h($t['pk_h']) ?></h2><p><?= h($t['pk_p']) ?></p></header>
-    <ul class="slip__list"><?php foreach ($t['pk'] as [$n, $x]): ?><li class="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/><path class="tick" d="m6 12 5 5L22 2" pathLength="10"/></svg><div><h3><?= h($n) ?></h3><p><?= h($x) ?></p></div></li><?php endforeach; ?></ul>
-    <div class="slip__sum see">
-      <p class="slip__price"><span><?= h($t['pk_price']) ?></span><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?></p>
-      <ul><?php foreach ($t['pk_terms'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
-      <p class="stamp"><b><?= h($t['stamp'][0]) ?></b><?= h($t['stamp'][1]) ?></p>
+<section class="ag" id="brigada">
+  <header class="wrap sh"><h2><?= h($t['ag_h']) ?></h2><p><?= h($t['ag_p']) ?></p></header>
+  <div class="ag__row"><?php foreach ($ag as $k => [$key, $n, $role, , $items]): ?>
+    <article class="who c-<?= $key ?><?= $k ? '' : ' is-on' ?>">
+      <h3><button type="button" aria-expanded="<?= $k ? 'false' : 'true' ?>" aria-controls="w<?= $k ?>"><?= h($n) ?></button></h3>
+      <?= agent_img($key) ?>
+      <div class="who__b" id="w<?= $k ?>"><p class="who__r"><?= h($role) ?></p><ul><?php foreach ($items as [$a, $b]): ?><li><b><?= h($a) ?></b><?= h($b) ?></li><?php endforeach; ?></ul></div>
+    </article>
+  <?php endforeach; ?></div>
+</section>
+
+<section class="gt" id="jarayon">
+  <div class="wrap">
+    <header class="sh"><h2><?= h(tx($t['gt_h'])) ?></h2><p><?= h($t['gt_p']) ?></p></header>
+    <div class="plan">
+      <div class="plan__rows" aria-hidden="true"><?php foreach ($ag as $k => [$key, $n]): [$a, $b] = $bars[$k]; ?><div class="plan__r"><i class="c-<?= $key ?>" style="--a:<?= $a ?>;--b:<?= $b ?>"><span><?= h($n) ?></span><?= agent_img($key) ?></i></div><?php endforeach; ?></div>
+      <ol class="plan__d"><?php foreach ($t['gt'] as [$d, $you, $res]): ?><li><h3><?= h($d) ?></h3><dl><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></dl></li><?php endforeach; ?></ol>
     </div>
-    <p class="slip__go"><?= tape('#brif', $t['cta']) ?></p>
+  </div>
+</section>
+
+<section class="pr" id="narx">
+  <div class="wrap pr__in">
+    <div><h2><?= h($t['pr_h']) ?></h2>
+      <p class="pr__n"><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?></p>
+      <ul><?php foreach ($t['pr_p'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
+      <?= btn('#brif', $t['cta']) ?></div>
+    <div class="pr__hm"><h3><?= h($t['hm_h']) ?></h3><p><?= h(tx($t['hm_p'])) ?></p></div>
   </div>
 </section>
 
@@ -69,23 +90,11 @@ $box = $t['box'];
         <?php endforeach; ?>
       </div>
       <div class="ph">
-        <p class="ph__top"><span class="logo__mark"><?= ax_mark() ?></span><b><?= h($t['dm_bot']) ?></b></p>
         <div class="ph__log" aria-live="polite" data-new="<?= h($t['dm_new']) ?>" data-now="<?= h($t['dm_now']) ?>"><p class="ph__wait"><?= h($t['dm_wait']) ?></p></div>
+        <?= agent_img('bot') ?>
       </div>
     </div>
     <p class="dm__note"><?= h($t['dm_note']) ?></p>
-  </div>
-</section>
-
-<section class="rt" id="jarayon">
-  <div class="wrap">
-    <header class="sh"><h2><?= h(tx($t['st_h'])) ?></h2><p><?= h($t['st_p']) ?></p></header>
-    <div class="road" aria-hidden="true"><i class="road__done"></i><i class="road__box"></i></div>
-    <ol class="stops"><?php foreach ($t['st'] as [$day, $name, $items, $you, $res]): ?>
-      <li class="stop"><p class="stop__day"><?= h($day) ?></p><h3><?= h($name) ?></h3>
-        <ul><?php foreach ($items as $it): ?><li><?= h($it) ?></li><?php endforeach; ?></ul>
-        <dl><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></dl></li>
-    <?php endforeach; ?></ol>
   </div>
 </section>
 
@@ -104,7 +113,7 @@ $box = $t['box'];
 
 <section class="sv" id="xizmatlar">
   <div class="wrap sv__in">
-    <header class="sh"><h2><?= h($t['sv_h']) ?></h2><p><?= h(tx($t['sv_p'])) ?></p></header>
+    <header class="sh"><h2><?= h($t['sv_h']) ?></h2><p><?= h($t['sv_p']) ?></p></header>
     <ul><?php foreach ($t['services'] as [$n, $x]): ?><li><h3><?= h($n) ?></h3><p><?= h($x) ?></p></li><?php endforeach; ?></ul>
   </div>
   <div class="ai" aria-label="<?= h($t['ai_kicker']) ?>" role="group">
@@ -144,16 +153,14 @@ $box = $t['box'];
         </fieldset>
         <div class="quiz__nav">
           <button class="ln js-back" type="button" hidden><?= h($t['bf_back']) ?></button>
-          <button class="tape js-next-q" type="button"><span><?= h($t['bf_next']) ?></span></button>
-          <button class="tape js-send" type="submit" hidden><span><?= h($t['bf_send']) ?></span></button>
+          <button class="btn js-next-q" type="button"><?= h($t['bf_next']) ?></button>
+          <button class="btn js-send" type="submit" hidden><?= h($t['bf_send']) ?></button>
         </div>
         <p class="lf__msg" role="status" aria-live="polite" data-ok="<?= h($t['bf_done_h'] . '. ' . $t['bf_done_p']) ?>"></p>
       </div>
-      <div class="label" aria-hidden="true">
-        <p class="label__top"><span class="logo__mark"><?= ax_mark() ?></span>Axmadoff</p>
-        <dl data-empty="<?= h($t['lb']['empty']) ?>"><?php foreach (['to', 'biz', 'need', 'when', 'tel'] as $k): ?><div><dt><?= h($t['lb'][$k]) ?></dt><dd data-l="<?= $k ?>"></dd></div><?php endforeach; ?></dl>
-        <i class="label__bar"></i>
-        <p class="stamp"><b><?= h($t['bf_done_h']) ?></b><?= date('d.m.Y') ?></p>
+      <div class="team" aria-hidden="true">
+        <p><?= h($t['bf_team']) ?></p>
+        <ul><?php foreach (['brif' => '*', 'dizayn' => 'site app', 'front' => 'site app', 'kod' => 'site crm app', 'bot' => 'bot channel', 'seo' => 'site', 'test' => '*'] as $k => $for): ?><li class="c-<?= $k ?>" data-for="<?= $for ?>"><?= agent_img($k) ?><b><?= h(array_column($ag, 1, 0)[$k]) ?></b></li><?php endforeach; ?></ul>
       </div>
     </form>
   </div>

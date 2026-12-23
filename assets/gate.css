@@ -1,30 +1,31 @@
-/* PIN curtain of the site and of /api-doc/: a white label on the green depot floor. */
-@font-face{font-family:Sofia;font-weight:200 900;font-display:swap;src:url(/assets/fonts/sofia-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
-@font-face{font-family:Sofia;font-weight:200 900;font-display:swap;src:url(/assets/fonts/sofia-sans-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0400-045F}
-@font-face{font-family:SofiaX;font-weight:200 900;font-display:swap;src:url(/assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
-@font-face{font-family:SofiaX;font-weight:200 900;font-display:swap;src:url(/assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0400-045F}
+/* PIN curtain of the site and of /api-doc/: Testbek guards the door. */
+@font-face{font-family:Dela;font-display:swap;src:url(/assets/fonts/dela-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:Dela;font-display:swap;src:url(/assets/fonts/dela-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/assets/fonts/onest-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/assets/fonts/onest-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F}
 *{box-sizing:border-box}
-body{min-height:100vh;min-height:100svh;margin:0;padding:80px 20px 40px;display:grid;place-items:center;font:400 19px/1.45 Sofia,system-ui,sans-serif;color:#07382a;background:#0c5c43}
-.g-lang{position:fixed;top:22px;right:24px;color:#fff;font-weight:600}
-.g{width:min(500px,100%);padding:36px 38px 40px;background:#fff;border-radius:4px;outline:2px dashed #07382a55;outline-offset:-10px;transform:rotate(-1.2deg)}
-.g-logo{display:flex;align-items:center;gap:12px;font:800 40px/1 SofiaX,sans-serif;text-transform:capitalize;padding-bottom:18px;border-bottom:3px solid}
-.g-logo span{display:grid;place-items:center;width:46px;height:46px;border-radius:5px;background:#ffcf33}
-.g-logo path{stroke:#07382a;stroke-width:3.4}.g-logo path+path{stroke:#d6322d}
-.g-kick{margin:20px 0 6px;font-weight:600}
-h1{margin:0 0 12px;font:800 clamp(40px,9vw,54px)/.94 SofiaX,sans-serif;text-wrap:balance}
-.g-p{margin:0 0 24px}
+body{min-height:100vh;min-height:100svh;margin:0;padding:84px 20px 0;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;font:400 18px/1.5 Onest,system-ui,sans-serif;color:#000;background:#9ee8bd}
+body::after{content:"";width:min(260px,30svh);aspect-ratio:7/8;background:url(/assets/img/ag-test.webp) bottom/contain no-repeat}
+.g-lang{position:fixed;top:24px;right:24px;color:#000;font-weight:600}
+.g{width:min(520px,100%);text-align:center}
+.g-logo{position:absolute;left:24px;top:18px;display:flex;align-items:center;gap:10px;font:400 21px/1 Dela,sans-serif;text-transform:capitalize}
+.g-logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ff5a1f}
+.g-logo path{stroke:#000;stroke-width:3.4}.g-logo path+path{stroke:#fff}
+.g-kick{margin:0 0 10px;font-weight:600}
+h1{margin:0 0 14px;font:400 clamp(32px,7vw,54px)/1.04 Dela,sans-serif;text-wrap:balance}
+.g-p{margin:0 0 26px}
 .g-form{position:relative}
-.g-form label{display:block;font-weight:700;margin-bottom:10px}
-.g-pin{display:flex;gap:10px;cursor:text}
-.g-pin b{display:grid;place-items:center;width:62px;height:70px;border:2px solid #07382a;border-radius:6px}
-.g-pin b::after{content:"";width:18px;height:18px;background:#07382a;transform:scale(0);transition:transform .15s}
+.g-form label{display:block;font-weight:700;margin-bottom:12px}
+.g-pin{display:flex;justify-content:center;gap:10px;cursor:text}
+.g-pin b{display:grid;place-items:center;width:64px;height:72px;border-radius:18px;background:#fff}
+.g-pin b::after{content:"";width:20px;height:20px;border-radius:50%;background:#000;transform:scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
 .g-pin b.on::after{transform:none}
-.g-form:focus-within .cur{outline:3px solid #d6322d;outline-offset:2px}
+.g-form:focus-within .cur{outline:3px solid #000}
 .g-form input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .g-form.is-err .g-pin{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.g-err{margin:12px 0 0;color:#b3211c;font-weight:700}
-.g-form button{margin-top:24px;border:0;cursor:pointer;font:800 20px/1.1 Sofia,sans-serif;color:inherit;padding:17px 36px 16px;background:#ffcf33;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 12.5%,100% 25%,calc(100% - 7px) 37.5%,100% 50%,calc(100% - 7px) 62.5%,100% 75%,calc(100% - 7px) 87.5%,100% 100%,0 100%,7px 87.5%,0 75%,7px 62.5%,0 50%,7px 37.5%,0 25%,7px 12.5%)}
-.g-form button:hover,.g-form button:focus-visible{background:#0c5c43;color:#fff}
-@media (max-width:480px){.g{padding:28px 24px 32px}}
+.g-err{margin:14px 0 0;font-weight:700;color:#8a0f1a}
+.g-form button{margin-top:24px;border:0;border-radius:99px;cursor:pointer;font:700 19px/1.1 Onest,sans-serif;color:#fff;background:#000;padding:19px 34px}
+.g-form button:hover{background:#ff5a1f;color:#000}
+.g-form button:focus-visible,a:focus-visible{outline:3px solid #000;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

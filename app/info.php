@@ -51,7 +51,7 @@ page_head($title, tx($desc), $page . '/');
   <div class="pg__top"><div class="wrap"><h1><?= h($h1) ?></h1><p class="pg__lead"><?= h(tx($lead)) ?></p></div></div>
   <div class="wrap pg__list">
     <?php foreach ($items as [, $head, $text]): ?><section><h2><?= h(tx($head)) ?></h2><p><?= h(tx($text)) ?></p></section><?php endforeach; ?>
-    <?php if ($page === 'about') echo tape(page_url($lang, '') . '#brif', $t['cta']); ?>
+    <?php if ($page === 'about') echo btn(page_url($lang, '') . '#brif', $t['cta']); ?>
   </div>
 </main>
 <?php page_foot();

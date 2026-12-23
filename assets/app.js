@@ -1,29 +1,19 @@
-// Page behaviour: header, menu, sample sites, route parcel, order form. The 3D box lives in scene.js. No dependencies.
+// Page behaviour: header, menu, crew panels, work plan, sample sites, order form. The 3D crew lives in scene.js. No dependencies.
 (function () {
   var d = document, root = d.documentElement, W = window;
   var calm = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, el) { return (el || d).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || d).querySelectorAll(s)); };
 
-  // Scroll work, once per frame: header, route parcel, long screenshots.
-  var lastY = W.scrollY, queued = false, road = $('.road'), stops = $$('.stop'), shots = $$('.work__shot');
+  // Scroll work, once per frame: header, work plan, long screenshots.
+  var lastY = W.scrollY, queued = false, plan = $('.plan__rows'), shots = $$('.work__shot');
   function frame() {
     queued = false;
     var y = W.scrollY, vh = innerHeight;
     root.classList.toggle('is-scrolled', y > 40);
     if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 500); lastY = y; }
-    if (road) {
-      var r = road.parentNode.getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) {
-        // On phones the road is vertical and follows the reading line; on desktop it fills while the block crosses the screen.
-        var tall = road.offsetHeight > road.offsetWidth, b = road.getBoundingClientRect();
-        var p = calm ? 1 : Math.max(0, Math.min(1, tall ? (vh * .6 - b.top) / b.height : (vh * .85 - b.top) / (vh * .6)));
-        var len = tall ? b.height : b.width, size = 34, turns = len * p / size, a = (turns % 1) * Math.PI / 2;
-        road.style.setProperty('--p', p.toFixed(4));
-        road.style.setProperty('--d', (len * p).toFixed(1) + 'px');
-        road.style.setProperty('--r', (turns * 90).toFixed(1) + 'deg'); // the parcel tumbles, it does not slide
-        road.style.setProperty('--u', (-size * (Math.cos(Math.PI / 4 - a) * Math.SQRT2 - 1) / 2).toFixed(1) + 'px');
-        stops.forEach(function (s, i) { var sr = s.getBoundingClientRect(); s.classList.toggle('is-past', tall ? sr.top < vh * .6 : p >= (i + .1) / stops.length); });
-      }
+    if (plan) { // the three days run while the plan crosses the screen
+      var b = plan.getBoundingClientRect();
+      if (b.top < vh && b.bottom > 0) plan.style.setProperty('--t', calm ? 3 : (Math.max(0, Math.min(1, (vh * .9 - b.top) / (vh * .6))) * 3).toFixed(3));
     }
     shots.forEach(function (s) {
       var q = s.getBoundingClientRect(); if (q.bottom < 0 || q.top > vh || calm) return;
@@ -44,9 +34,11 @@
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); mb.focus(); } });
 
-  // Packing list: an item is ticked, and the stamp lands, when it is on screen.
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -22% 0px' });
-  $$('.see').forEach(function (el) { io.observe(el); });
+  // Crew: one panel is open at a time.
+  var who = $$('.who');
+  who.forEach(function (w) {
+    w.addEventListener('click', function () { who.forEach(function (x) { var on = x === w; x.classList.toggle('is-on', on); $('button', x).setAttribute('aria-expanded', on); }); });
+  });
 
   // Sample sites: tabs of one browser window; its button sends a pretend order to the phone next to it.
   var tabs = $$('.win__tabs button'), panes = $$('.pane'), log = $('.ph__log');
@@ -63,6 +55,7 @@
       var pane = b.closest('.pane'), m = d.createElement('div'); m.className = 'ph__msg';
       [['b', log.dataset.new], ['span', $('.pane__top b', pane).textContent + ': ' + b.textContent], ['span', pane.dataset.msg], ['small', log.dataset.now]].forEach(function (x) { var el = d.createElement(x[0]); el.textContent = x[1]; m.appendChild(el); });
       var w = $('.ph__wait', log); if (w) w.remove();
+      var ph = log.parentNode; ph.classList.remove('is-hop'); void ph.offsetWidth; ph.classList.add('is-hop');
       log.appendChild(m); while (log.children.length > 3) log.firstChild.remove();
     });
   });
@@ -83,18 +76,12 @@
     tel.closest('.lf__f').classList.toggle('is-good', x.length === 9);
   });
 
-  // The label next to the questions fills in with the answers.
-  var dl = $('.label dl', q);
-  function label() {
-    var txt = function (n) { return $$('input[name="' + n + '"]:checked', q).map(function (i) { return i.nextElementSibling.textContent; }).join(', '); };
-    var v = { to: q.elements.name.value.trim(), biz: txt('biz'), need: txt('need[]'), when: txt('when'), tel: tel.value ? '+998 ' + tel.value : '' };
-    $$('[data-l]', dl).forEach(function (el) {
-      var s = v[el.dataset.l]; if (el.textContent === (s || dl.dataset.empty)) return;
-      el.textContent = s || dl.dataset.empty; el.classList.toggle('is-set', !!s);
-      if (s && !calm) el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 350, easing: 'steps(12)' }); // printed, not faded
-    });
+  // Agents step forward when their work is ordered.
+  function team() {
+    var need = $$('input[name="need[]"]:checked', q).map(function (i) { return i.value; });
+    $$('.team li', q).forEach(function (li) { var f = li.dataset.for; li.classList.toggle('is-in', f === '*' || f.split(' ').some(function (k) { return need.indexOf(k) > -1; })); });
   }
-  q.addEventListener('input', label); q.addEventListener('change', label); label();
+  q.addEventListener('change', team); team();
 
   // One question per step, a single choice moves on by itself.
   var st = $$('.quiz__st', q), at = 0, next = $('.js-next-q', q), back = $('.js-back', q), send = $('.js-send', q);
@@ -125,7 +112,7 @@
       .then(function (j) {
         if (!j.ok) return fail(j.error);
         q.classList.remove('is-busy'); q.classList.add('is-ok'); msg.textContent = msg.dataset.ok;
-        $('.label', q).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        q.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
       })
       .catch(function () { fail('net'); });
   });

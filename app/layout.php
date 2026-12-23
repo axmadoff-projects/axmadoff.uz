@@ -16,7 +16,7 @@ function tg_href(string $fallback = '#aloqa'): string {
     return $config['telegram'] !== '' ? $config['telegram'] : $fallback;
 }
 
-/** Brand mark: strict geometric "A" with a crossbar, set on a strip-yellow tile by CSS. */
+/** Brand mark: strict geometric "A" with a crossbar, set on a coloured tile by CSS. */
 function ax_mark(): string {
     return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20.5 12 3.9l7.4 16.6" pathLength="20"/><path class="mk__x" d="M8.1 14.6h7.8"/></svg>';
 }
@@ -27,8 +27,11 @@ function ax_logo(): string {
     return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="Axmadoff"><span class="logo__mark">' . ax_mark() . '</span><span class="logo__txt">Axmadoff</span></a>';
 }
 
-/** Primary button: a strip of packing tape. */
-function tape(string $href, string $label): string { return '<a class="tape" href="' . h($href) . '"><span>' . h($label) . '</span></a>'; }
+/** Primary button. */
+function btn(string $href, string $label): string { return '<a class="btn" href="' . h($href) . '">' . h($label) . '</a>'; }
+
+/** Portrait of a crew member, captured from the 3D scene (see ?poster in src/scene.js). */
+function agent_img(string $key): string { return '<img src="' . asset("img/ag-$key.webp") . '" width="560" height="640" alt="" loading="lazy">'; }
 
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
 function contacts(): string {
@@ -66,11 +69,11 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c5c43">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/sofia-sans-extra-condensed-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/sofia-sans-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dela-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
 <?= $ld ?>
 </head>
