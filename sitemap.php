@@ -3,7 +3,7 @@
 $mod = date('Y-m-d', max(array_map('filemtime', glob(__DIR__ . '/app/*.php'))));
 header('Content-Type: application/xml; charset=utf-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>', "\n", '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', "\n";
-foreach (['', 'about/', 'privacy/'] as $k) {
+foreach (['', 'about/', 'privacy/', 'ishlar/kurstoday/', 'ishlar/arzonbek/'] as $k) {
     foreach (['/', '/ru/'] as $p) {
         echo "<url><loc>https://axmadoff.uz{$p}{$k}</loc><lastmod>$mod</lastmod>",
             "<xhtml:link rel=\"alternate\" hreflang=\"uz\" href=\"https://axmadoff.uz/$k\"/>",

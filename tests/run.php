@@ -17,7 +17,7 @@ function render(string $path, bool $in = true, array $post = []): array {
     return [(int) $status, $html];
 }
 
-foreach (['/' => 'uz', '/ru/' => 'ru', '/about/' => 'uz', '/ru/about/' => 'ru', '/privacy/' => 'uz', '/ru/privacy/' => 'ru'] as $p => $lang) {
+foreach (['/' => 'uz', '/ru/' => 'ru', '/ishlar/kurstoday/' => 'uz', '/ru/ishlar/kurstoday/' => 'ru', '/ishlar/arzonbek/' => 'uz', '/ru/ishlar/arzonbek/' => 'ru', '/about/' => 'uz', '/ru/about/' => 'ru', '/privacy/' => 'uz', '/ru/privacy/' => 'ru'] as $p => $lang) {
     [$st, $html] = render($p);
     check($st === 200, "$p: 200");
     check(str_contains($html, "<html lang=\"$lang\" class=\"no-js\">"), "$p: lang $lang");
@@ -35,11 +35,11 @@ $j = json_decode($ld[1] ?? '', true);
 check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
 check(substr_count($html, '<article class="work"') === 2, 'home: 2 works');
 
-foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/'] as $p) check(render($p)[0] === 404, "$p: 404");
+foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/', '/ishlar/', '/ishlar/x/'] as $p) check(render($p)[0] === 404, "$p: 404");
 check(str_contains(render('/ru/nope/')[1], 'Страница не найдена'), '404 in Russian under /ru/');
 
 $sm = render('/sitemap.xml')[1];
-check(substr_count($sm, '<loc>') === 6 && simplexml_load_string($sm) !== false, 'sitemap: 6 valid URLs');
+check(substr_count($sm, '<loc>') === 10 && simplexml_load_string($sm) !== false, 'sitemap: 10 valid URLs');
 
 [$st, $html] = render('/', false);
 check(str_contains($html, 'name="pin"') && str_contains($html, 'noindex') && !str_contains($html, 'class="work'), 'gate: PIN form instead of the site');
@@ -50,13 +50,16 @@ check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: w
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
 $home = render('/')[1];
 check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') === 1 && str_contains($home, 'js-quiz'), 'home: only the brief form');
-check(strpos($home, 'class="hx"') < strpos($home, 'id="brigada"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
+check(strpos($home, 'class="hx"') < strpos($home, 'id="natija"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
 check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
-preg_match('#id="ax-scene" type="application/json">(.*?)</script>#s', $home, $sc);
-check(substr_count($home, '<article class="who ') === 7 && substr_count($home, 'class="plan__r"') === 7, 'home: 7 agents in the crew and in the plan');
-$sj = json_decode($sc[1] ?? '', true);
-check(count($sj['names'] ?? []) === 7 && count($sj['hello'] ?? []) === 7, 'home: 7 names and greetings for the 3D scene');
-foreach (['brif', 'dizayn', 'front', 'kod', 'bot', 'seo', 'test'] as $k) check(is_file(__DIR__ . "/../assets/img/ag-$k.webp"), "portrait: $k");
+check(substr_count($home, '<article class="who"') === 7 && substr_count($home, 'class="plan__r"') === 7, 'home: 7 agents in the list and in the plan');
+$all = $home . render('/ru/')[1];
+foreach (['kurstoday', 'arzonbek'] as $c) { $all .= $s = render("/ru/ishlar/$c/")[1]; check(substr_count($s, 'data-y=') >= 3 && str_contains($s, 'BreadcrumbList') && substr_count($s, '<h1') === 1, "story $c: walk, one h1, JSON-LD"); }
+preg_match_all('#id="ax-wall" type="application/json">(.*?)</script>#s', $all, $m);
+foreach ($m[1] as $x) { $x = json_decode($x, true); check(count($x['d'] ?? []) === 9 && count($x['m'] ?? []) === 9, 'home: 9 wall pictures for desktop and phone'); $all .= '"' . implode('" "', array_merge($x['d'], $x['m'])) . '"'; }
+preg_match_all('#/assets/[\w./-]+#', $all, $m);
+$lost = array_filter(array_unique($m[0]), fn($f) => !is_file(__DIR__ . '/..' . $f));
+check(!$lost, 'every asset on the pages exists ' . implode(' ', $lost));
 check(!preg_match('~\{(price|days|years|host)\}~', $home . render('/ru/')[1] . render('/about/')[1]), 'no unfilled placeholders');
 check(!preg_match('~kalit~iu', $home . render('/about/')[1]), 'uz: no "kalit"');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');

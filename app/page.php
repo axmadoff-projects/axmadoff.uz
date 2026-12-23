@@ -1,5 +1,5 @@
 <?php
-/** Home page (uz at /, ru at /ru/). An AI crew builds the site: hero, 3D build story, who does what, why 3 days, price, try it, works, bigger jobs, FAQ, and only then the order form (the only form). */
+/** Home page (uz at /, ru at /ru/). A wall of Samarkand tiles turns into the finished site: hero, seven agents at work, what the client gets, why 3 days, price, try it, works, bigger jobs, FAQ, and only then the order form (the only form). */
 $base = $config['url'];
 $home = $base . page_url($lang, '');
 $ld = [
@@ -21,45 +21,47 @@ $art = [
     '<path d="M150 26a34 34 0 0 0-44 42L40 118a15 15 0 0 0 22 22l54-62a34 34 0 0 0 42-44l-20 20-16-4-4-16z"/><circle cx="51" cy="129" r="6" fill="var(--b)"/>',
 ];
 $ag = $t['agents'];
+$pics = fn(string $m) => array_map(fn($k) => asset("img/wall/$k-$lang$m.webp"), ['final', ...array_column($ag, 0), 'final']);
 $bars = [[0, .6], [.3, 1.5], [.8, 2.4], [.8, 2.5], [1.2, 2.4], [1.6, 2.7], [2.2, 3]]; // when each agent works, in days: they overlap on purpose
 ?>
 <main>
 <div class="show" id="show">
   <div class="stage">
-    <div class="flood" aria-hidden="true"><?php foreach ([...array_column($ag, 0), 'end'] as $k): ?><i class="c-<?= $k ?>"></i><?php endforeach; ?></div>
-    <picture class="stage__img"><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="<?= asset('img/crew-m.webp') ?>"><img src="<?= asset('img/crew.webp') ?>" alt="" width="1600" height="900" fetchpriority="high"></picture>
     <canvas aria-hidden="true"></canvas>
+    <img class="stage__img" src="<?= asset("img/wall/final-$lang.webp") ?>" alt="" width="1500" height="1155" loading="lazy">
     <section class="hx">
       <h1><?php foreach ($t['h1'] as $line): ?><span><?= h(tx($line)) ?> </span><?php endforeach; ?></h1>
       <p class="hx__lead"><?= h(tx($t['lead'])) ?></p>
-      <p class="hx__go"><?= btn('#qurilish', $t['see']) ?></p>
+      <p class="hx__go"><?= btn('#brif', $t['cta']) ?> <a class="ln" href="#qurilish"><?= h($t['see']) ?></a></p>
     </section>
-    <p class="tip" aria-hidden="true"><b></b><span></span></p>
     <ol class="caps">
-      <?php foreach ($ag as $k => [$key, $n, , $x]): ?><li class="c-<?= $key ?>"><b><?= h($t['d'][$k]) ?></b><h2><?= h($n) ?></h2><p><?= h($x) ?></p></li><?php endforeach; ?>
+      <?php foreach ($ag as $k => [$key, $n, , $x, $got]): ?><li><?= emblem($key) ?><h2><?= h($n) ?></h2><p><?= h($x) ?></p><p class="caps__got"><b><?= h($t['got']) ?></b> <?= h($got) ?></p></li><?php endforeach; ?>
       <li class="caps__end"><h2><?= h($t['end'][0]) ?></h2><p><?= h($t['end'][1]) ?></p></li>
     </ol>
+    <ol class="days" aria-hidden="true"><?php foreach ($t['gt'] as [$d]): ?><li><i></i><?= h($d) ?></li><?php endforeach; ?></ol>
   </div>
   <i class="show__to" id="qurilish"></i>
 </div>
-<script id="ax-scene" type="application/json"><?= json_encode(['names' => array_column($ag, 1), 'hello' => $t['hello'], 'bot' => $ag[4][1], 'site' => $t['demo'][0], 'chat' => [$t['dm_new'], $t['demo'][0][5]]], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<script id="ax-wall" type="application/json"><?= json_encode(['d' => $pics(''), 'm' => $pics('-m')], JSON_UNESCAPED_SLASHES) ?></script>
 
-<section class="ag" id="brigada">
-  <header class="wrap sh"><h2><?= h($t['ag_h']) ?></h2><p><?= h($t['ag_p']) ?></p></header>
-  <div class="ag__row"><?php foreach ($ag as $k => [$key, $n, $role, , $items]): ?>
-    <article class="who c-<?= $key ?><?= $k ? '' : ' is-on' ?>">
-      <h3><button type="button" aria-expanded="<?= $k ? 'false' : 'true' ?>" aria-controls="w<?= $k ?>"><?= h($n) ?></button></h3>
-      <?= agent_img($key) ?>
-      <div class="who__b" id="w<?= $k ?>"><p class="who__r"><?= h($role) ?></p><ul><?php foreach ($items as [$a, $b]): ?><li><b><?= h($a) ?></b><?= h($b) ?></li><?php endforeach; ?></ul></div>
-    </article>
-  <?php endforeach; ?></div>
+<section class="ag" id="natija">
+  <div class="wrap ag__in">
+    <header class="sh"><h2><?= h(tx($t['ag_h'])) ?></h2><p><?= h($t['ag_p']) ?></p></header>
+    <div class="ag__list"><?php foreach ($ag as [$key, $n, $role, , , $items]): ?>
+      <article class="who">
+        <?= emblem($key) ?>
+        <h3><?= h($role) ?><small><?= h($n) ?></small></h3>
+        <ul><?php foreach ($items as [$a, $b]): ?><li><b><?= h($a) ?></b><?= h($b) ?></li><?php endforeach; ?></ul>
+      </article>
+    <?php endforeach; ?></div>
+  </div>
 </section>
 
 <section class="gt" id="jarayon">
   <div class="wrap">
     <header class="sh"><h2><?= h(tx($t['gt_h'])) ?></h2><p><?= h($t['gt_p']) ?></p></header>
     <div class="plan">
-      <div class="plan__rows" aria-hidden="true"><?php foreach ($ag as $k => [$key, $n]): [$a, $b] = $bars[$k]; ?><div class="plan__r"><i class="c-<?= $key ?>" style="--a:<?= $a ?>;--b:<?= $b ?>"><span><?= h($n) ?></span><?= agent_img($key) ?></i></div><?php endforeach; ?></div>
+      <div class="plan__rows" aria-hidden="true"><?php foreach ($ag as $k => [$key, $n]): [$a, $b] = $bars[$k]; ?><div class="plan__r"><i style="--a:<?= $a ?>;--b:<?= $b ?>"><span><?= h($n) ?></span></i></div><?php endforeach; ?></div>
       <ol class="plan__d"><?php foreach ($t['gt'] as [$d, $you, $res]): ?><li><h3><?= h($d) ?></h3><dl><dt><?= h($t['st_you']) ?></dt><dd><?= h($you) ?></dd><dt><?= h($t['st_res']) ?></dt><dd><?= h($res) ?></dd></dl></li><?php endforeach; ?></ol>
     </div>
   </div>
@@ -90,8 +92,8 @@ $bars = [[0, .6], [.3, 1.5], [.8, 2.4], [.8, 2.5], [1.2, 2.4], [1.6, 2.7], [2.2,
         <?php endforeach; ?>
       </div>
       <div class="ph">
+        <p class="ph__top">Telegram</p>
         <div class="ph__log" aria-live="polite" data-new="<?= h($t['dm_new']) ?>" data-now="<?= h($t['dm_now']) ?>"><p class="ph__wait"><?= h($t['dm_wait']) ?></p></div>
-        <?= agent_img('bot') ?>
       </div>
     </div>
     <p class="dm__note"><?= h($t['dm_note']) ?></p>
@@ -99,16 +101,21 @@ $bars = [[0, .6], [.3, 1.5], [.8, 2.4], [.8, 2.5], [1.2, 2.4], [1.6, 2.7], [2.2,
 </section>
 
 <section class="wk" id="ishlar">
-  <div class="wrap">
-    <header class="sh"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
-    <div class="wk__in"><?php foreach ($t['wk'] as [$img, $url, $host, $text]): ?>
-      <article class="work">
-        <a class="work__shot" href="<?= h($url) ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="<?= asset("img/$img-l.webp") ?>" width="1000" height="1875" alt="" loading="lazy"><img class="work__m" src="<?= asset("img/$img-m.webp") ?>" width="360" height="779" alt="" loading="lazy"></a>
-        <h3><?= h($host) ?></h3><p><?= h($text) ?></p>
-        <a class="ln" href="<?= h($url) ?>" target="_blank" rel="noopener"><?= h(strtr($t['open'], ['{host}' => $host])) ?></a>
-      </article>
-    <?php endforeach; ?></div>
-  </div>
+  <header class="wrap sh"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
+  <?php foreach (require __DIR__ . '/cases.php' as $k => $c): ?>
+  <article class="work" style="--bg:<?= $c['bg'] ?>">
+    <div class="wrap work__in">
+      <div class="work__t"><h3><?= h($c['host']) ?></h3><p><?= h($c[$lang]['short']) ?></p>
+        <dl><?php foreach (array_slice($c[$lang]['facts'], 0, 3) as [$a, $b]): ?><div><dd><?= h($a) ?></dd><dt><?= h($b) ?></dt></div><?php endforeach; ?></dl>
+        <a class="btn work__go" href="<?= page_url($lang, "ishlar/$k/") ?>"><?= h($t['wk_more']) ?></a></div>
+      <div class="iso" aria-hidden="true"><div>
+        <p><?php foreach ([0, 1] as $i): ?><img src="<?= asset("img/case/$k-$lang-p$i.webp") ?>" width="560" height="1149" alt="" loading="lazy"><?php endforeach; ?></p>
+        <p><img class="iso__d" src="<?= asset("img/case/$k-$lang-top.webp") ?>" width="1200" height="933" alt="" loading="lazy"><img class="iso__d" src="<?= asset("img/case/$k-$lang.webp") ?>" width="1280" height="<?= (int) ($c['len'] * 1280 / 1440) ?>" alt="" loading="lazy"></p>
+        <p><img src="<?= asset("img/case/$k-$lang-p2.webp") ?>" width="560" height="1149" alt="" loading="lazy"><img src="<?= asset("img/case/$k-$lang-p0.webp") ?>" width="560" height="1149" alt="" loading="lazy"></p>
+      </div></div>
+    </div>
+  </article>
+  <?php endforeach; ?>
 </section>
 
 <section class="sv" id="xizmatlar">
@@ -160,11 +167,11 @@ $bars = [[0, .6], [.3, 1.5], [.8, 2.4], [.8, 2.5], [1.2, 2.4], [1.6, 2.7], [2.2,
       </div>
       <div class="team" aria-hidden="true">
         <p><?= h($t['bf_team']) ?></p>
-        <ul><?php foreach (['brif' => '*', 'dizayn' => 'site app', 'front' => 'site app', 'kod' => 'site crm app', 'bot' => 'bot channel', 'seo' => 'site', 'test' => '*'] as $k => $for): ?><li class="c-<?= $k ?>" data-for="<?= $for ?>"><?= agent_img($k) ?><b><?= h(array_column($ag, 1, 0)[$k]) ?></b></li><?php endforeach; ?></ul>
+        <ul><?php foreach ($ag as $a): ?><li><?= emblem($a[0]) ?><b><?= h($a[1]) ?></b></li><?php endforeach; ?></ul>
       </div>
     </form>
   </div>
 </section>
 </main>
-<script src="<?= asset('scene.js') ?>" defer></script>
+<script src="<?= asset('wall.js') ?>" defer></script>
 <?php page_foot();
