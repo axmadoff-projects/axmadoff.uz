@@ -161,7 +161,7 @@ html:has(.cs__top):not(.hd-in):not(.menu-open) .hd{color:#fff}
 .pr{padding:calc(var(--gap)*.6) 0 calc(var(--gap) + 44px);text-align:center}
 .pr__h{font-size:clamp(23px,2.2vw,34px);max-width:none}
 .pr__n{font-size:min(15.4vw,236px);line-height:1;letter-spacing:-.07em;word-spacing:.02em;white-space:nowrap;margin:.1em 0 .24em -.05em}
-.pr__n small{font-size:.17em;letter-spacing:-.03em;margin-left:-.1em}
+.pr__n small{font-size:max(.17em,17px);letter-spacing:-.03em;margin-left:-.1em}
 .gr{display:grid;grid-template-columns:1fr 1.25fr;gap:24px 60px;text-align:left;border-radius:32px;background:var(--mist);padding:clamp(28px,4.6vw,72px)}
 .gr h3{font-size:clamp(30px,3.7vw,58px)}
 .gr ol{display:grid;gap:20px;font-size:clamp(18px,1.5vw,22px)}
