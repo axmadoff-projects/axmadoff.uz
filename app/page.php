@@ -12,8 +12,8 @@ $ld = [
     ],
 ];
 page_head(tx($t['title']), tx($t['desc']), '', '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>');
-$pic = fn(string $k) => asset("img/v13/$k-$lang.webp");
 require __DIR__ . '/sheets.php';
+require __DIR__ . '/demos.php';
 $works = require __DIR__ . '/works.php';
 ?>
 <main>
@@ -62,12 +62,14 @@ $works = require __DIR__ . '/works.php';
   </div>
 </section>
 
-<section class="sm over" id="namuna">
-  <div class="wrap">
-    <header class="sh sh--c"><h2><?= h($t['sm_h']) ?></h2><p><?= h($t['sm_p']) ?></p></header>
-    <div class="sm__tabs" role="tablist"><?php foreach ($t['sm'] as $k => [, $n]): ?><button type="button" role="tab" id="st<?= $k ?>" aria-controls="sp<?= $k ?>" aria-selected="<?= $k ? 'false' : 'true' ?>"<?= $k ? ' tabindex="-1"' : '' ?>><?= h($n) ?></button><?php endforeach; ?></div>
-    <div class="sm__box"><?php foreach ($t['sm'] as $k => [$key, $n]): ?><div role="tabpanel" id="sp<?= $k ?>" aria-labelledby="st<?= $k ?>"<?= $k ? '' : ' class="is-on"' ?>><?php if ($key === 'live'): ?><div class="sheet s6 is-on"><?= sharbat($t['scr']) ?></div><?php else: ?><img src="<?= $pic($key) ?>" width="1200" height="900" alt="<?= h($n) ?>" loading="lazy"><?php endif; ?></div><?php endforeach; ?></div>
+<section class="sm over" id="namuna" data-d="burger">
+  <div class="wrap"><header class="sh sh--c"><h2><?= h($t['sm_h']) ?></h2><p><?= h($t['sm_p']) ?></p></header></div>
+  <div class="sm__tabs" role="tablist"><?php $n = 0; foreach ($t['dm'] as $k => $d): ?><button type="button" role="tab" id="st-<?= $k ?>" aria-controls="sp-<?= $k ?>" aria-selected="<?= $n ? 'false' : 'true' ?>"<?= $n++ ? ' tabindex="-1"' : '' ?>><?= h($d[0]) ?></button><?php endforeach; ?></div>
+  <div class="sm__box">
+    <div class="sm__win"><?php $n = 0; foreach ($t['dm'] as $k => $d): ?><div role="tabpanel" id="sp-<?= $k ?>" data-k="<?= $k ?>" aria-labelledby="st-<?= $k ?>"<?= $n++ ? '' : ' class="is-on"' ?>><?= demo($k, $d) ?></div><?php endforeach; ?></div>
+    <div class="sm__ph tall" aria-hidden="true"></div>
   </div>
+  <p class="sm__go"><?= btn('#brif', $t['sm_go']) ?></p>
 </section>
 
 <section class="wk dk over" id="ishlar">
@@ -93,10 +95,19 @@ $works = require __DIR__ . '/works.php';
 
 <section class="pr over" id="narx">
   <div class="wrap">
-    <h2 class="pr__h"><?= h($t['pr_h']) ?></h2>
-    <p class="pr__n"><span class="sr"><?= money($config['price']) ?></span><?php foreach (str_split((string) $config['price']) as $i => $n): ?><span class="od" style="--i:<?= $i ?>;--n:<?= $n ?>" aria-hidden="true"><i><?= implode('<br>', range(0, 9)) ?></i><?= $n ?></span><?php endforeach; ?> <small><?= h($t['sum']) ?></small></p>
-    <div class="gr"><h3><?= h($t['gr_h']) ?></h3><ol><?php foreach ($t['gr'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol></div>
-    <?= btn('#brif', $t['cta']) ?>
+    <div class="tag">
+      <h2 class="pr__h"><?= h($t['pr_h']) ?></h2>
+      <p class="pr__n"><span class="sr"><?= money($config['price']) ?></span><?php foreach (str_split((string) $config['price']) as $i => $n): ?><span class="od" style="--i:<?= $i ?>;--n:<?= $n ?: 10 ?>" aria-hidden="true"><i><?= implode('<br>', range(0, 9)) ?><br>0</i><?= $n ?></span><?php endforeach; ?> <small><?= h($t['sum']) ?></small></p>
+      <div class="tag__b">
+        <div class="rc"><div class="rc__p">
+          <h3><?= h($t['rc'][0]) ?></h3>
+          <ul><?php foreach ($t['rc_l'] as $x): ?><li><span><?= h($x) ?></span><b><?= h($t['rc'][1]) ?></b></li><?php endforeach; ?></ul>
+          <p class="rc__t"><span><?= h($t['rc'][2]) ?></span><b><?= money($config['price']) . ' ' . h($t['sum']) ?></b></p>
+          <p class="rc__s"><?= h($t['rc'][3]) ?></p>
+        </div></div>
+        <div class="tag__r"><h3><?= h($t['gr_h']) ?></h3><ol><?php foreach ($t['gr'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol><?= btn('#brif', $t['cta']) ?></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -122,7 +133,7 @@ $works = require __DIR__ . '/works.php';
     <form class="quiz js-lead js-quiz" action="/api/lead.php" method="post" novalidate>
       <input type="hidden" name="type" value="brief"><input type="hidden" name="lang" value="<?= $lang ?>"><input type="hidden" name="csrf" value="<?= (new Lead($config['storage']))->token() ?>">
       <input class="lf__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="quiz__q lt">
+      <div class="quiz__q">
         <p class="quiz__n"><?= h($t['bf_step']) ?> <b class="js-qn">1</b> / 5</p>
         <?php $radio = function (int $n, string $name, array $o) use ($t) { ?>
         <fieldset class="quiz__st"><legend><?= h($t['bf_q'][$n]) ?></legend><div class="opts"><?php foreach ($o as $v => $l): ?><label class="opt"><input type="radio" name="<?= $name ?>" value="<?= $v ?>" required><span><?= h($l) ?></span></label><?php endforeach; ?></div></fieldset>

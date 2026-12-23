@@ -29,10 +29,10 @@ foreach (['/' => 'uz', '/ru/' => 'ru', '/ishlar/kurstoday/' => 'uz', '/ru/ishlar
 }
 
 [$st, $html] = render('/');
-check(str_contains($html, "599\u{202F}999"), 'home: price shown');
+check(str_contains($html, "599\u{A0}000"), 'home: price shown');
 preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $ld);
 $j = json_decode($ld[1] ?? '', true);
-check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
+check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599000', 'home: JSON-LD offer');
 
 foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/', '/ishlar/', '/ishlar/x/'] as $p) check(render($p)[0] === 404, "$p: 404");
 check(str_contains(render('/ru/nope/')[1], 'Страница не найдена'), '404 in Russian under /ru/');

@@ -56,7 +56,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <html lang="<?= $lang ?>" class="no-js">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.className='js'</script>
+<script>(function(r){r.className='js';try{var t=localStorage.getItem('k3t');if(t==='light'||t==='dark')r.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($desc) ?>">
@@ -90,6 +90,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
   </div>
   <a class="hd__lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a>
   <a class="hd__cta" href="<?= page_url($lang, '') ?>#brif"><?= h($t['cta']) ?></a>
+  <button class="hd__th js-theme" type="button" data-l="<?= h(implode('|', $t['th'])) ?>" aria-label="<?= h($t['th'][0]) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M19.400 4.600l-2.100 2.100M6.700 17.300l-2.100 2.100"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A9 9 0 0 1 9.500 3.500a9 9 0 1 0 11 11Z"/></svg></button>
   <button class="hd__menu js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><i></i><i></i><i></i></button>
 </header>
 <nav class="menu dk" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
@@ -106,7 +107,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 function page_foot(): void {
     global $t, $lang;
     ?>
-<footer class="ft dk over" id="aloqa">
+<footer class="ft lm over" id="aloqa">
   <div class="wrap">
     <?php $days = three_days(); ?>
     <div class="ft__top"><h2><?= strtr(h($t['ft_h']), ['{date}' => '<span>' . h($days[2]) . '</span>']) ?></h2><?= btn(page_url($lang, '') . '#brif', $t['cta']) ?></div>

@@ -22,9 +22,9 @@ elif name=='table':
     go(720,720,90,strength=.45); room('#d6d3d4','#c6c2c2',1.0); table(0,0,walnut(),.36,.46)
     lathe([(0,.475),(.05,.475),(.075,.51),(.075,.58),(.05,.66),(.026,.7),(.024,.75),(.036,.78),(.032,.78),(.02,.75),(.022,.7),(0,.49)],mat('vase','#efeae6',.5),(-.06,.04,0)); light(3.8,w=1.8,h=1.5); cam((.2,-3.7,1.2),(.05,0,.42),92)
 elif name=='coffee':
-    go(1500,1150,120,strength=.35); st=mat('stone','#b9aea2',.55,bump=('n',30,.1)); wl=mat('w','#cbbfb2',.8,bump=('n',60,.06))
+    go(1500,1150,120,strength=.35); st=mat('stone','#ee5a1c',.5,bump=('n',30,.1)); wl=mat('w','#ff7a2c',.8,bump=('n',60,.06))
     bpy.ops.mesh.primitive_plane_add(size=30); fin(bpy.context.object,st,False); bpy.ops.mesh.primitive_plane_add(size=30,location=(0,.75,0),rotation=(math.pi/2,0,0)); fin(bpy.context.object,wl,False)
-    cer=mat('cer','#0f4a45',.16,coat=.7); cr=mat('cr','#f3eee6',.2,coat=.5)
+    cer=mat('cer','#0b6b4b',.16,coat=.7); cr=mat('cr','#f3eee6',.2,coat=.5)
     def cup(x,y,m,s=1,rot=0):
         lathe([(r*s,z*s) for r,z in [(0,.012),(.10,.012),(.155,.022),(.17,.032),(.165,.036),(.10,.024),(0,.022)]],m,(x,y,0))
         lathe([(r*s,z*s) for r,z in [(0,.03),(.045,.03),(.05,.036),(.075,.07),(.092,.12),(.097,.165),(.091,.165),(.085,.12),(.068,.075),(.04,.045),(0,.043)]],m,(x,y,0))
@@ -38,10 +38,10 @@ elif name=='coffee':
     sun((-2.6,-.7,1.7),(.05,.12,0),4.6,1.2,(1,.92,.82)); window((-2.6,-.7,1.7),(.05,.12,.05),dist=2,w=1.15,h=.62,bars=(2,0)); area((-1.5,-1.5,1.6),(0,0,0),1.4,16); area((2,-1,1.2),(0,0,0),1.2,6,(.86,.92,1))
     cam((.12,-1.9,.8),(-.04,.04,.235),56,5.6)
 elif name=='care':
-    go(1500,1150,120,strength=.5); pk=mat('w','#c3cbd3',.75,bump=('n',60,.04)); 
+    go(1500,1150,120,strength=.5); pk=mat('w','#ff8fa3',.7,bump=('n',60,.04)); 
     bpy.ops.mesh.primitive_plane_add(size=30); fin(bpy.context.object,pk,False); bpy.ops.mesh.primitive_plane_add(size=30,location=(0,.8,0),rotation=(math.pi/2,0,0)); fin(bpy.context.object,pk,False)
-    st=mat('sl','#aeb8c2',.7); cyl((.1,.12,.05),.3,.1,st,bev=.006); cyl((-.33,-.02,.03),.17,.06,st,bev=.006)
-    amb=mat('amb','#7a93ab',.04,trans=1,ior=1.45); wh=mat('wh','#f4f5f6',.3,coat=.4); chrome=mat('ch','#c9ccd0',.18,metal=1); navy=mat('nv','#1d3148',.28,coat=.5)
+    st=mat('sl','#ff6f8a',.6); cyl((.1,.12,.05),.3,.1,st,bev=.006); cyl((-.33,-.02,.03),.17,.06,st,bev=.006)
+    amb=mat('amb','#ffb27a',.04,trans=1,ior=1.45); wh=mat('wh','#f4f5f6',.3,coat=.4); chrome=mat('ch','#c9ccd0',.18,metal=1); navy=mat('nv','#d3123f',.25,coat=.5)
     def bottle(x,y,z,r,h,m,cap,ch=.09,cr=.55):
         lathe([(0,0),(r*.93,0),(r,.01),(r,h*.9),(r*.9,h),(r*cr,h+.012),(r*cr,h+.02),(0,h+.02)],m,(x,y,z)); cyl((x,y,z+h+.02+ch/2),r*cr*1.05,ch,cap,bev=.004)
     bottle(.02,.14,.1,.075,.3,amb,wh,.1); bottle(.22,.2,.1,.06,.42,wh,chrome,.07); cyl((.21,-.0,.1+.045),.085,.09,wh,bev=.008); cyl((.21,0,.1+.105),.088,.034,navy,bev=.006); bottle(-.33,-.02,.06,.062,.2,navy,chrome,.08)

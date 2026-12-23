@@ -53,6 +53,7 @@
         pos += soft((p - day[k] - .1) / .7);
       });
       nums.forEach(function (x, k) { var y = (k + 1 - pos) * 112; x.style.transform = 'translateY(' + y.toFixed(2) + '%)'; x.style.visibility = Math.abs(y) > 108 ? 'hidden' : ''; });
+      var c0 = caps[Math.max(0, Math.min(n - 1, Math.round(p) - 1))].className; if (railBox._c !== c0) { railBox._c = c0; railBox.className = 'rail ' + c0; }
       hero._y = p * 160; hero.style.transform = 'translateY(' + (-hero._y).toFixed(1) + 'px)'; hero.style.opacity = clamp(1.1 - p * 6); hero.style.visibility = p > .2 ? 'hidden' : ''; railBox.style.opacity = clamp((p - .6) * 4);
     }
     function tick(now) {
@@ -72,7 +73,7 @@
 
   // Header: shrinks to the name of the section you are in, the and hides while you read down.
   var lastY = W.scrollY, queued = false, walk = $$('.walk li'), win = $('.walk__win');
-  var now = $('.hd__now span'), marks = now ? $$('b', now).map(function (b) { return d.getElementById(b.dataset.id); }) : [], off = false;
+  var now = $('.hd__now span'), marks = now ? $$('b', now).map(function (b) { return d.getElementById(b.dataset.id); }) : [], off = false, rest = 0;
   var nav = $('.hd__nav');
   nav.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (!a) return; nav.style.setProperty('--mx', a.offsetLeft + 'px'); nav.style.setProperty('--mw', a.offsetWidth + 'px'); nav.style.setProperty('--mo', 1); });
   nav.addEventListener('pointerleave', function () { nav.style.setProperty('--mo', 0); });
@@ -112,7 +113,8 @@
   function frame() {
     queued = false;
     var y = W.scrollY, vh = innerHeight;
-    if (Math.abs(y - lastY) > 6) { off = y > lastY && y > vh * .5; root.classList.toggle('hd-off', off); if (off || y < vh * .5) root.classList.toggle('hd-min', !!now && off); lastY = y; }
+    if (Math.abs(y - lastY) > 6) { off = y > lastY && y > vh * .5; root.classList.toggle('hd-off', off); if (off || y < vh * .5) root.classList.toggle('hd-min', !!now && off); lastY = y;
+      clearTimeout(rest); if (!off && y > vh * .5) rest = setTimeout(function () { if (!root.classList.contains('menu-open') && !$('.hd').matches(':hover')) root.classList.add('hd-off', 'hd-min'); }, 2200); } // it leaves again by itself, headings stay readable
     if (now) { var k = 0; marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < vh * .5) k = i; }); now.style.setProperty('--n', k); }
     if (stage) stage();
     if (works) works();
@@ -123,6 +125,21 @@
   }
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll); frame();
+
+  // Colours: designed mix, light, dark. The new ones open as a circle from the button.
+  var th = $('.js-theme'), modes = ['', 'light', 'dark'], names = th.dataset.l.split('|');
+  function name() { var l = names[modes.indexOf(root.dataset.theme || '')]; th.setAttribute('aria-label', l); th.title = l; }
+  function paint(m) { if (m) root.dataset.theme = m; else delete root.dataset.theme; name(); }
+  th.addEventListener('click', function () {
+    var m = modes[(modes.indexOf(root.dataset.theme || '') + 1) % 3], b = th.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    try { if (m) localStorage.setItem('k3t', m); else localStorage.removeItem('k3t'); } catch (e) {}
+    if (calm || !d.startViewTransition) return paint(m);
+    root.classList.add('th-go');
+    var v = d.startViewTransition(function () { paint(m); });
+    v.ready.then(function () { root.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + Math.hypot(innerWidth, innerHeight) + 'px at ' + x + 'px ' + y + 'px)'] }, { duration: 800, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); }).catch(function () {});
+    v.finished.finally(function () { root.classList.remove('th-go'); });
+  });
+  name();
 
   // Menu.
   var menu = $('#menu'), mb = $('.js-menu');
@@ -135,17 +152,35 @@
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); mb.focus(); } });
 
-  // Sample sites: the new one wipes over the old one.
-  var tabs = $$('.sm__tabs button'), panes = $$('.sm__box>div'), smBox = $('.sm__box');
-  function pick(i, focus) {
-    var was = panes.findIndex(function (p) { return p.classList.contains('is-on'); }); if (focus) tabs[i].focus(); if (was === i) return;
-    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; panes[k].className = k === i ? 'is-on' : k === was ? 'is-was' : ''; });
-    smBox.classList.add('is-go');
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { pick(i); });
-    t.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) pick((i + s + tabs.length) % tabs.length, true); });
-  });
+  // Sample sites: tabs change by themselves until touched; the phone shows the same site; the pointer moves its parts (--mx, --my).
+  var sm = $('.sm'); if (sm) (function () {
+    var tabs = $$('.sm__tabs button', sm), panes = $$('.sm__win>div', sm), box = $('.sm__box', sm), win = $('.sm__win', sm), phone = $('.sm__ph', sm), strip = $('.sm__tabs', sm), smallQ = W.matchMedia('(max-width:760px)'), at = 0, timer = 0, auto = !calm, seen = false, was = null;
+    function fit() { win.classList.toggle('tall', smallQ.matches); }
+    function copy() { if (smallQ.matches) return; var old = phone.lastElementChild, c = d.createElement('div'); c.innerHTML = panes[at].innerHTML; if (old) old.className = 'is-was'; phone.appendChild(c); void c.offsetWidth; c.className = 'is-on'; if (old) setTimeout(function () { old.remove(); }, 1100); }
+    function pick(i, focus) {
+      if (focus) tabs[i].focus({ preventScroll: true }); if (i === at) return;
+      if (was) was.classList.remove('is-was'); was = panes[at]; was.className = 'is-was'; at = i;
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; }); panes[i].className = 'is-on';
+      sm.classList.add('is-go'); sm.dataset.d = panes[i].dataset.k; copy();
+      strip.scrollTo({ left: tabs[i].offsetLeft - strip.offsetWidth / 2 + tabs[i].offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+    }
+    function wait() { clearTimeout(timer); sm.classList.toggle('is-auto', auto && seen); if (auto && seen) timer = setTimeout(function () { pick((at + 1) % tabs.length); wait(); }, 6000); }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { auto = false; wait(); pick(i); });
+      t.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { auto = false; wait(); pick((i + s + tabs.length) % tabs.length, true); } });
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || calm) return; if (auto) { auto = false; wait(); }
+      var q = win.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - q.left) / q.width * 2 - 1).toFixed(3)); box.style.setProperty('--my', ((e.clientY - q.top) / q.height * 2 - 1).toFixed(3));
+    });
+    box.addEventListener('pointerleave', function () { box.style.setProperty('--mx', 0); box.style.setProperty('--my', 0); });
+    // a swipe on the phone screen changes the site
+    var sx = 0, sy = 0; win.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    win.addEventListener('touchend', function (e) { var m = e.changedTouches[0].clientX - sx; if (Math.abs(m) > 50 && Math.abs(m) > 2 * Math.abs(e.changedTouches[0].clientY - sy)) { auto = false; wait(); pick((at + (m < 0 ? 1 : -1) + tabs.length) % tabs.length); } }, { passive: true });
+    new IntersectionObserver(function (x) { if (x[0].isIntersecting) { sm.classList.add('near'); if (!phone.firstChild) copy(); } }, { rootMargin: '900px' }).observe(sm);
+    new IntersectionObserver(function (x) { seen = x[0].isIntersecting; sm.classList.toggle('run', seen); wait(); }, { threshold: .35 }).observe(box);
+    smallQ.addEventListener('change', fit); fit();
+  })();
 
   // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67".
   function digits(v) {
