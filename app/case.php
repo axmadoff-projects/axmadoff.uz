@@ -25,7 +25,7 @@ page_head($x['title'], $x['desc'], "ishlar/$page/", '<script type="application/l
 
   <section class="cs__look">
     <header class="wrap sh"><h2><?= h($x['look'][0]) ?></h2><p><?= h($x['look'][1]) ?></p></header>
-    <ul class="cs__col"><?php foreach ($c['colors'] as $i => $hex): ?><li style="background:<?= $hex ?>;color:<?= $i > ($page === 'arzonbek' ? 1 : 2) ? '#000' : '#fff' ?>"><b><?= h($x['roles'][$i]) ?></b><span><?= $hex ?></span></li><?php endforeach; ?></ul>
+    <ul class="cs__col"><?php foreach ($c['colors'] as $i => $hex): ?><li style="background:<?= $hex ?>;color:<?= in_array($hex, ['#1652f0', '#5b4cf0', '#071233'], true) ? '#fff' : '#000' ?>"><b><?= h($x['roles'][$i]) ?></b><span><?= $hex ?></span></li><?php endforeach; ?></ul>
     <div class="cs__two">
       <figure class="cs__logo"><img src="<?= asset("img/case/$page.svg") ?>" alt="<?= h($c['host']) ?>" width="350" height="<?= $page === 'arzonbek' ? 350 : 68 ?>" loading="lazy"><figcaption><?= h($x['logo']) ?></figcaption></figure>
       <figure class="cs__type"><p aria-hidden="true"><b>Aa</b><span><?= $page === 'arzonbek' ? '9 859 000' : '12 070' ?></span></p><figcaption><?= h($x['type']) ?></figcaption></figure>

@@ -33,11 +33,13 @@
     var w = null; try { w = W.AxWall && W.AxWall(cv, states, opt); } catch (e) {}
     if (!w) { root.classList.add('no-gl'); return null; }
     w.lost = function () { root.classList.add('no-gl'); };
-    var W0 = 0, H0 = 0, lx = .3, ly = -.1, t0 = 0;
+    var W0 = 0, H0 = 0, lx = .3, ly = -.1, t0 = 0, frames = 0, slow = false;
     function size() { var a = box.clientWidth, b = box.clientHeight; if (a === W0 && Math.abs(b - H0) < 90) return; /* phone toolbar */ W0 = a; H0 = b; w.size(a, b); place(w, a, b); w.ask(); }
     w.tick = function (now) {
       var more = false;
-      if (w.intro < 1 || t0) { t0 = t0 || now; var s = (now - t0) / 1000; w.intro = Math.min(1, s / 1.5); w.wave = s > 1 && s < 3.4 ? (s - 1) / 2.4 * (W0 * 1.7) - W0 * .2 : -1; more = s < 3.4 || !!(after && after(s)); if (!more) { t0 = 0; w.wave = -1; } }
+      if (w.intro < 1 || t0) { t0 = t0 || now; var s = (now - t0) / 1000;
+        if (++frames === 8 && s > .4) { slow = true; opt.dpr = 1; W0 = 0; size(); } if (slow) s = 99; // weak phone: skip the landing, draw at 1x
+        w.intro = Math.min(1, s / 1.5); w.wave = s > 1 && s < 3.4 ? (s - 1) / 2.4 * (W0 * 1.7) - W0 * .2 : -1; more = s < 3.4 || !!(after && after(s)); if (!more) { t0 = 0; w.wave = -1; } }
       var L = w.light; L[0] += (lx - L[0]) * .09; L[1] += (ly - L[1]) * .09; if (Math.abs(lx - L[0]) + Math.abs(ly - L[1]) > .004) more = true;
       return more;
     };

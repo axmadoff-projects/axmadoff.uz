@@ -180,7 +180,7 @@ h2{font-size:clamp(34px,4.7vw,68px)}
 .work{position:relative;background:var(--bg);color:#fff;overflow:hidden}
 .work__in{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;min-height:min(800px,92svh)}
 .work__t{position:relative;z-index:1;padding:64px 0}
-.work h3{font-size:clamp(36px,4.7vw,68px)}
+.work h3{font-size:clamp(36px,4.3vw,64px)}
 .work__t>p{margin-top:18px;font-size:21px;max-width:20em}
 .work dl{display:flex;gap:16px 34px;flex-wrap:wrap;margin:34px 0 40px}
 .work dl div{display:flex;flex-direction:column}
@@ -326,7 +326,7 @@ h2{font-size:clamp(34px,4.7vw,68px)}
 .walk{padding:var(--gap) 0}
 .walk__in{display:grid;grid-template-columns:1fr 1.75fr;gap:0 72px}
 .walk ol{order:-1;padding:6svh 0 12svh}
-.walk li{min-height:72svh;display:flex;flex-direction:column;justify-content:center;opacity:.45;transition:opacity .35s}
+.walk li{min-height:72svh;display:flex;flex-direction:column;justify-content:center;opacity:.62;transition:opacity .35s}
 .walk li.is-on,.no-js .walk li{opacity:1}
 .walk h3{font-size:clamp(24px,2.3vw,33px)}
 .walk li p{margin-top:14px;font-size:19px}
