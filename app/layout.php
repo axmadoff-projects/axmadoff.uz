@@ -16,15 +16,22 @@ function tg_href(string $fallback = '#aloqa'): string {
     return $config['telegram'] !== '' ? $config['telegram'] : $fallback;
 }
 
-/** Brand mark: strict geometric "A" with a crossbar, set on a coloured tile by CSS. */
-function ax_mark(): string {
-    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20.5 12 3.9l7.4 16.6" pathLength="20"/><path class="mk__x" d="M8.1 14.6h7.8"/></svg>';
+/** Brand mark: "3" of three slabs, one per day. The coloured copy fills up as the page is read (app.js). */
+function k3_mark(): string {
+    return '<svg class="l3" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z"/><g><path d="M0 0H14Q20 0 20 6V8H12.5V6.5H0Z"/><path d="M12.5 8H20Q20 11 18 12Q20 13 20 16H12.5V14.75H6V9.25H12.5Z"/><path d="M12.5 16H20V18Q20 24 14 24H0V17.5H12.5Z"/></g></svg>';
 }
 
-/** Logo link, header and footer. */
-function ax_logo(): string {
+/** Logo link. */
+function k3_logo(): string {
     global $lang;
-    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="Axmadoff"><span class="logo__mark">' . ax_mark() . '</span><span class="logo__txt">Axmadoff</span></a>';
+    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="3kunda">' . k3_mark() . '<span>kunda</span></a>';
+}
+
+/** Three working days starting tomorrow (Tashkent), as "26 декабря". */
+function three_days(): array {
+    global $t;
+    $d = new DateTimeImmutable('now', new DateTimeZone('Asia/Tashkent'));
+    return array_map(fn(int $n) => strtr($t['date'], ['{d}' => $d->modify("+$n day")->format('j'), '{m}' => $t['months'][(int) $d->modify("+$n day")->format('n') - 1]]), [1, 2, 3]);
 }
 
 /** Primary button. */
@@ -59,14 +66,14 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <link rel="alternate" hreflang="x-default" href="<?= $base . page_url('uz', $key) ?>">
 <?php endif; ?>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Axmadoff">
+<meta property="og:site_name" content="3kunda">
 <meta property="og:locale" content="<?= $t['locale'] ?>">
 <meta property="og:title" content="<?= h($title) ?>">
 <meta property="og:description" content="<?= h($desc) ?>">
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ecedef">
+<meta name="theme-color" content="#c6ff00">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/madefor-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,16 +81,23 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <?= $ld ?>
 </head>
 <body id="top">
-<header class="hd">
-  <?= ax_logo() ?>
-  <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>"><?php foreach (array_slice($t['nav'], 0, 5, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?></nav>
+<header class="hd dk">
+  <?= k3_logo() ?>
+  <div class="hd__mid">
+    <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>"><?php foreach (array_slice($t['nav'], 0, 5, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><span><?= h($label) ?></span></a><?php endforeach; ?></nav>
+    <?php if ($page === 'home'): ?><p class="hd__now" aria-hidden="true"><span><?php foreach ($t['now'] as $id => $label): ?><b data-id="<?= $id ?>"><?= h($label) ?></b><?php endforeach; ?></span></p><?php endif; ?>
+  </div>
   <a class="hd__lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a>
   <a class="hd__cta" href="<?= page_url($lang, '') ?>#brif"><?= h($t['cta']) ?></a>
-  <button class="hd__menu js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><i></i></button>
+  <button class="hd__menu js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><i></i><i></i><i></i></button>
 </header>
-<nav class="menu" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
-  <?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a class="menu__a" href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?>
-  <p class="menu__ct"><?= contacts() ?><a href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a></p>
+<nav class="menu dk" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
+  <div class="slats" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="menu__in">
+    <div class="menu__l"><?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><span><?= h($label) ?></span></a><?php endforeach; ?></div>
+    <div class="menu__3" aria-hidden="true"><?= k3_mark() ?></div>
+    <p class="menu__ct"><?= contacts() ?><a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a><a href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a></p>
+  </div>
 </nav>
 <?php
 }
@@ -91,12 +105,19 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 function page_foot(): void {
     global $t, $lang;
     ?>
-<footer class="ft" id="aloqa">
-  <div class="wrap ft__in">
-    <div class="ft__brand"><?= ax_logo() ?><p><?= h($t['ft_about']) ?></p></div>
-    <nav aria-label="<?= h($t['ft_nav']) ?>"><?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?></nav>
-    <div class="ft__ct"><?= contacts() ?><a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a><a href="<?= page_url($lang, 'privacy/') ?>"><?= h($t['privacy']) ?></a><small>© <?= date('Y') ?> <?= h($t['rights']) ?></small></div>
+<footer class="ft lm over" id="aloqa">
+  <div class="wrap">
+    <?php $days = three_days(); ?>
+    <div class="ft__top"><h2><?= strtr(h($t['ft_h']), ['{date}' => '<span>' . h($days[2]) . '</span>']) ?></h2><?= btn(page_url($lang, '') . '#brif', $t['cta']) ?></div>
+    <ol class="ft__d"><?php foreach ($days as $k => $d): ?><li><b><?= h($d) ?></b><span><?= h($t['ft_days'][$k]) ?></span></li><?php endforeach; ?></ol>
+    <div class="ft__in">
+      <nav aria-label="<?= h($t['ft_nav']) ?>"><h3><?= h($t['ft_nav']) ?></h3><?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h($label) ?></a><?php endforeach; ?></nav>
+      <nav aria-label="<?= h($t['wk_h']) ?>"><h3><?= h($t['wk_h']) ?></h3><?php foreach (require __DIR__ . '/works.php' as $k => $w): ?><a href="<?= !empty($w['case']) ? page_url($lang, "ishlar/$k/") : h($w['link'][$lang]) . '" target="_blank" rel="noopener' ?>"><?= h(str_replace('{l}', $lang, $w['name'])) ?></a><?php endforeach; ?></nav>
+      <div class="ft__ct"><h3><?= h($t['ft_ct']) ?></h3><?= contacts() ?><a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a><a href="<?= page_url($lang, 'privacy/') ?>"><?= h($t['privacy']) ?></a></div>
+      <div class="ft__b"><p><?= h($t['ft_about']) ?></p><a class="ln" href="#top"><?= h($t['ft_top']) ?></a><small>© <?= date('Y') ?> 3kunda</small></div>
+    </div>
   </div>
+  <div class="ft__w" aria-hidden="true"><?php for ($i = 0; $i < 3; $i++): ?><p style="--i:<?= $i ?>"><?= k3_mark() ?><span>kunda</span></p><?php endfor; ?></div>
 </footer>
 <script id="ax-i18n" type="application/json"><?= json_encode(['err' => $t['f_err']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script src="<?= asset('app.js') ?>" defer></script>

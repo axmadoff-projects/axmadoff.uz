@@ -5,33 +5,36 @@ $home = $base . page_url($lang, '');
 $ld = [
     '@context' => 'https://schema.org',
     '@graph' => [
-        ['@type' => 'WebSite', '@id' => $base . '/#site', 'url' => $home, 'name' => 'Axmadoff', 'inLanguage' => $lang],
-        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => 'Axmadoff', 'url' => $base . '/', 'logo' => $base . '/favicon.svg', 'foundingDate' => '2016', 'areaServed' => 'UZ',
+        ['@type' => 'WebSite', '@id' => $base . '/#site', 'url' => $home, 'name' => '3kunda', 'inLanguage' => $lang],
+        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => '3kunda', 'url' => $base . '/', 'logo' => $base . '/favicon.svg', 'foundingDate' => '2016', 'areaServed' => 'UZ',
          'makesOffer' => ['@type' => 'Offer', 'name' => tx($t['title']), 'price' => (string) $config['price'], 'priceCurrency' => 'UZS']],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($q) => ['@type' => 'Question', 'name' => tx($q[0]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => tx($q[1])]], $t['fq'])],
     ],
 ];
 page_head(tx($t['title']), tx($t['desc']), '', '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>');
 $pic = fn(string $k) => asset("img/v13/$k-$lang.webp");
-$works = require __DIR__ . '/cases.php';
+$works = require __DIR__ . '/works.php';
 ?>
 <main>
 <div class="show" id="show">
   <div class="stage">
+    <?php foreach (['black', 'white', 'lime'] as $x): ?><div class="slats wash wash--<?= $x ?>" aria-hidden="true"><i></i><i></i><i></i></div><?php endforeach; ?>
+    <div class="num" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div>
     <section class="hx">
       <h1><?php foreach ($t['h1'] as $line): ?><span><i><?= h(tx($line)) ?></i> </span><?php endforeach; ?></h1>
       <p class="hx__lead"><?= h(tx($t['lead'])) ?></p>
       <p class="hx__go"><a class="btn" href="#etaplar"><?= h($t['see']) ?></a> <a class="ln" href="#brif"><?= h($t['cta']) ?></a></p>
     </section>
     <div class="deck" aria-hidden="true"><?php foreach ($t['steps'] as $k => $x): ?><img src="<?= $pic($x[0]) ?>" width="1200" height="900" alt=""<?= $k === 5 ? ' fetchpriority="high"' : '' ?>><?php endforeach; ?></div>
-    <ol class="caps"><?php foreach ($t['steps'] as [, $d, $n, $x, $li]): ?>
-      <li><p class="caps__d"><?= h($d) ?></p><h2><?= h($n) ?></h2><p><?= h($x) ?></p><ul><?php foreach ($li as $i): ?><li><?= h($i) ?></li><?php endforeach; ?></ul></li><?php endforeach; ?></ol>
+    <ol class="caps"><?php foreach ($t['steps'] as $k => [, $d, $n, $x, $li]): ?>
+      <li class="<?= ['dk', '', 'lm'][intdiv($k, 2)] ?>"><p class="caps__d"><?= h($d) ?></p><h2><?= h($n) ?></h2><p><?= h($x) ?></p><ul><?php foreach ($li as $i): ?><li><?= h($i) ?></li><?php endforeach; ?></ul></li><?php endforeach; ?></ol>
     <div class="rail" aria-hidden="true"><?php foreach ($t['steps'] as $x): ?><i><b></b></i><?php endforeach; ?></div>
   </div>
+  <div class="slats open" aria-hidden="true"><i></i><i></i><i></i></div>
   <i class="show__to" id="etaplar"></i>
 </div>
 
-<section class="yr over" id="yil">
+<section class="yr dk over" id="yil">
   <div class="wrap">
     <header class="sh"><h2><?= h($t['yr_h']) ?></h2><p><?= h($t['yr_p']) ?></p></header>
     <div class="yr__t">
@@ -42,7 +45,7 @@ $works = require __DIR__ . '/cases.php';
   </div>
 </section>
 
-<section class="ag over" id="agentlar">
+<section class="ag lm over" id="agentlar">
   <div class="wrap">
     <header class="sh"><h2><?= h(tx($t['ag_h'])) ?></h2><p><?= h($t['ag_p']) ?></p></header>
     <div class="ag__t">
@@ -66,23 +69,31 @@ $works = require __DIR__ . '/cases.php';
   </div>
 </section>
 
-<section class="wk over" id="ishlar">
-  <div class="wrap">
-    <header class="sh"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
-    <div class="wk__l"><?php foreach ($works as $k => $c): ?>
-      <article class="work" style="--bg:<?= $c['bg'] ?>">
-        <div class="work__p" aria-hidden="true"><img class="work__d" style="view-transition-name:w-<?= $k ?>" src="<?= asset("img/case/$k-$lang-top.webp") ?>" width="1200" height="933" alt="" loading="lazy"><img class="work__m" src="<?= asset("img/case/$k-$lang-p0.webp") ?>" width="560" height="1149" alt="" loading="lazy"></div>
-        <div class="work__t"><h3><?= h($c['host']) ?></h3><p><?= h($c[$lang]['short']) ?></p>
-          <a class="ln" href="<?= page_url($lang, "ishlar/$k/") ?>"><?= h($t['wk_more']) ?></a></div>
+<section class="wk dk over" id="ishlar">
+  <div class="wk__s">
+    <div class="wk__v"><div class="wk__l">
+      <header class="wk__h"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
+      <?php foreach ($works as $k => $w): [$kind, $short, $li, $facts] = $w[$lang]; $case = !empty($w['case']); ?>
+      <article class="work" style="--bg:<?= $w['bg'] ?>">
+        <div class="work__t">
+          <p class="work__k"><?= h($kind) ?></p><h3><?= h(str_replace('{l}', $lang, $w['name'])) ?></h3><p class="work__p"><?= h($short) ?></p>
+          <ul><?php foreach ($li as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
+          <dl><?php foreach ($facts as [$a, $b]): ?><div><dd><?= h($a) ?></dd><dt><?= h($b) ?></dt></div><?php endforeach; ?></dl>
+          <p class="work__go"><?php if ($case): ?><a class="btn" href="<?= page_url($lang, "ishlar/$k/") ?>"><?= h($t['wk_more']) ?></a> <?php endif; ?><a class="<?= $case ? 'ln' : 'btn' ?>" href="<?= h($w['link'][$lang]) ?>" target="_blank" rel="noopener"><?= h($t['wk_open']) ?></a></p>
+        </div>
+        <div class="work__v work__v--<?= count($w['img']) . $w['img'][0][0] ?>" aria-hidden="true"><?php foreach ($w['img'] as $i => [$cl, $f, $iw, $ih]): ?><img class="is-<?= $cl ?>" style="--k:<?= $i + 1 ?><?= $case && !$i ? ";view-transition-name:w-$k" : '' ?>" src="<?= asset('img/' . str_replace('{l}', $lang, $f) . '.webp') ?>" width="<?= $iw ?>" height="<?= $ih ?>" alt="" loading="lazy"><?php endforeach; ?></div>
       </article>
-    <?php endforeach; ?></div>
+      <?php endforeach; ?>
+      <article class="work work--you lm"><h3><?= h($t['wk_you'][0]) ?></h3><p><?= h($t['wk_you'][1]) ?></p><?= btn('#brif', $t['cta']) ?></article>
+    </div></div>
+    <div class="wk__c"><button type="button" class="js-wk" data-d="-1" aria-label="<?= h($t['wk_prev']) ?>"></button><button type="button" class="js-wk" data-d="1" aria-label="<?= h($t['wk_next']) ?>"></button><p><b class="js-wn">1</b> / <?= count($works) ?></p><i aria-hidden="true"><b></b></i></div>
   </div>
 </section>
 
-<section class="pr" id="narx">
+<section class="pr lm over" id="narx">
   <div class="wrap">
     <h2 class="pr__h"><?= h($t['pr_h']) ?></h2>
-    <p class="pr__n"><?= str_replace("\u{202F}", "\u{A0}", money($config['price'])) ?> <small><?= h($t['sum']) ?></small></p>
+    <p class="pr__n"><span class="sr"><?= money($config['price']) ?></span><?php foreach (str_split((string) $config['price']) as $i => $n): ?><span class="od" style="--i:<?= $i ?>;--n:<?= $n ?>" aria-hidden="true"><i><?= implode('<br>', range(0, 9)) ?></i><?= $n ?></span><?php endforeach; ?> <small><?= h($t['sum']) ?></small></p>
     <div class="gr"><h3><?= h($t['gr_h']) ?></h3><ol><?php foreach ($t['gr'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol></div>
   </div>
 </section>
@@ -103,13 +114,13 @@ $works = require __DIR__ . '/cases.php';
   </div>
 </section>
 
-<section class="bf over" id="brif">
+<section class="bf dk over" id="brif">
   <div class="wrap">
     <header class="sh"><h2><?= h($t['bf_h']) ?></h2><p><?= h($t['bf_p']) ?></p></header>
     <form class="quiz js-lead js-quiz" action="/api/lead.php" method="post" novalidate>
       <input type="hidden" name="type" value="brief"><input type="hidden" name="lang" value="<?= $lang ?>"><input type="hidden" name="csrf" value="<?= (new Lead($config['storage']))->token() ?>">
       <input class="lf__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="quiz__q">
+      <div class="quiz__q lt">
         <p class="quiz__n"><?= h($t['bf_step']) ?> <b class="js-qn">1</b> / 5</p>
         <?php $radio = function (int $n, string $name, array $o) use ($t) { ?>
         <fieldset class="quiz__st"><legend><?= h($t['bf_q'][$n]) ?></legend><div class="opts"><?php foreach ($o as $v => $l): ?><label class="opt"><input type="radio" name="<?= $name ?>" value="<?= $v ?>" required><span><?= h($l) ?></span></label><?php endforeach; ?></div></fieldset>

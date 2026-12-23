@@ -27,22 +27,22 @@ function gate(array $config, string $lang): void {
     header('Cache-Control: no-store');
     $ru = $lang === 'ru';
     $T = $ru
-        ? ['t' => 'Скоро открытие', 'h' => 'Новый сайт Axmadoff скоро откроется', 'p' => 'Сайты, CRM, Telegram-боты и мобильные приложения с помощью AI.', 'l' => 'Введите PIN-код', 'wrong' => 'Неверный PIN-код', 'many' => 'Слишком много попыток. Попробуйте через 15 минут.', 'go' => 'Войти', 'other' => 'UZ']
-        : ['t' => 'Tez orada', 'h' => 'Axmadoff yangi sayti tez orada ochiladi', 'p' => 'AI yordamida saytlar, CRM, Telegram-botlar va mobil ilovalar.', 'l' => 'PIN-kodni kiriting', 'wrong' => 'PIN-kod noto‘g‘ri', 'many' => 'Urinishlar juda ko‘p. 15 daqiqadan so‘ng urinib ko‘ring.', 'go' => 'Kirish', 'other' => 'RU'];
+        ? ['t' => 'Скоро открытие', 'h' => 'Новый сайт 3kunda скоро откроется', 'p' => 'Сайты, CRM, Telegram-боты и мобильные приложения с помощью AI.', 'l' => 'Введите PIN-код', 'wrong' => 'Неверный PIN-код', 'many' => 'Слишком много попыток. Попробуйте через 15 минут.', 'go' => 'Войти', 'other' => 'UZ']
+        : ['t' => 'Tez orada', 'h' => '3kunda yangi sayti tez orada ochiladi', 'p' => 'AI yordamida saytlar, CRM, Telegram-botlar va mobil ilovalar.', 'l' => 'PIN-kodni kiriting', 'wrong' => 'PIN-kod noto‘g‘ri', 'many' => 'Urinishlar juda ko‘p. 15 daqiqadan so‘ng urinib ko‘ring.', 'go' => 'Kirish', 'other' => 'RU'];
     ?><!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title><?= h($T['t']) ?> | Axmadoff</title>
+<title><?= h($T['t']) ?> | 3kunda</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="<?= asset('gate.css') ?>">
 </head>
 <body>
 <a class="g-lang" href="<?= $ru ? '/' : '/ru/' ?>"><?= $T['other'] ?></a>
 <main class="g">
-  <div class="g-logo"><span><svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="M4.6 20 12 3.9 19.4 20" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M8.1 14.4h7.8" stroke="#7fe3ec" stroke-width="2.3"/></svg></span>axmadoff</div>
+  <div class="g-logo"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z"/></svg>kunda</div>
   <p class="g-kick"><?= h($T['t']) ?></p>
   <h1><?= h($T['h']) ?></h1>
   <p class="g-p"><?= h($T['p']) ?></p>

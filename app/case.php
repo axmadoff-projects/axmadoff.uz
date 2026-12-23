@@ -5,7 +5,7 @@ $c = $all[$page]; $x = $c[$lang]; $img = fn(string $s) => asset("img/case/$page-
 $next = array_key_first(array_diff_key($all, [$page => 1]));
 $site = 'https://' . $c['host'] . ($lang === 'ru' ? '/ru/' : '/');
 $ld = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Axmadoff', 'item' => $config['url'] . page_url($lang, '')],
+    ['@type' => 'ListItem', 'position' => 1, 'name' => '3kunda', 'item' => $config['url'] . page_url($lang, '')],
     ['@type' => 'ListItem', 'position' => 2, 'name' => $c['host'], 'item' => $config['url'] . page_url($lang, "ishlar/$page/")],
 ]];
 page_head($x['title'], $x['desc'], "ishlar/$page/", '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>');

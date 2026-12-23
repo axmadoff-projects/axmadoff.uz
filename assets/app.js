@@ -14,6 +14,7 @@
   var scene = $('#show'), stage = null;
   if (scene) (function () {
     var box = $('.stage', scene), deck = $('.deck', scene), sheets = $$('.deck img', scene), caps = $$('.caps>li', scene), rail = $$('.rail b', scene), railBox = $('.rail', scene), hero = $('.hx', scene);
+    var washes = $$('.wash', scene).map(function (x) { return $$('i', x); }), nums = $$('.num b', scene), day = [.14, 2.1, 4.1]; // scene position at which each day's colour comes in
     var n = sheets.length, w, h, tall, bw, X, cur = -1, want = 0, raf = 0, mx = 0, my = 0, lx = 0, ly = 0, intro = calm ? 1 : 0, t0 = 0, end;
     function size() {
       var a = box.clientWidth, b = box.clientHeight; if (a === w && Math.abs(b - h) < 90) return; // phone toolbar
@@ -45,6 +46,13 @@
         c.opacity = o; c.visibility = o ? 'visible' : 'hidden'; c.transform = 'translateY(' + (-dd * 70).toFixed(1) + 'px)' + (tall ? '' : ' translateY(-50%)');
         rail[i].style.transform = 'scaleX(' + clamp(p - i) + ')';
       }
+      var pos = 0;
+      washes.forEach(function (slabs, k) {
+        slabs.forEach(function (x, j) { var t = soft((p - day[k] - j * .1) / .52); x.style.transform = 'translateX(' + ((1 - t) * (k % 2 ? -101 : 101)).toFixed(2) + '%)'; });
+        pos += soft((p - day[k] - .1) / .7);
+      });
+      nums.forEach(function (x, k) { var y = (k + 1 - pos) * 112; x.style.transform = 'translateY(' + y.toFixed(2) + '%)'; x.style.visibility = Math.abs(y) > 108 ? 'hidden' : ''; });
+      railBox.style.color = p < 2.4 ? '#c6ff00' : '#000';
       hero._y = p * 160; hero.style.transform = 'translateY(' + (-hero._y).toFixed(1) + 'px)'; hero.style.opacity = clamp(1.1 - p * 6); hero.style.visibility = p > .2 ? 'hidden' : ''; railBox.style.opacity = clamp((p - .6) * 4);
     }
     function tick(now) {
@@ -62,14 +70,53 @@
     if (d.fonts) d.fonts.ready.then(function () { w = 0; size(); ask(); });
   })();
 
-  // Header and the story's browser window, once per frame.
+  // Header: shrinks to the name of the section you are in, the logo's three slabs fill up with the page.
   var lastY = W.scrollY, queued = false, walk = $$('.walk li'), win = $('.walk__win');
+  var now = $('.hd__now span'), marks = now ? $$('b', now).map(function (b) { return d.getElementById(b.dataset.id); }) : [], slabs = $$('.hd .l3 g path');
+  var nav = $('.hd__nav');
+  nav.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (!a) return; nav.style.setProperty('--mx', a.offsetLeft + 'px'); nav.style.setProperty('--mw', a.offsetWidth + 'px'); nav.style.setProperty('--mo', 1); });
+  nav.addEventListener('pointerleave', function () { nav.style.setProperty('--mo', 0); });
+
+  // Works walk sideways while the page scrolls down (desktop); on touch the same row is swiped. Same query as in style.css.
+  var sideQ = W.matchMedia('(min-width:1101px) and (hover:hover) and (pointer:fine)'), wk = $('.wk'), works = null;
+  if (wk) (function () {
+    var row = $('.wk__l', wk), view = $('.wk__v', wk), items = $$('.work', wk), n = items.length - 1, len = 0, vw = 0, at = [], head = $('.wk__h', wk), bar = $('.wk__c>i b', wk), num = $('.js-wn', wk), cur = 0;
+    function size() {
+      if (sideQ.matches) row.prepend(head); else view.before(head); // on touch the heading stands above the row
+      vw = innerWidth; at = items.map(function (x) { return x.offsetLeft + x.offsetWidth / 2; }); len = row.scrollWidth - vw;
+      wk.style.height = sideQ.matches ? len + innerHeight + 'px' : ''; if (!sideQ.matches) row.style.transform = '';
+    }
+    function x() { return sideQ.matches ? Math.max(0, Math.min(len, -wk.getBoundingClientRect().top)) : view.scrollLeft; }
+    works = function () {
+      var q = wk.getBoundingClientRect(); if (q.top > innerHeight || q.bottom < 0) return;
+      var pos = x(), best = 0, bd = 1e9;
+      if (sideQ.matches) row.style.transform = 'translate3d(' + -pos.toFixed(1) + 'px,0,0)';
+      items.forEach(function (it, i) {
+        var r = (at[i] - pos - vw / 2) / vw; if (Math.abs(r) < bd) { bd = Math.abs(r); best = i; }
+        r = calm || !sideQ.matches ? 0 : Math.max(-1, Math.min(1, r)); if (it._r !== r) { it._r = r; it.style.setProperty('--r', r.toFixed(3)); it.style.setProperty('--a', Math.abs(r).toFixed(3)); }
+      });
+      cur = best; num.textContent = Math.min(best + 1, n); bar.style.transform = 'scaleX(' + clamp(pos / (len || 1)) + ')';
+    };
+    function go(i) {
+      i = Math.max(0, Math.min(n, i)); var to = Math.max(0, Math.min(len, at[i] - vw / 2));
+      if (!sideQ.matches) return view.scrollTo({ left: items[i].offsetLeft - 22, behavior: calm ? 'auto' : 'smooth' });
+      to += wk.getBoundingClientRect().top + W.scrollY; if (lenis) lenis.scrollTo(to); else W.scrollTo({ top: to, behavior: calm ? 'auto' : 'smooth' });
+    }
+    $$('.js-wk', wk).forEach(function (b) { b.addEventListener('click', function () { go(cur + +b.dataset.d); }); });
+    // Tab key reaches links in works that are off screen: bring that work in.
+    row.addEventListener('focusin', function (e) { var i = items.indexOf(e.target.closest('.work')); if (i >= 0 && i !== cur && e.target.matches(':focus-visible')) { view.scrollLeft = 0; go(i); } });
+    view.addEventListener('scroll', function () { if (sideQ.matches) view.scrollLeft = 0; else onScroll(); }, { passive: true });
+    W.addEventListener('resize', function () { size(); onScroll(); }); size(); if (d.fonts) d.fonts.ready.then(size);
+  })();
+
   function frame() {
     queued = false;
     var y = W.scrollY, vh = innerHeight;
-    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 200); lastY = y; }
-    root.classList.toggle('hd-in', y > (scene ? scene.offsetHeight - 80 : 60));
+    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-min', !!now && y > lastY && y > vh * .7); lastY = y; }
+    var part = y / Math.max(1, root.scrollHeight - vh) * 3; slabs.forEach(function (x, i) { x.classList.toggle('is-on', part > i + .6); });
+    if (now) { var k = 0; marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < vh * .5) k = i; }); now.style.setProperty('--n', k); }
     if (stage) stage();
+    if (works) works();
     if (win) { // the window follows the paragraph being read
       var best = null, bd = 1e9; walk.forEach(function (li) { var q = li.getBoundingClientRect(), dd = Math.abs((q.top + q.bottom) / 2 - vh * (portraitQ.matches ? .78 : .5)); if (dd < bd) { bd = dd; best = li; } });
       walk.forEach(function (li) { li.classList.toggle('is-on', li === best); }); var im = $('img', win); win.style.setProperty('--y', Math.min(best.dataset.y, im.offsetHeight ? 1 - im.parentNode.offsetHeight / im.offsetHeight : 1));
@@ -78,12 +125,16 @@
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll); frame();
 
+  // The big name in the footer: its slabs slide apart after the mouse.
+  var word = $('.ft__w');
+  if (!calm) { word.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') word.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(2)); }); word.addEventListener('pointerleave', function () { word.style.setProperty('--px', 0); }); }
+
   // Menu.
   var menu = $('#menu'), mb = $('.js-menu');
   function setMenu(open) {
     if (open) { menu.hidden = false; void menu.offsetWidth; }
     root.classList.toggle('menu-open', open); if (lenis) lenis[open ? 'stop' : 'start'](); mb.setAttribute('aria-expanded', open);
-    if (open) $('a', menu).focus({ preventScroll: true }); else setTimeout(function () { if (!root.classList.contains('menu-open')) menu.hidden = true; }, 350);
+    if (open) $('a', menu).focus({ preventScroll: true }); else setTimeout(function () { if (!root.classList.contains('menu-open')) menu.hidden = true; }, 650);
   }
   mb.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open')); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });

@@ -4,7 +4,7 @@ return [
     'kurstoday' => [
         'host' => 'kurstoday.uz', 'bg' => '#0f3fc4', 'font' => 'Manrope', 'colors' => ['#1652f0', '#0e9f55', '#071233', '#f4f7fd'], 'len' => 2500,
         'uz' => [
-            'title' => 'Valyuta kurslari sayti: loyiha tarixi | Axmadoff', 'desc' => 'kurstoday.uz qanday yaratildi: vazifa, dizayn, ranglar, avtomatik yangilanish, Telegram-kanal va admin-panel.',
+            'title' => 'Valyuta kurslari sayti: loyiha tarixi | 3kunda', 'desc' => 'kurstoday.uz qanday yaratildi: vazifa, dizayn, ranglar, avtomatik yangilanish, Telegram-kanal va admin-panel.',
             'short' => 'O‘zbekiston banklaridagi valyuta kurslarini solishtiradigan sayt',
             'facts' => [['29', 'bank'], ['30 daqiqa', 'yangilanish oralig‘i'], ['5', 'valyuta'], ['2', 'til']],
             'task' => ['Vazifa', 'Odam dollar almashtirmoqchi. Unga jadval emas, bitta javob kerak: hozir qaysi bankda foydali. Biz saytni shu savol atrofida qurdik.'],
@@ -23,7 +23,7 @@ return [
             'done_h' => 'Loyihada bor', 'done' => ['Har bir bank va valyuta uchun alohida sahifa', 'Konverter va Markaziy bank kurslari arxivi', 'Eng foydali bank filiallari xaritasi', 'O‘zbek va rus tillarida Telegram-kanallar', 'Javoblari Telegramdan yoziladigan yordam chati', 'Tashriflar statistikasi bor admin-panel', 'Boshqa saytlar uchun bepul kurs informeri'],
         ],
         'ru' => [
-            'title' => 'Сайт курсов валют: история проекта | Axmadoff', 'desc' => 'Как сделан kurstoday.uz: задача, дизайн, цвета, автоматическое обновление, Telegram-канал и админ-панель.',
+            'title' => 'Сайт курсов валют: история проекта | 3kunda', 'desc' => 'Как сделан kurstoday.uz: задача, дизайн, цвета, автоматическое обновление, Telegram-канал и админ-панель.',
             'short' => 'Сайт, который сравнивает курсы валют в банках Узбекистана',
             'facts' => [['29', 'банков'], ['30 минут', 'между обновлениями'], ['5', 'валют'], ['2', 'языка']],
             'task' => ['Задача', 'Человек хочет обменять доллары. Ему нужна не таблица, а один ответ: в каком банке сейчас выгоднее. Вокруг этого вопроса мы и построили сайт.'],
@@ -45,7 +45,7 @@ return [
     'arzonbek' => [
         'host' => 'arzonbek.uz', 'bg' => '#4335d6', 'font' => 'Golos', 'colors' => ['#5b4cf0', '#12a150', '#ffd166', '#f3f3f6'], 'len' => 3080,
         'uz' => [
-            'title' => 'Texnika narxlari sayti: loyiha tarixi | Axmadoff', 'desc' => 'arzonbek.uz qanday yaratildi: vazifa, dizayn, qahramon, 8 ta do‘kon narxlarini solishtirish va qidiruv.',
+            'title' => 'Texnika narxlari sayti: loyiha tarixi | 3kunda', 'desc' => 'arzonbek.uz qanday yaratildi: vazifa, dizayn, qahramon, 8 ta do‘kon narxlarini solishtirish va qidiruv.',
             'short' => 'Texnika narxlarini do‘konlar bo‘yicha solishtiradigan sayt',
             'facts' => [['5 000+', 'model'], ['8', 'do‘kon'], ['21', 'bo‘lim'], ['3 soat', 'yangilanish oralig‘i']],
             'task' => ['Vazifa', 'Bitta telefon turli do‘konda turli narxda, farq ba’zan millionlab so‘m. Saytlarni birma-bir ochish charchatadi. Arzonbek narxlarni bir joyga yig‘adi va eng arzonini ko‘rsatadi.'],
@@ -65,7 +65,7 @@ return [
             'done_h' => 'Loyihada bor', 'done' => ['Kirill va lotin yozuvini tushunadigan qidiruv', 'Brend, narx va xotira bo‘yicha filtrlar', 'Tovarlarni yonma-yon solishtirish va sevimlilar', 'Har bir model uchun narxlar tarixi', 'Do‘konlar uchun hamkorlik sahifasi', 'Tungi rejim', 'Bo‘limlar, do‘konlar va bosishlar tahlili bor admin-panel'],
         ],
         'ru' => [
-            'title' => 'Сайт сравнения цен: история проекта | Axmadoff', 'desc' => 'Как сделан arzonbek.uz: задача, дизайн, персонаж, сравнение цен 8 магазинов и поиск.',
+            'title' => 'Сайт сравнения цен: история проекта | 3kunda', 'desc' => 'Как сделан arzonbek.uz: задача, дизайн, персонаж, сравнение цен 8 магазинов и поиск.',
             'short' => 'Сайт, который сравнивает цены на технику по магазинам',
             'facts' => [['5 000+', 'моделей'], ['8', 'магазинов'], ['21', 'раздел'], ['3 часа', 'между обновлениями']],
             'task' => ['Задача', 'Один и тот же телефон в разных магазинах стоит по-разному, и разница бывает в миллионы сумов. Открывать сайты по одному утомительно. Arzonbek собирает цены вместе и показывает самую низкую.'],

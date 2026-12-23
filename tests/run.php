@@ -33,7 +33,6 @@ check(str_contains($html, "599\u{202F}999"), 'home: price shown');
 preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $ld);
 $j = json_decode($ld[1] ?? '', true);
 check(($j['@graph'][1]['makesOffer']['price'] ?? '') === '599999', 'home: JSON-LD offer');
-check(substr_count($html, '<article class="work"') === 2, 'home: 2 works');
 
 foreach (['/nope/', '/ru/nope/', '/about/x/', '/app/', '/ru/ru/', '/ishlar/', '/ishlar/x/'] as $p) check(render($p)[0] === 404, "$p: 404");
 check(str_contains(render('/ru/nope/')[1], 'Страница не найдена'), '404 in Russian under /ru/');
@@ -50,8 +49,9 @@ check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: w
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
 $home = render('/')[1];
 check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') === 1 && str_contains($home, 'js-quiz'), 'home: only the brief form');
-check(strpos($home, 'class="hx"') < strpos($home, 'id="yil"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
+check(strpos($home, 'class="hx"') < strpos($home, ' id="yil"') && strpos($home, ' id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
 check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
+check(substr_count($home, '<article class="work"') === 5 && substr_count($home, 'class="od"') === 6, 'home: five works, six price digits');
 check(substr_count($home, '-uz.webp') >= 9 && substr_count($home, '<li') >= 6 && substr_count($home, 'sv__r') === 5, 'home: six steps with pictures, five services');
 $all = $home . render('/ru/')[1];
 foreach (['kurstoday', 'arzonbek'] as $c) { $all .= $s = render("/ru/ishlar/$c/")[1]; check(substr_count($s, 'data-y=') >= 3 && str_contains($s, 'BreadcrumbList') && substr_count($s, '<h1') === 1, "story $c: walk, one h1, JSON-LD"); }

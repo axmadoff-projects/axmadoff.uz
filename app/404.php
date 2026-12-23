@@ -1,6 +1,6 @@
 <?php
 /** Honest 404 (status set in index.php). */
-page_head($t['nf_title'] . ' | Axmadoff', $t['nf_p'], '');
+page_head($t['nf_title'] . ' | 3kunda', $t['nf_p'], '');
 ?>
 <main class="pg nf">
   <h1><?= h($t['nf_title']) ?></h1>
