@@ -11,11 +11,10 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemLis
 page_head($x['title'], $x['desc'], "ishlar/$page/", '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>');
 ?>
 <main class="cs" style="--bg:<?= $c['bg'] ?>;--f:<?= $c['font'] ?>">
-  <section class="cs__top" data-src="<?= $img('-top') ?>" data-bg="<?= $c['bg'] ?>">
-    <canvas aria-hidden="true"></canvas>
-    <img class="cs__still" src="<?= $img('-top') ?>" width="1200" height="933" alt="" loading="lazy">
-    <div class="cs__h"><h1><?= h($c['host']) ?></h1><p><?= h($x['short']) ?></p>
-      <a class="btn" href="<?= h($site) ?>" target="_blank" rel="noopener"><?= h(strtr($t['open'], ['{host}' => $c['host']])) ?></a></div>
+  <section class="cs__top">
+    <h1><?= h($c['host']) ?></h1><p><?= h($x['short']) ?></p>
+    <a class="btn" href="<?= h($site) ?>" target="_blank" rel="noopener"><?= h(strtr($t['open'], ['{host}' => $c['host']])) ?></a>
+    <div class="cs__cover"><img style="view-transition-name:w-<?= $page ?>" src="<?= $img('-top') ?>" width="1200" height="933" alt="" fetchpriority="high"></div>
   </section>
 
   <section class="wrap cs__task">
@@ -55,5 +54,5 @@ page_head($x['title'], $x['desc'], "ishlar/$page/", '<script type="application/l
   <section class="cs__end"><div class="wrap"><?= btn(page_url($lang, '') . '#brif', $t['cta']) ?></div></section>
   <a class="cs__next" style="--bg:<?= $all[$next]['bg'] ?>" href="<?= page_url($lang, "ishlar/$next/") ?>"><span class="wrap"><b><?= h($all[$next]['host']) ?></b><?= h($all[$next][$lang]['short']) ?></span></a>
 </main>
-<script src="<?= asset('wall.js') ?>" defer></script>
+<script src="<?= asset('lenis.min.js') ?>" defer></script>
 <?php page_foot();

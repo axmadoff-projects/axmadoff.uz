@@ -50,13 +50,11 @@ check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: w
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
 $home = render('/')[1];
 check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') === 1 && str_contains($home, 'js-quiz'), 'home: only the brief form');
-check(strpos($home, 'class="hx"') < strpos($home, 'id="natija"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
+check(strpos($home, 'class="hx"') < strpos($home, 'id="yil"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
 check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
-check(substr_count($home, '<article class="who"') === 7 && substr_count($home, 'class="plan__r"') === 7, 'home: 7 agents in the list and in the plan');
+check(substr_count($home, '-uz.webp') >= 9 && substr_count($home, '<li') >= 6 && substr_count($home, 'sv__r') === 5, 'home: six steps with pictures, five services');
 $all = $home . render('/ru/')[1];
 foreach (['kurstoday', 'arzonbek'] as $c) { $all .= $s = render("/ru/ishlar/$c/")[1]; check(substr_count($s, 'data-y=') >= 3 && str_contains($s, 'BreadcrumbList') && substr_count($s, '<h1') === 1, "story $c: walk, one h1, JSON-LD"); }
-preg_match_all('#id="ax-wall" type="application/json">(.*?)</script>#s', $all, $m);
-foreach ($m[1] as $x) { $x = json_decode($x, true); check(count($x['d'] ?? []) === 9 && count($x['m'] ?? []) === 9, 'home: 9 wall pictures for desktop and phone'); $all .= '"' . implode('" "', array_merge($x['d'], $x['m'])) . '"'; }
 preg_match_all('#/assets/[\w./-]+#', $all, $m);
 $lost = array_filter(array_unique($m[0]), fn($f) => !is_file(__DIR__ . '/..' . $f));
 check(!$lost, 'every asset on the pages exists ' . implode(' ', $lost));

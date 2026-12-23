@@ -1,129 +1,104 @@
-// Page behaviour: tile wall stage, header, menu, work plan, sample sites, portfolio, order form. The wall itself is wall.js. No dependencies.
+// Page behaviour: the layered scene, header, menu, sample sites, portfolio, order form. Lenis (MIT, assets/lenis.min.js) smooths the mouse wheel.
 (function () {
   var d = document, root = d.documentElement, W = window;
   var calm = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, el) { return (el || d).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || d).querySelectorAll(s)); };
 
-  // Scroll work, once per frame: stage, header, work plan, portfolio.
-  var lastY = W.scrollY, queued = false, plan = $('.plan__rows'), slides = $$('.iso,.cs__phs,.flow ol'), walk = $$('.walk li'), win = $('.walk__win'), stage = null;
-  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+  // Mouse wheel gets inertia (Lenis); touch keeps the native scroll, which is already smooth.
+  var lenis = W.Lenis && !calm && W.matchMedia('(hover:hover) and (pointer:fine)').matches ? new W.Lenis({ autoRaf: true, lerp: .11, anchors: { offset: -40 } }) : null;
+
+  var portraitQ = W.matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
+  var clamp = function (v) { return Math.max(0, Math.min(1, v)); }, soft = function (v) { v = clamp(v); return v * v * v * (v * (6 * v - 15) + 10); };
+
+  // The scene: every step is a sheet. It comes down from above, stands in front of you, then lies on the pile of finished work.
+  var scene = $('#show'), stage = null;
+  if (scene) (function () {
+    var box = $('.stage', scene), deck = $('.deck', scene), sheets = $$('.deck img', scene), caps = $$('.caps>li', scene), rail = $$('.rail b', scene), railBox = $('.rail', scene), hero = $('.hx', scene);
+    var n = sheets.length, w, h, tall, bw, X, cur = -1, want = 0, raf = 0, mx = 0, my = 0, lx = 0, ly = 0, intro = calm ? 1 : 0, t0 = 0, end;
+    function size() {
+      var a = box.clientWidth, b = box.clientHeight; if (a === w && Math.abs(b - h) < 90) return; // phone toolbar
+      w = a; h = b; tall = portraitQ.matches;
+      var room = tall ? Math.min.apply(0, caps.map(function (c) { return c.offsetTop; })) - 70 : 0;
+      bw = tall ? Math.min(w * .93, room * .86 / .75) : Math.min(w * .52, h * .8 / .75); X = tall ? 0 : w * .2;
+      box.style.setProperty('--bw', Math.round(bw) + 'px');
+      // poses: x, y, scale, rotateX, rotateY, rotateZ, lift along the sheet's own normal (per sheet number)
+      var go = $('.hx__go', box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + (hero._y || 0), hs = tall ? 1.02 : Math.min(1.24, w * .72 / bw), ay = tall ? 70 + room / 2 - h / 2 - bw * .04 : -h * .02;
+      pose.hero = [0, go + bw * .375 * hs * .9 + (tall ? 26 : 44) - h / 2, hs, 30, 0, 0, tall ? 13 : 20];
+      pose.front = [X, ay, tall ? .95 : 1, 5, tall ? -7 : -13, 0, 0];
+      pose.pile = [X, tall ? ay + bw * .34 : h * .3, tall ? .7 : .74, 62, 0, -32, tall ? 13 : 20];
+      pose.above = [X, -h * 1.15, 1, -32, tall ? -7 : -13, 0, 0];
+      end = scene.offsetHeight - h;
+    }
+    var pose = {};
+    function mix(a, b, t) { return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
+    function draw(p) {
+      for (var i = 0; i < n; i++) {
+        var a, late = n - 1 - i;
+        if (p < 1) a = i ? mix(pose.hero, pose.above, soft((p - .12 - late * .05) / .6)) : mix(pose.hero, pose.front, soft((p - .28) / .62));
+        else if (p < i + 1) a = mix(pose.above, pose.front, soft((p - i - .16) / .68));
+        else a = mix(pose.front, pose.pile, soft((p - i - 1 - .16) / .68));
+        var isHero = p < 1, lift = a[6] * (isHero ? -late : i), up = isHero ? (1 - intro) * (h * .5 + late * 60) : 0;
+        var gone = a[1] < -h * .5 - bw * .6;
+        sheets[i].style.transform = 'perspective(1900px) translate3d(' + a[0].toFixed(1) + 'px,' + (a[1] + up).toFixed(1) + 'px,0) rotateX(' + (a[3] - ly * 3).toFixed(2) + 'deg) rotateY(' + (a[4] + lx * 5).toFixed(2) + 'deg) rotateZ(' + a[5].toFixed(2) + 'deg) scale(' + a[2].toFixed(4) + ') translateZ(' + lift.toFixed(1) + 'px)';
+        sheets[i].style.visibility = gone ? 'hidden' : '';
+        var dd = p - i - 1, o = clamp(1 - (Math.abs(i === n - 1 && dd > 0 ? 0 : dd) - .14) * 4.6), c = caps[i].style;
+        c.opacity = o; c.visibility = o ? 'visible' : 'hidden'; c.transform = 'translateY(' + (-dd * 70).toFixed(1) + 'px)' + (tall ? '' : ' translateY(-50%)');
+        rail[i].style.transform = 'scaleX(' + clamp(p - i) + ')';
+      }
+      hero._y = p * 160; hero.style.transform = 'translateY(' + (-hero._y).toFixed(1) + 'px)'; hero.style.opacity = clamp(1.1 - p * 6); hero.style.visibility = p > .2 ? 'hidden' : ''; railBox.style.opacity = clamp((p - .6) * 4);
+    }
+    function tick(now) {
+      raf = 0; var more = false;
+      if (intro < 1) { t0 = t0 || now; var s = clamp((now - t0 - 150) / 1500); intro = 1 - Math.pow(1 - s, 4); more = true; }
+      if (cur < 0 || calm) cur = calm ? Math.round(want) : want;
+      var d = want - cur; if (Math.abs(d) > .0006) { cur += d * (lenis ? .5 : .24); more = true; } else cur = want;
+      lx += (mx - lx) * .07; ly += (my - ly) * .07; if (Math.abs(mx - lx) + Math.abs(my - ly) > .003) more = true;
+      draw(cur); if (more) ask();
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(tick); }
+    stage = function () { var y = -scene.getBoundingClientRect().top; if (y > end + h) return; want = clamp(y / (end * .96)) * n; ask(); };
+    if (!calm) box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { mx = e.clientX / w - .5; my = e.clientY / h - .5; ask(); } });
+    W.addEventListener('resize', function () { size(); stage(); }); size(); deck.classList.add('is-on'); stage();
+    if (d.fonts) d.fonts.ready.then(function () { w = 0; size(); ask(); });
+  })();
+
+  // Header and the story's browser window, once per frame.
+  var lastY = W.scrollY, queued = false, walk = $$('.walk li'), win = $('.walk__win');
   function frame() {
     queued = false;
     var y = W.scrollY, vh = innerHeight;
-    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 300); lastY = y; }
+    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 200); lastY = y; }
+    root.classList.toggle('hd-in', y > (scene ? scene.offsetHeight - 80 : 60));
     if (stage) stage();
-    if (plan) { // the three days run while the plan crosses the screen
-      var b = plan.getBoundingClientRect();
-      if (b.top < vh && b.bottom > 0) plan.style.setProperty('--t', calm ? 3 : (clamp((vh * .9 - b.top) / (vh * .6)) * 3).toFixed(3));
-    }
-    if (!calm) slides.forEach(function (s) {
-      var q = s.getBoundingClientRect(); if (q.bottom < 0 || q.top > vh) return;
-      s.style.setProperty('--k', (s.tagName === 'OL' ? clamp((vh * .85 - q.top) / (vh * .5)) : clamp((vh - q.top) / (vh + q.height))).toFixed(4));
-    });
-    if (win) { // the browser window follows the paragraph being read
+    if (win) { // the window follows the paragraph being read
       var best = null, bd = 1e9; walk.forEach(function (li) { var q = li.getBoundingClientRect(), dd = Math.abs((q.top + q.bottom) / 2 - vh * (portraitQ.matches ? .78 : .5)); if (dd < bd) { bd = dd; best = li; } });
       walk.forEach(function (li) { li.classList.toggle('is-on', li === best); }); var im = $('img', win); win.style.setProperty('--y', Math.min(best.dataset.y, im.offsetHeight ? 1 - im.parentNode.offsetHeight / im.offsetHeight : 1));
     }
   }
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
-  var portraitQ = W.matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
-
-  /** Shared by the home stage and the story cover: size, light that follows the pointer, landing of the tiles. */
-  function wall(box, cv, states, opt, place, after) {
-    var w = null; try { w = W.AxWall && W.AxWall(cv, states, opt); } catch (e) {}
-    if (!w) { root.classList.add('no-gl'); return null; }
-    w.lost = function () { root.classList.add('no-gl'); };
-    var W0 = 0, H0 = 0, lx = .3, ly = -.1, t0 = 0, frames = 0, slow = false;
-    function size() { var a = box.clientWidth, b = box.clientHeight; if (a === W0 && Math.abs(b - H0) < 90) return; /* phone toolbar */ W0 = a; H0 = b; w.size(a, b); place(w, a, b); w.ask(); }
-    w.tick = function (now) {
-      var more = false;
-      if (w.intro < 1 || t0) { t0 = t0 || now; var s = (now - t0) / 1000;
-        if (++frames === 8 && s > .4) { slow = true; opt.dpr = 1; W0 = 0; size(); } if (slow) s = 99; // weak phone: skip the landing, draw at 1x
-        w.intro = Math.min(1, s / 1.5); w.wave = s > 1 && s < 3.4 ? (s - 1) / 2.4 * (W0 * 1.7) - W0 * .2 : -1; more = s < 3.4 || !!(after && after(s)); if (!more) { t0 = 0; w.wave = -1; } }
-      var L = w.light; L[0] += (lx - L[0]) * .09; L[1] += (ly - L[1]) * .09; if (Math.abs(lx - L[0]) + Math.abs(ly - L[1]) > .004) more = true;
-      return more;
-    };
-    if (!calm) { w.intro = 0; box.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; lx = e.clientX / innerWidth; ly = e.clientY / innerHeight; w.ask(); }); }
-    W.addEventListener('resize', size); size();
-    return w;
-  }
-
-  var scene = $('#show');
-  if (scene && W.AxWall) (function () {
-    var pics = JSON.parse($('#ax-wall').textContent), cv = $('canvas', scene), box = $('.stage', scene), caps = $$('.caps li', scene), days = $$('.days li', scene), n = caps.length;
-    var states = pics.d.map(function () { return {}; }), DAY = [[0, 2], [2, 5], [5, 7]], now = -1;
-    var w = wall(box, cv, states, { hold: .27, dpr: 2 }, function (w, a, b) {
-      var tall = portraitQ.matches, list = tall ? pics.m : pics.d, asp = tall ? .96 : 1.3, c = w.cell, hw, hh, m, s;
-      states.forEach(function (x, i) { x.src = list[i]; x.top = 1; });
-      if (tall) { hw = Math.min(a / 2 - c * .75, b * .26); hh = hw / asp; s = w.snap(a / 2, 40 + hh + c * .9, hw, hh);
-        var room = Math.min.apply(0, caps.slice(0, -1).map(function (x) { return x.offsetTop; })) - c * 1.45; // the picture stops above the tallest caption
-        while (s[1] + s[3] > room && s[3] > c * 2) { s[1] -= c / 2; s[3] -= c / 2; } m = [-99, s[1] + s[3] + c * 1.75, a + 99, b + 999]; }
-      else { hw = Math.min(a * .27, b * .46); hh = hw / asp; s = w.snap(a * .675, b * .5, hw, hh); m = [-999, -999, s[0] - s[2] - c * 1.7, b + 999]; }
-      box.style.setProperty('--cw', tall ? 'auto' : m[2] - caps[0].offsetLeft + 'px');
-      for (var i = 1; i < n; i++) { states[i].box = s; states[i].calm = m; }
-      var y = $('.hx__go', box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + c * 2, W1 = tall ? hw : Math.min(a * .25, b * .5);
-      var f = w.snap(a / 2, y + W1 / asp, W1, W1 / asp); states[0].box = f; states[0].calm = [tall ? -99 : a * .2, -999, tall ? a + 99 : a * .8, f[1] - f[3] - c * 1.75];
-      var e = $('.caps__end', box).offsetTop + $('.caps__end', box).offsetHeight, h2 = tall ? hh + c * .3 : Math.min((b - e - c * 3.6) / 2, a * .3 / asp), g = w.snap(a / 2, e + c * 2.1 + h2, h2 * asp, h2); states[n].box = g; states[n].calm = [tall ? -99 : a * .2, -999, tall ? a + 99 : a * .8, g[1] - g[3] - c * 1.75];
-    });
-    if (!w) return;
-    stage = function () {
-      var r = scene.getBoundingClientRect(); if (r.bottom < 0) return;
-      var p = clamp(-r.top / (r.height - box.clientHeight)) * n, on = Math.round(p);
-      w.p = calm ? on : p; root.classList.toggle('is-open', p > .3); root.classList.toggle('is-steps', p > .6 && p < n - .6);
-      if (Math.abs(p - on) > .36) on = 0;
-      if (on !== now) { now = on; caps.forEach(function (c, i) { c.classList.toggle('is-on', i === on - 1); }); }
-      days.forEach(function (x, i) { x.style.setProperty('--k', clamp((p - .5 - DAY[i][0]) / (DAY[i][1] - DAY[i][0])).toFixed(3)); });
-      w.ask();
-    };
-  })();
-
-  var cover = $('.cs__top');
-  if (cover && W.AxWall) (function () {
-    var rgb = cover.dataset.bg.match(/\w\w/g).map(function (x) { return parseInt(x, 16) / 255; }), mul = function (k) { return rgb.map(function (v) { return Math.min(1, v * k + (k > 1 ? .05 : 0)); }); };
-    var st = [{ src: cover.dataset.src, top: 1 }, { src: cover.dataset.src, top: 1 }];
-    var w = wall(cover, $('canvas', cover), st, { hold: 0, dpr: 2, calm: rgb, base: mul(1.02), grout: mul(.62), g1: [.96, .97, .98], g2: mul(1.5) }, function (w, a, b) {
-      var tall = portraitQ.matches, c = w.cell, hw, hh, s, t = $('.cs__h', cover), e = t.offsetTop + t.offsetHeight;
-      if (tall) { hw = a / 2 - c * .75; hh = hw / 1.28; s = w.snap(a / 2, e + c * 1.9 + hh, hw, hh); st[0].calm = st[1].calm = [-99, -999, a + 99, s[1] - s[3] - c * 1.75]; }
-      else { hw = Math.min(a * .28, b * .5); hh = hw / 1.28; s = w.snap(a * .67, b * .53, hw, hh); st[0].calm = st[1].calm = [-999, -999, s[0] - s[2] - c * 1.75, b + 999]; }
-      cover.style.setProperty('--cw', tall ? 'auto' : s[0] - s[2] - c * 1.7 - t.offsetLeft + 'px'); st[1].box = s; if (calm) w.p = 1;
-    }, function (s) { w.p = clamp((s - 1.1) / 2); return s < 3.2; });
-    if (w && calm) { w.p = 1; w.ask(); }
-  })();
   W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll); frame();
-
-  // Emblems draw themselves once, when their row is on screen.
-  var seen = $$('.who'); if (W.IntersectionObserver) { var io = new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-seen'); io.unobserve(e.target); } }); }, { threshold: .4 }); seen.forEach(function (x) { io.observe(x); }); } else seen.forEach(function (x) { x.classList.add('is-seen'); });
-  // The pointer lights the tiles of the price block.
-  var price = $('.pr'); if (price) price.addEventListener('pointermove', function (e) { var r = price.getBoundingClientRect(); price.style.setProperty('--mx', e.clientX - r.left + 'px'); price.style.setProperty('--my', e.clientY - r.top + 'px'); });
 
   // Menu.
   var menu = $('#menu'), mb = $('.js-menu');
   function setMenu(open) {
     if (open) { menu.hidden = false; void menu.offsetWidth; }
-    root.classList.toggle('menu-open', open); mb.setAttribute('aria-expanded', open);
+    root.classList.toggle('menu-open', open); if (lenis) lenis[open ? 'stop' : 'start'](); mb.setAttribute('aria-expanded', open);
     if (open) $('a', menu).focus({ preventScroll: true }); else setTimeout(function () { if (!root.classList.contains('menu-open')) menu.hidden = true; }, 350);
   }
   mb.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open')); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); mb.focus(); } });
 
-  // Sample sites: tabs of one browser window; its button sends a pretend order to the phone next to it.
-  var tabs = $$('.win__tabs button'), panes = $$('.pane'), log = $('.ph__log');
+  // Sample sites: the new one wipes over the old one.
+  var tabs = $$('.sm__tabs button'), panes = $$('.sm__box>div'), smBox = $('.sm__box');
   function pick(i, focus) {
-    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; panes[k].hidden = k !== i; });
-    if (focus) tabs[i].focus();
+    var was = panes.findIndex(function (p) { return p.classList.contains('is-on'); }); if (focus) tabs[i].focus(); if (was === i) return;
+    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; panes[k].className = k === i ? 'is-on' : k === was ? 'is-was' : ''; });
+    smBox.classList.add('is-go');
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { pick(i); });
     t.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) pick((i + s + tabs.length) % tabs.length, true); });
-  });
-  $$('.js-order').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var pane = b.closest('.pane'), m = d.createElement('div'); m.className = 'ph__msg';
-      [['b', log.dataset.new], ['span', $('.pane__top b', pane).textContent + ': ' + b.textContent], ['span', pane.dataset.msg], ['small', log.dataset.now]].forEach(function (x) { var el = d.createElement(x[0]); el.textContent = x[1]; m.appendChild(el); });
-      var w = $('.ph__wait', log); if (w) w.remove();
-      log.appendChild(m); while (log.children.length > 3) log.firstChild.remove();
-    });
   });
 
   // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67".
@@ -171,7 +146,7 @@
       .then(function (j) {
         if (!j.ok) return fail(j.error);
         q.classList.remove('is-busy'); q.classList.add('is-ok'); msg.textContent = msg.dataset.ok;
-        q.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        if (lenis) lenis.scrollTo(q, { offset: -90 }); else q.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
       })
       .catch(function () { fail('net'); });
   });

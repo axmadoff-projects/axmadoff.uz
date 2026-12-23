@@ -30,17 +30,6 @@ function ax_logo(): string {
 /** Primary button. */
 function btn(string $href, string $label): string { return '<a class="btn" href="' . h($href) . '">' . h($label) . '</a>'; }
 
-/** Each agent has its own girih: a star polygon {n/k} with a smaller one inside. pathLength lets CSS draw it. */
-function emblem(string $key): string {
-    [$n, $k, $in] = ['plan' => [8, 2, 4], 'design' => [10, 3, 5], 'front' => [12, 4, 6], 'core' => [8, 3, 8], 'bot' => [7, 2, 7], 'search' => [9, 4, 9], 'check' => [16, 7, 8]][$key];
-    $star = function (int $n, int $k, float $r, float $off) {
-        $d = '';
-        for ($i = 0; $i < $n; $i++) foreach ([$i, $i + $k] as $j => $v) $d .= ($j ? 'L' : 'M') . round($r * sin(2 * M_PI * ($v + $off) / $n), 1) . ' ' . round(-$r * cos(2 * M_PI * ($v + $off) / $n), 1);
-        return $d;
-    };
-    return '<svg class="em" viewBox="-50 -50 100 100" aria-hidden="true"><path pathLength="1" d="' . $star($n, $k, 47, 0) . '"/><path pathLength="1" d="' . $star($n, 1, 47, 0) . $star($in, 1, 17, .5) . '"/></svg>';
-}
-
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
 function contacts(): string {
     global $t, $config;
@@ -77,10 +66,10 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ecedef">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/geologica-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/madefor-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
 <?= $ld ?>
 </head>
