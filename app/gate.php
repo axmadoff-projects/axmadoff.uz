@@ -40,11 +40,10 @@ function gate(array $config, string $lang): void {
 <link rel="stylesheet" href="<?= asset('gate.css') ?>">
 </head>
 <body>
-<div class="g-bg" aria-hidden="true"><i class="g-b g-b1"></i><i class="g-b g-b2"></i><i class="g-b g-b3"></i><i class="g-grid"></i></div>
 <a class="g-lang" href="<?= $ru ? '/' : '/ru/' ?>"><?= $T['other'] ?></a>
 <main class="g">
   <div class="g-logo"><span><svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="M4.6 20 12 3.9 19.4 20" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M8.1 14.4h7.8" stroke="#7fe3ec" stroke-width="2.3"/></svg></span>axmadoff</div>
-  <p class="g-kick"><i></i><?= h($T['t']) ?></p>
+  <p class="g-kick"><?= h($T['t']) ?></p>
   <h1><?= h($T['h']) ?></h1>
   <p class="g-p"><?= h($T['p']) ?></p>
   <form class="g-form<?= $error ? ' is-err' : '' ?>" method="post" autocomplete="off">
@@ -52,7 +51,7 @@ function gate(array $config, string $lang): void {
     <div class="g-pin" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
     <input id="pin" name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autofocus>
     <?php if ($error): ?><p class="g-err" role="alert"><?= h($T[$error]) ?></p><?php endif; ?>
-    <button type="submit"><?= h($T['go']) ?> <span aria-hidden="true">→</span></button>
+    <button type="submit"><?= h($T['go']) ?></button>
   </form>
 </main>
 <script src="<?= asset('gate.js') ?>" defer></script>

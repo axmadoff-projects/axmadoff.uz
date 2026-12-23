@@ -3,7 +3,7 @@
   "short_name": "Axmadoff",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1652f0",
+  "background_color": "#0c5c43",
+  "theme_color": "#0c5c43",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

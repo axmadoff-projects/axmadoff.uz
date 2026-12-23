@@ -16,19 +16,28 @@ function tg_href(string $fallback = '#aloqa'): string {
     return $config['telegram'] !== '' ? $config['telegram'] : $fallback;
 }
 
-/** Brand mark: strict geometric "A" on a navy tile; CSS draws it in and runs a thin gradient scan line along the tile. */
+/** Brand mark: strict geometric "A" with a crossbar, set on a strip-yellow tile by CSS. */
 function ax_mark(): string {
-    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20 12 3.9 19.4 20" pathLength="20"/><path class="mk__x" d="M8.1 14.4h7.8"/><path class="mk__s" d="M20 1.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
+    return '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="mk__a" d="M4.6 20.5 12 3.9l7.4 16.6" pathLength="20"/><path class="mk__x" d="M8.1 14.6h7.8"/></svg>';
 }
+
+/** Logo link, header and footer. */
+function ax_logo(): string {
+    global $lang;
+    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="Axmadoff"><span class="logo__mark">' . ax_mark() . '</span><span class="logo__txt">Axmadoff</span></a>';
+}
+
+/** Primary button: a strip of packing tape. */
+function tape(string $href, string $label): string { return '<a class="tape" href="' . h($href) . '"><span>' . h($label) . '</span></a>'; }
 
 /** Phone + Telegram links (phone is a test placeholder until the real one is set in config). */
 function contacts(): string {
     global $t, $config;
     $tel = preg_replace('/[^\d+]/', '', $config['phone']);
     $tg = $config['telegram'] !== ''
-        ? '<a class="ct ct--tg" href="' . h($config['telegram']) . '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg>' . h($t['tg_l']) . '</a>'
-        : '<span class="ct ct--tg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg>' . h($t['tg_l']) . ' <small>' . h($t['tg_soon']) . '</small></span>';
-    return '<a class="ct ct--tel" href="tel:' . h($tel) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>' . h($config['phone']) . '</a>' . $tg;
+        ? '<a href="' . h($config['telegram']) . '" target="_blank" rel="noopener">' . h($t['tg_l']) . '</a>'
+        : '<span>' . h($t['tg_l']) . ' (' . h($t['tg_soon']) . ')</span>';
+    return '<a href="tel:' . h($tel) . '">' . h($config['phone']) . '</a>' . $tg;
 }
 
 function page_head(string $title, string $desc, string $key, string $ld = ''): void {
@@ -57,73 +66,37 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1652f0">
+<meta name="theme-color" content="#0c5c43">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sofia-sans-extra-condensed-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sofia-sans-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
 <?= $ld ?>
 </head>
-<body>
-<div class="pre" aria-hidden="true"><span class="pre__mark"><?= ax_mark() ?></span></div>
+<body id="top">
 <header class="hd">
-  <div class="hd__in">
-    <a class="logo" href="<?= page_url($lang, '') ?>" aria-label="Axmadoff"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>
-    <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>">
-      <?php foreach (['jarayon', 'paket', 'ishlar', 'xizmatlar', 'savollar'] as $id): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>" data-spy="<?= $id ?>"><?= h($t['nav'][$id]) ?></a><?php endforeach; ?>
-      <i class="hd__ink" aria-hidden="true"></i>
-    </nav>
-    <a class="hd__tel" href="tel:<?= h(preg_replace('/[^\d+]/', '', $config['phone'])) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span><?= h($config['phone']) ?></span></a>
-    <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= $other === 'ru' ? 'RU' : 'UZ' ?><span class="sr"> <?= h($t['lang_other']) ?></span></a>
-    <a class="btn hd__cta" href="<?= page_url($lang, '') ?>#brif"><?= h($t['hd_cta']) ?></a>
-    <button class="hd__burger js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><span class="burger"><i></i></span></button>
-  </div>
+  <?= ax_logo() ?>
+  <nav class="hd__nav" aria-label="<?= h($t['menu']) ?>"><?php foreach (array_slice($t['nav'], 0, 5, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?></nav>
+  <a class="hd__lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a>
+  <a class="hd__cta" href="<?= page_url($lang, '') ?>#brif"><?= h($t['cta']) ?></a>
+  <button class="hd__menu js-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= h($t['menu']) ?>"><i></i></button>
 </header>
 <nav class="menu" id="menu" aria-label="<?= h($t['menu']) ?>" hidden>
-  <div class="menu__bg" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="menu__in">
-    <ol class="menu__list">
-      <?php $k = 0; foreach ($t['nav'] as $id => $label): ?><li style="--i:<?= $k ?>"><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><span class="menu__no"><?= sprintf('%02d', ++$k) ?></span><span class="menu__txt"><?= h($label) ?></span><svg class="menu__arr" viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6h32M27 1l5 5-5 5"/></svg></a></li><?php endforeach; ?>
-    </ol>
-    <div class="menu__card">
-      <p class="kicker"><?= h($t['pk_kicker']) ?></p>
-      <p class="menu__offer"><?= h(tx($t['mn_offer'])) ?></p>
-      <p class="menu__price"><b><?= money($config['price']) ?></b> <?= h($t['sum']) ?></p>
-      <a class="btn btn--glow" href="<?= page_url($lang, '') ?>#brif"><?= h($t['hd_cta']) ?></a>
-      <div class="menu__ct"><?= contacts() ?></div>
-      <a class="lang" href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a>
-    </div>
-  </div>
+  <?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a class="menu__a" href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?>
+  <p class="menu__ct"><?= contacts() ?><a href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a></p>
 </nav>
 <?php
 }
 
 function page_foot(): void {
-    global $t, $lang, $config;
+    global $t, $lang;
     ?>
 <footer class="ft" id="aloqa">
-  <div class="wrap">
-    <div class="ft__grid">
-      <div class="ft__brand">
-        <a class="logo" href="<?= page_url($lang, '') ?>"><span class="logo__mark"><?= ax_mark() ?></span><span class="logo__txt">Axmadoff<small><b>AI</b> studio</small></span></a>
-        <p><?= h($t['ft_about']) ?></p>
-      </div>
-      <nav class="ft__col" aria-label="<?= h($t['ft_nav']) ?>"><b><?= h($t['ft_nav']) ?></b>
-        <?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h($label) ?></a><?php endforeach; ?>
-      </nav>
-      <div class="ft__col"><b><?= h($t['ft_svc']) ?></b>
-        <?php foreach ($t['services'] as $s): ?><a href="<?= page_url($lang, '') ?>#xizmatlar"><?= h($s[1]) ?></a><?php endforeach; ?>
-      </div>
-      <div class="ft__col"><b><?= h($t['ft_ct']) ?></b>
-        <?= contacts() ?>
-        <a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a>
-        <a href="<?= page_url($lang, 'privacy/') ?>"><?= h($t['privacy']) ?></a>
-      </div>
-    </div>
-    <div class="ft__bottom">
-      <p>© <?= date('Y') ?> <?= h($t['rights']) ?></p>
-      <a class="ft__up" href="#top"><?= h($t['top']) ?> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
-    </div>
+  <div class="wrap ft__in">
+    <div class="ft__brand"><?= ax_logo() ?><p><?= h($t['ft_about']) ?></p></div>
+    <nav aria-label="<?= h($t['ft_nav']) ?>"><?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><?= h(tx($label)) ?></a><?php endforeach; ?></nav>
+    <div class="ft__ct"><?= contacts() ?><a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a><a href="<?= page_url($lang, 'privacy/') ?>"><?= h($t['privacy']) ?></a><small>© <?= date('Y') ?> <?= h($t['rights']) ?></small></div>
   </div>
 </footer>
 <script id="ax-i18n" type="application/json"><?= json_encode(['err' => $t['f_err']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>

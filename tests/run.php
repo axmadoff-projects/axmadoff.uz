@@ -50,9 +50,12 @@ check(str_contains(render('/', false, ['pin' => '0000'])[1], 'is-err'), 'gate: w
 check(!preg_match('~sherzod|Sherzod|Шерзод~u', render('/')[1] . render('/ru/')[1] . render('/about/')[1] . render('/ru/about/')[1]), 'no personal name on pages');
 $home = render('/')[1];
 check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') === 1 && str_contains($home, 'js-quiz'), 'home: only the brief form');
-check(strpos($home, 'class="hx"') < strpos($home, 'id="jarayon"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
-check(substr_count($home, '<details class="fq ') === 8, 'home: 8 FAQ items');
-check(substr_count($home, '<li class="day" data-step>') === 4 && str_contains($home, 'id="ax-scene"'), 'home: 4 story steps and 3D data');
+check(strpos($home, 'class="hx"') < strpos($home, 'id="paket"') && strpos($home, 'id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
+check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
+preg_match('#id="ax-scene" type="application/json">(.*?)</script>#s', $home, $sc);
+check(substr_count($home, '<li class="stop">') === 4 && substr_count($home, '<li class="see">') === 12, 'home: 4 route stops, 12 items in the box');
+check(count(json_decode($sc[1] ?? '', true)['box'] ?? []) === 9, 'home: data for the 3D box label');
+check(!preg_match('~\{(price|days|years|host)\}~', $home . render('/ru/')[1] . render('/about/')[1]), 'no unfilled placeholders');
 check(!preg_match('~kalit~iu', $home . render('/about/')[1]), 'uz: no "kalit"');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 

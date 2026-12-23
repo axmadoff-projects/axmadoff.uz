@@ -1,80 +1,71 @@
-// Page motion: preloader, menu, reveal, parallax, magnetic buttons, works slider, price count-up. No dependencies.
+// Page behaviour: header, menu, sample sites, route parcel, order form. The 3D box lives in scene.js. No dependencies.
 (function () {
   var d = document, root = d.documentElement, W = window;
   var calm = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = W.matchMedia('(pointer: fine)').matches;
+  var $ = function (s, el) { return (el || d).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || d).querySelectorAll(s)); };
 
-  // Preloader: lift the curtain on load, never later than 1.6 s.
-  function loaded() { root.classList.add('is-loaded'); }
-  if (d.readyState === 'complete') setTimeout(loaded, 150); else { W.addEventListener('load', function () { setTimeout(loaded, 250); }); setTimeout(loaded, 1600); }
-
-  // Header state, floating button, reading progress.
-  var bar = d.createElement('i'); bar.className = 'progress'; d.body.appendChild(bar);
-  function onScroll() {
-    root.classList.toggle('is-scrolled', W.scrollY > 40);
-    bar.style.setProperty('--p', (W.scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
-  }
-  W.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  // Header hides while scrolling down, comes back on the way up.
-  var lastY = W.scrollY;
-  W.addEventListener('scroll', function () {
-    var y = W.scrollY;
+  // Scroll work, once per frame: header, route parcel, long screenshots.
+  var lastY = W.scrollY, queued = false, road = $('.road'), stops = $$('.stop'), shots = $$('.work__shot');
+  function frame() {
+    queued = false;
+    var y = W.scrollY, vh = innerHeight;
+    root.classList.toggle('is-scrolled', y > 40);
     if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-hide', y > lastY && y > 500); lastY = y; }
-  }, { passive: true });
-
-  // Active section: gradient ink slides under the matching header link.
-  var nav = d.querySelector('.hd__nav'), ink = nav && nav.querySelector('.hd__ink');
-  if (nav && 'IntersectionObserver' in W) {
-    var links = {}; nav.querySelectorAll('[data-spy]').forEach(function (a) { links[a.dataset.spy] = a; });
-    var mark = function (a) {
-      nav.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); });
-      if (!a) { ink.style.setProperty('--o', 0); return; }
-      a.classList.add('is-on');
-      ink.style.setProperty('--x', a.offsetLeft + 12 + 'px'); ink.style.setProperty('--w', a.offsetWidth - 24 + 'px'); ink.style.setProperty('--o', 1);
-    };
-    var spy = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) mark(links[e.target.id]); });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(links).forEach(function (id) { var el = d.getElementById(id); el && spy.observe(el); });
-    var top = d.getElementById('top'); if (top) new IntersectionObserver(function (es) { if (es[0].isIntersecting) mark(null); }, { rootMargin: '-45% 0px -50% 0px' }).observe(top);
+    if (road) {
+      var r = road.parentNode.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) {
+        // On phones the road is vertical and follows the reading line; on desktop it fills while the block crosses the screen.
+        var tall = road.offsetHeight > road.offsetWidth, b = road.getBoundingClientRect();
+        var p = calm ? 1 : Math.max(0, Math.min(1, tall ? (vh * .6 - b.top) / b.height : (vh * .85 - b.top) / (vh * .6)));
+        var len = tall ? b.height : b.width, size = 34, turns = len * p / size, a = (turns % 1) * Math.PI / 2;
+        road.style.setProperty('--p', p.toFixed(4));
+        road.style.setProperty('--d', (len * p).toFixed(1) + 'px');
+        road.style.setProperty('--r', (turns * 90).toFixed(1) + 'deg'); // the parcel tumbles, it does not slide
+        road.style.setProperty('--u', (-size * (Math.cos(Math.PI / 4 - a) * Math.SQRT2 - 1) / 2).toFixed(1) + 'px');
+        stops.forEach(function (s, i) { var sr = s.getBoundingClientRect(); s.classList.toggle('is-past', tall ? sr.top < vh * .6 : p >= (i + .1) / stops.length); });
+      }
+    }
+    shots.forEach(function (s) {
+      var q = s.getBoundingClientRect(); if (q.bottom < 0 || q.top > vh || calm) return;
+      s.style.setProperty('--k', Math.max(0, Math.min(1, (vh - q.top) / (vh + q.height))).toFixed(4));
+    });
   }
+  function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll); frame();
 
-  // Fullscreen menu.
-  var menu = d.getElementById('menu'), btns = d.querySelectorAll('.js-menu');
-  function setMenu(open, from) {
-    if (open && from) { var r = from.getBoundingClientRect(); menu.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); menu.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
-    root.classList.toggle('menu-open', open);
-    if (open) menu.hidden = false;
-    btns.forEach(function (b) { b.setAttribute('aria-expanded', open); });
-    if (open) { var a = menu.querySelector('a'); a && setTimeout(function () { a.focus(); }, 50); }
+  // Menu.
+  var menu = $('#menu'), mb = $('.js-menu');
+  function setMenu(open) {
+    if (open) { menu.hidden = false; void menu.offsetWidth; }
+    root.classList.toggle('menu-open', open); mb.setAttribute('aria-expanded', open);
+    if (open) $('a', menu).focus({ preventScroll: true }); else setTimeout(function () { if (!root.classList.contains('menu-open')) menu.hidden = true; }, 350);
   }
-  btns.forEach(function (b) { b.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open'), b); }); });
-  if (menu) menu.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href').indexOf('#') > -1) setMenu(false); });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); btns[0].focus(); } });
+  mb.addEventListener('click', function () { setMenu(!root.classList.contains('menu-open')); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); mb.focus(); } });
 
-  // Reveal once on scroll.
-  if ('IntersectionObserver' in W) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -12% 0px' });
-    d.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
-  } else d.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('on'); });
+  // Packing list: an item is ticked, and the stamp lands, when it is on screen.
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -22% 0px' });
+  $$('.see').forEach(function (el) { io.observe(el); });
 
-  // Price count-up when the offer card appears.
-  var odo = d.querySelector('[data-odo]');
-  if (odo && !calm && 'IntersectionObserver' in W) {
-    var target = +odo.dataset.odo, fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F'); };
-    var oio = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; oio.disconnect();
-      var t0 = performance.now();
-      (function step(t) {
-        var k = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - k, 4);
-        odo.textContent = fmt(Math.round(target * e)); if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    }, { threshold: .6 });
-    oio.observe(odo);
+  // Sample sites: tabs of one browser window; its button sends a pretend order to the phone next to it.
+  var tabs = $$('.win__tabs button'), panes = $$('.pane'), log = $('.ph__log');
+  function pick(i, focus) {
+    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; panes[k].hidden = k !== i; });
+    if (focus) tabs[i].focus();
   }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(i); });
+    t.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) pick((i + s + tabs.length) % tabs.length, true); });
+  });
+  $$('.js-order').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var pane = b.closest('.pane'), m = d.createElement('div'); m.className = 'ph__msg';
+      [['b', log.dataset.new], ['span', $('.pane__top b', pane).textContent + ': ' + b.textContent], ['span', pane.dataset.msg], ['small', log.dataset.now]].forEach(function (x) { var el = d.createElement(x[0]); el.textContent = x[1]; m.appendChild(el); });
+      var w = $('.ph__wait', log); if (w) w.remove();
+      log.appendChild(m); while (log.children.length > 3) log.firstChild.remove();
+    });
+  });
 
   // Phone: "+998" is a fixed prefix, the field takes 9 digits as "90 123 45 67".
   function digits(v) {
@@ -82,111 +73,60 @@
     if (x.length > 9 && x.slice(0, 3) === '998') x = x.slice(3); // pasted with the country code
     return x.slice(0, 9);
   }
-  function okPhone(x) { return x.length === 9; }
-  d.querySelectorAll('input[name=phone]').forEach(function (i) {
-    var f = i.closest('.lf__f');
-    i.addEventListener('input', function () {
-      var x = digits(i.value);
-      i.value = [x.slice(0, 2), x.slice(2, 5), x.slice(5, 7), x.slice(7, 9)].filter(Boolean).join(' ');
-      f.classList.toggle('is-good', okPhone(x));
-    });
+  var q = $('.js-quiz'); if (!q) return;
+  var tel = $('input[name=phone]', q), msg = $('.lf__msg', q), errs = {};
+  try { errs = JSON.parse($('#ax-i18n').textContent).err; } catch (e) {}
+  tel.addEventListener('input', function () {
+    var x = digits(tel.value);
+    tel.value = [x.slice(0, 2), x.slice(2, 5), x.slice(5, 7), x.slice(7, 9)].filter(Boolean).join(' ');
+    if (q.classList.contains('is-err') && x.length === 9) { q.classList.remove('is-err'); msg.textContent = ''; }
+    tel.closest('.lf__f').classList.toggle('is-good', x.length === 9);
   });
 
-  // Lead forms: send with fetch, animate busy / ok / error.
-  var i18n = {}; try { i18n = JSON.parse(d.getElementById('ax-i18n').textContent); } catch (e) {}
-  var errs = i18n.err || {};
-  function fail(f, code) {
-    var m = f.querySelector('.lf__msg');
-    f.classList.remove('is-busy', 'is-err'); void f.offsetWidth; f.classList.add('is-err');
-    m.textContent = errs[code] || errs.net || '';
-  }
-  d.querySelectorAll('form.js-lead').forEach(function (f) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (f.classList.contains('is-busy') || f.classList.contains('is-ok')) return;
-      var tel = f.querySelector('input[name=phone]');
-      if (!okPhone(digits(tel.value))) { fail(f, 'phone'); tel.focus(); return; }
-      f.classList.remove('is-err'); f.classList.add('is-busy'); f.querySelector('.lf__msg').textContent = '';
-      fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (!j.ok) return fail(f, j.error);
-          f.classList.remove('is-busy'); f.classList.add('is-ok');
-          var m = f.querySelector('.lf__msg'); m.textContent = m.dataset.ok;
-          if (f.classList.contains('js-quiz')) setTimeout(function () { f.classList.add('is-done'); }, 700);
-          f.querySelectorAll('input:not([type=hidden])').forEach(function (i) { i.disabled = true; });
-        })
-        .catch(function () { fail(f, 'net'); });
-    });
-  });
-
-  // Business picker: redraws the 3D laptop and phone screens.
-  var chips = d.querySelectorAll('.js-pick .chip');
-  chips.forEach(function (c, i) {
-    c.addEventListener('click', function () {
-      chips.forEach(function (x, k) { x.classList.toggle('is-on', k === i); x.setAttribute('aria-pressed', k === i); });
-      d.dispatchEvent(new CustomEvent('ax:niche', { detail: i }));
-    });
-  });
-
-  // Brief quiz: one question per step, progress ring, auto-advance on a single choice.
-  var q = d.querySelector('.js-quiz');
-  if (q) {
-    var st = q.querySelectorAll('.quiz__st'), at = 0, qn = q.querySelector('.js-qn'),
-        next = q.querySelector('.js-next-q'), back = q.querySelector('.js-back'), send = q.querySelector('.js-send');
-    var show = function (n, dir) {
-      st[at].classList.remove('is-on', 'is-back');
-      at = n;
-      st[at].classList.add('is-on'); st[at].classList.toggle('is-back', dir < 0);
-      q.style.setProperty('--p', Math.round((at + 1) * 100 / st.length));
-      qn.textContent = at + 1;
-      back.hidden = at === 0; next.hidden = at === st.length - 1; send.hidden = at !== st.length - 1;
-      var first = st[at].querySelector('input'); if (first && dir) first.focus({ preventScroll: true });
-    };
-    var filled = function () {
-      var s = st[at], ins = s.querySelectorAll('input[type=radio],input[type=checkbox]');
-      return !ins.length || [].some.call(ins, function (i) { return i.checked; });
-    };
-    next.addEventListener('click', function () { if (filled()) show(at + 1, 1); else st[at].querySelector('.opts').animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); });
-    back.addEventListener('click', function () { show(at - 1, -1); });
-    q.addEventListener('change', function (e) { if (e.target.type === 'radio') setTimeout(function () { if (at < st.length - 1) show(at + 1, 1); }, 280); });
-    show(0, 0);
-  }
-
-  if (calm) return;
-
-
-  // Parallax: work screenshots and their phones move at different speeds.
-  var works = d.querySelectorAll('.work'), ticking = false;
-  function par() {
-    ticking = false;
-    works.forEach(function (el) {
-      var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      el.style.setProperty('--k', Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3));
+  // The label next to the questions fills in with the answers.
+  var dl = $('.label dl', q);
+  function label() {
+    var txt = function (n) { return $$('input[name="' + n + '"]:checked', q).map(function (i) { return i.nextElementSibling.textContent; }).join(', '); };
+    var v = { to: q.elements.name.value.trim(), biz: txt('biz'), need: txt('need[]'), when: txt('when'), tel: tel.value ? '+998 ' + tel.value : '' };
+    $$('[data-l]', dl).forEach(function (el) {
+      var s = v[el.dataset.l]; if (el.textContent === (s || dl.dataset.empty)) return;
+      el.textContent = s || dl.dataset.empty; el.classList.toggle('is-set', !!s);
+      if (s && !calm) el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 350, easing: 'steps(12)' }); // printed, not faded
     });
   }
-  W.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(par); } }, { passive: true }); par();
+  q.addEventListener('input', label); q.addEventListener('change', label); label();
 
-  if (!fine) return;
-
-  // Soft cursor ring that grows over links.
-  var ring = d.createElement('i'); ring.className = 'cursor'; d.body.appendChild(ring);
-  var cx = 0, cy = 0, tx = 0, ty = 0;
-  d.addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; root.classList.add('has-cursor'); ring.classList.toggle('is-link', !!e.target.closest('a,button')); });
-  d.addEventListener('mouseleave', function () { root.classList.remove('has-cursor'); });
-  (function loop() { cx += (tx - cx) * .18; cy += (ty - cy) * .18; ring.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; requestAnimationFrame(loop); })();
-
-  // Magnetic buttons.
-  d.querySelectorAll('.magnet').forEach(function (b) {
-    b.addEventListener('mousemove', function (e) {
-      var r = b.getBoundingClientRect();
-      b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * .3).toFixed(1) + 'px)';
-    });
-    b.addEventListener('mouseleave', function () { b.style.transform = ''; });
+  // One question per step, a single choice moves on by itself.
+  var st = $$('.quiz__st', q), at = 0, next = $('.js-next-q', q), back = $('.js-back', q), send = $('.js-send', q);
+  function show(n, focus) {
+    st[at].classList.remove('is-on'); at = n; st[at].classList.add('is-on');
+    q.style.setProperty('--p', (at + 1) / st.length); $('.js-qn', q).textContent = at + 1;
+    back.hidden = at === 0; next.hidden = at === st.length - 1; send.hidden = !next.hidden;
+    if (focus) $('input,textarea', st[at]).focus({ preventScroll: true });
+  }
+  next.addEventListener('click', function () {
+    if ($('input:checked', st[at])) show(at + 1, true);
+    else $('.opts', st[at]).animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300);
   });
+  back.addEventListener('click', function () { show(at - 1, true); });
+  // Only a click or tap moves on: arrow keys also change a radio and must not skip the question.
+  q.addEventListener('click', function (e) { if (!e.detail || e.target.type !== 'radio') return; var from = at; setTimeout(function () { if (at === from) show(at + 1, true); }, 380); });
+  show(0);
 
-  // Spotlight on package cards.
-  d.querySelectorAll('.pk__i').forEach(function (c) {
-    c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px'); });
+  function fail(code) { q.classList.remove('is-busy'); q.classList.add('is-err'); msg.textContent = errs[code] || errs.net || ''; }
+  q.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (at < st.length - 1) { next.click(); return; }
+    if (q.classList.contains('is-busy') || q.classList.contains('is-ok')) return;
+    if (digits(tel.value).length !== 9) { fail('phone'); tel.focus(); return; }
+    q.classList.remove('is-err'); q.classList.add('is-busy'); msg.textContent = '';
+    fetch(q.action, { method: 'POST', body: new FormData(q), headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) return fail(j.error);
+        q.classList.remove('is-busy'); q.classList.add('is-ok'); msg.textContent = msg.dataset.ok;
+        $('.label', q).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      })
+      .catch(function () { fail('net'); });
   });
 })();

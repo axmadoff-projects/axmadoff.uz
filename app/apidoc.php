@@ -53,10 +53,10 @@ function apidoc(array $config, string $path): void {
     if (!$ok): ?><!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>API-документация | Axmadoff</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="<?= asset('gate.css') ?>"></head>
-<body><div class="g-bg" aria-hidden="true"><i class="g-b g-b1"></i><i class="g-b g-b2"></i><i class="g-b g-b3"></i><i class="g-grid"></i></div>
+<body>
 <main class="g">
   <div class="g-logo"><span><svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="M4.6 20 12 3.9 19.4 20" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M8.1 14.4h7.8" stroke="#7fe3ec" stroke-width="2.3"/></svg></span>axmadoff</div>
-  <p class="g-kick"><i></i>Закрытый раздел</p>
+  <p class="g-kick">Закрытый раздел</p>
   <h1>API-документация</h1>
   <p class="g-p">Введите PIN-код, чтобы открыть справочник методов.</p>
   <form class="g-form<?= $error ? ' is-err' : '' ?>" method="post" autocomplete="off">
@@ -64,7 +64,7 @@ function apidoc(array $config, string $path): void {
     <div class="g-pin" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
     <input id="pin" name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required autofocus>
     <?php if ($error): ?><p class="g-err" role="alert"><?= h($error) ?></p><?php endif; ?>
-    <button type="submit">Войти <span aria-hidden="true">→</span></button>
+    <button type="submit">Войти</button>
   </form>
 </main><script src="<?= asset('gate.js') ?>" defer></script></body></html>
 <?php return; endif; ?><!DOCTYPE html>
