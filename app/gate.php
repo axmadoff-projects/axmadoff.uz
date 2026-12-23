@@ -42,7 +42,7 @@ function gate(array $config, string $lang): void {
 <body>
 <a class="g-lang" href="<?= $ru ? '/' : '/ru/' ?>"><?= $T['other'] ?></a>
 <main class="g">
-  <div class="g-logo"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z"/></svg>kunda</div>
+  <div class="g-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c6ff00"/><path transform="translate(7.5 6) scale(.85)" d="M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z"/></svg>kunda</div>
   <p class="g-kick"><?= h($T['t']) ?></p>
   <h1><?= h($T['h']) ?></h1>
   <p class="g-p"><?= h($T['p']) ?></p>

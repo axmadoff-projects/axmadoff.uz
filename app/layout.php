@@ -16,15 +16,16 @@ function tg_href(string $fallback = '#aloqa'): string {
     return $config['telegram'] !== '' ? $config['telegram'] : $fallback;
 }
 
-/** Brand mark: "3" of three slabs, one per day. The coloured copy fills up as the page is read (app.js). */
-function k3_mark(): string {
-    return '<svg class="l3" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z"/><g><path d="M0 0H14Q20 0 20 6V8H12.5V6.5H0Z"/><path d="M12.5 8H20Q20 11 18 12Q20 13 20 16H12.5V14.75H6V9.25H12.5Z"/><path d="M12.5 16H20V18Q20 24 14 24H0V17.5H12.5Z"/></g></svg>';
+/** Brand mark: a cube that counts the days, 1, 2, 3, done. It rests on 3. */
+function k3_cube(): string {
+    $f = ['M3 0H14V24H6.5V6.5H3Z', 'M0 0H14Q20 0 20 6V9Q20 14.75 14 14.75H7.5V17.5H20V24H0V15Q0 9.25 6 9.25H12.5V6.5H0Z', 'M0 0H14Q20 0 20 6V8Q20 11 18 12Q20 13 20 16V18Q20 24 14 24H0V17.5H12.5V14.75H6V9.25H12.5V6.5H0Z', 'M0 12.5 4.500 8 8.500 12 16 4.500 20.500 9 8.500 21Z'];
+    return '<i class="cube" aria-hidden="true"><i>' . implode('', array_map(fn($p) => '<b><svg viewBox="0 0 20 24"><path d="' . $p . '"/></svg></b>', $f)) . '</i></i>';
 }
 
 /** Logo link. */
 function k3_logo(): string {
     global $lang;
-    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="3kunda">' . k3_mark() . '<span>kunda</span></a>';
+    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="3kunda">' . k3_cube() . '<span><b>kunda</b></span></a>';
 }
 
 /** Three working days starting tomorrow (Tashkent), as "26 декабря". */
@@ -73,7 +74,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:url" content="<?= $base . page_url($lang, $key) ?>">
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#c6ff00">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/madefor-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
@@ -95,7 +96,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
   <div class="slats" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="menu__in">
     <div class="menu__l"><?php foreach (array_slice($t['nav'], 0, 6, true) as $id => $label): ?><a href="<?= page_url($lang, '') ?>#<?= $id ?>"><span><?= h($label) ?></span></a><?php endforeach; ?></div>
-    <div class="menu__3" aria-hidden="true"><?= k3_mark() ?></div>
+    <div class="menu__3" aria-hidden="true"><?= k3_cube() ?></div>
     <p class="menu__ct"><?= contacts() ?><a href="<?= page_url($lang, 'about/') ?>"><?= h($t['about']) ?></a><a href="<?= page_url($other, $page === '404' ? '' : $key) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= h($t['lang_other']) ?></a></p>
   </div>
 </nav>
@@ -105,7 +106,7 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 function page_foot(): void {
     global $t, $lang;
     ?>
-<footer class="ft lm over" id="aloqa">
+<footer class="ft dk over" id="aloqa">
   <div class="wrap">
     <?php $days = three_days(); ?>
     <div class="ft__top"><h2><?= strtr(h($t['ft_h']), ['{date}' => '<span>' . h($days[2]) . '</span>']) ?></h2><?= btn(page_url($lang, '') . '#brif', $t['cta']) ?></div>
@@ -117,7 +118,7 @@ function page_foot(): void {
       <div class="ft__b"><p><?= h($t['ft_about']) ?></p><a class="ln" href="#top"><?= h($t['ft_top']) ?></a><small>© <?= date('Y') ?> 3kunda</small></div>
     </div>
   </div>
-  <div class="ft__w" aria-hidden="true"><?php for ($i = 0; $i < 3; $i++): ?><p style="--i:<?= $i ?>"><?= k3_mark() ?><span>kunda</span></p><?php endfor; ?></div>
+  <div class="ft__w" aria-hidden="true"><?= k3_cube() ?><?php foreach (str_split('kunda') as $i => $c): ?><b style="--i:<?= $i ?>"><?= $c ?></b><?php endforeach; ?></div>
 </footer>
 <script id="ax-i18n" type="application/json"><?= json_encode(['err' => $t['f_err']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script src="<?= asset('app.js') ?>" defer></script>

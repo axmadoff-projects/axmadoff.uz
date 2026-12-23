@@ -13,28 +13,29 @@ $ld = [
 ];
 page_head(tx($t['title']), tx($t['desc']), '', '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>');
 $pic = fn(string $k) => asset("img/v13/$k-$lang.webp");
+require __DIR__ . '/sheets.php';
 $works = require __DIR__ . '/works.php';
 ?>
 <main>
 <div class="show" id="show">
   <div class="stage">
-    <?php foreach (['black', 'white', 'lime'] as $x): ?><div class="slats wash wash--<?= $x ?>" aria-hidden="true"><i></i><i></i><i></i></div><?php endforeach; ?>
+    <?php foreach (['mist', 'black', 'lime'] as $x): ?><div class="slats wash wash--<?= $x ?>" aria-hidden="true"><i></i><i></i><i></i></div><?php endforeach; ?>
     <div class="num" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div>
-    <section class="hx">
+    <section class="hx dk">
       <h1><?php foreach ($t['h1'] as $line): ?><span><i><?= h(tx($line)) ?></i> </span><?php endforeach; ?></h1>
       <p class="hx__lead"><?= h(tx($t['lead'])) ?></p>
-      <p class="hx__go"><a class="btn" href="#etaplar"><?= h($t['see']) ?></a> <a class="ln" href="#brif"><?= h($t['cta']) ?></a></p>
+      <p class="hx__go"><a class="btn" href="#brif"><?= h($t['cta']) ?></a> <a class="ln" href="#etaplar"><?= h($t['see']) ?></a></p>
     </section>
-    <div class="deck" aria-hidden="true"><?php foreach ($t['steps'] as $k => $x): ?><img src="<?= $pic($x[0]) ?>" width="1200" height="900" alt=""<?= $k === 5 ? ' fetchpriority="high"' : '' ?>><?php endforeach; ?></div>
+    <div class="deck" aria-hidden="true"><?php sheets($t['scr']); ?></div>
     <ol class="caps"><?php foreach ($t['steps'] as $k => [, $d, $n, $x, $li]): ?>
-      <li class="<?= ['dk', '', 'lm'][intdiv($k, 2)] ?>"><p class="caps__d"><?= h($d) ?></p><h2><?= h($n) ?></h2><p><?= h($x) ?></p><ul><?php foreach ($li as $i): ?><li><?= h($i) ?></li><?php endforeach; ?></ul></li><?php endforeach; ?></ol>
+      <li class="<?= ['', 'dk', 'lm'][intdiv($k, 2)] ?>"><p class="caps__d"><?= h($d) ?></p><h2><?= h($n) ?></h2><p><?= h($x) ?></p><dl><?php foreach ($li as $j => $i): ?><div><dt><?= h($t['io'][$j]) ?></dt><dd><?= h($i) ?></dd></div><?php endforeach; ?></dl><?php if ($k === 5) echo btn('#brif', $t['cta']); ?></li><?php endforeach; ?></ol>
     <div class="rail" aria-hidden="true"><?php foreach ($t['steps'] as $x): ?><i><b></b></i><?php endforeach; ?></div>
   </div>
   <div class="slats open" aria-hidden="true"><i></i><i></i><i></i></div>
   <i class="show__to" id="etaplar"></i>
 </div>
 
-<section class="yr dk over" id="yil">
+<section class="yr over" id="yil">
   <div class="wrap">
     <header class="sh"><h2><?= h($t['yr_h']) ?></h2><p><?= h($t['yr_p']) ?></p></header>
     <div class="yr__t">
@@ -45,7 +46,7 @@ $works = require __DIR__ . '/works.php';
   </div>
 </section>
 
-<section class="ag lm over" id="agentlar">
+<section class="ag dk over" id="agentlar">
   <div class="wrap">
     <header class="sh"><h2><?= h(tx($t['ag_h'])) ?></h2><p><?= h($t['ag_p']) ?></p></header>
     <div class="ag__t">
@@ -65,7 +66,7 @@ $works = require __DIR__ . '/works.php';
   <div class="wrap">
     <header class="sh sh--c"><h2><?= h($t['sm_h']) ?></h2><p><?= h($t['sm_p']) ?></p></header>
     <div class="sm__tabs" role="tablist"><?php foreach ($t['sm'] as $k => [, $n]): ?><button type="button" role="tab" id="st<?= $k ?>" aria-controls="sp<?= $k ?>" aria-selected="<?= $k ? 'false' : 'true' ?>"<?= $k ? ' tabindex="-1"' : '' ?>><?= h($n) ?></button><?php endforeach; ?></div>
-    <div class="sm__box"><?php foreach ($t['sm'] as $k => [$key, $n]): ?><div role="tabpanel" id="sp<?= $k ?>" aria-labelledby="st<?= $k ?>"<?= $k ? '' : ' class="is-on"' ?>><img src="<?= $pic($key) ?>" width="1200" height="900" alt="<?= h($n) ?>" loading="lazy"></div><?php endforeach; ?></div>
+    <div class="sm__box"><?php foreach ($t['sm'] as $k => [$key, $n]): ?><div role="tabpanel" id="sp<?= $k ?>" aria-labelledby="st<?= $k ?>"<?= $k ? '' : ' class="is-on"' ?>><?php if ($key === 'live'): ?><div class="sheet s6 is-on"><?= sharbat($t['scr']) ?></div><?php else: ?><img src="<?= $pic($key) ?>" width="1200" height="900" alt="<?= h($n) ?>" loading="lazy"><?php endif; ?></div><?php endforeach; ?></div>
   </div>
 </section>
 
@@ -90,11 +91,12 @@ $works = require __DIR__ . '/works.php';
   </div>
 </section>
 
-<section class="pr lm over" id="narx">
+<section class="pr over" id="narx">
   <div class="wrap">
     <h2 class="pr__h"><?= h($t['pr_h']) ?></h2>
     <p class="pr__n"><span class="sr"><?= money($config['price']) ?></span><?php foreach (str_split((string) $config['price']) as $i => $n): ?><span class="od" style="--i:<?= $i ?>;--n:<?= $n ?>" aria-hidden="true"><i><?= implode('<br>', range(0, 9)) ?></i><?= $n ?></span><?php endforeach; ?> <small><?= h($t['sum']) ?></small></p>
     <div class="gr"><h3><?= h($t['gr_h']) ?></h3><ol><?php foreach ($t['gr'] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol></div>
+    <?= btn('#brif', $t['cta']) ?>
   </div>
 </section>
 
@@ -114,7 +116,7 @@ $works = require __DIR__ . '/works.php';
   </div>
 </section>
 
-<section class="bf dk over" id="brif">
+<section class="bf over" id="brif">
   <div class="wrap">
     <header class="sh"><h2><?= h($t['bf_h']) ?></h2><p><?= h($t['bf_p']) ?></p></header>
     <form class="quiz js-lead js-quiz" action="/api/lead.php" method="post" novalidate>

@@ -13,17 +13,17 @@
   // The scene: every step is a sheet. It comes down from above, stands in front of you, then lies on the pile of finished work.
   var scene = $('#show'), stage = null;
   if (scene) (function () {
-    var box = $('.stage', scene), deck = $('.deck', scene), sheets = $$('.deck img', scene), caps = $$('.caps>li', scene), rail = $$('.rail b', scene), railBox = $('.rail', scene), hero = $('.hx', scene);
+    var box = $('.stage', scene), deck = $('.deck', scene), sheets = $$('.deck>.sheet', scene), caps = $$('.caps>li', scene), rail = $$('.rail b', scene), railBox = $('.rail', scene), hero = $('.hx', scene);
     var washes = $$('.wash', scene).map(function (x) { return $$('i', x); }), nums = $$('.num b', scene), day = [.14, 2.1, 4.1]; // scene position at which each day's colour comes in
     var n = sheets.length, w, h, tall, bw, X, cur = -1, want = 0, raf = 0, mx = 0, my = 0, lx = 0, ly = 0, intro = calm ? 1 : 0, t0 = 0, end;
     function size() {
       var a = box.clientWidth, b = box.clientHeight; if (a === w && Math.abs(b - h) < 90) return; // phone toolbar
       w = a; h = b; tall = portraitQ.matches;
       var room = tall ? Math.min.apply(0, caps.map(function (c) { return c.offsetTop; })) - 70 : 0;
-      bw = tall ? Math.min(w * .93, room * .86 / .75) : Math.min(w * .52, h * .8 / .75); X = tall ? 0 : w * .2;
+      bw = tall ? Math.min(w * .93, room * .86 / .75) : Math.min(w * .54, (h - 170) / .78); X = tall ? 0 : w * .195;
       box.style.setProperty('--bw', Math.round(bw) + 'px');
       // poses: x, y, scale, rotateX, rotateY, rotateZ, lift along the sheet's own normal (per sheet number)
-      var go = $('.hx__go', box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + (hero._y || 0), hs = tall ? 1.02 : Math.min(1.24, w * .72 / bw), ay = tall ? 70 + room / 2 - h / 2 - bw * .04 : -h * .02;
+      var go = $('.hx__go', box).getBoundingClientRect().bottom - box.getBoundingClientRect().top + (hero._y || 0), hs = tall ? 1.02 : Math.min(1.2, w * .66 / bw), ay = tall ? 70 + room / 2 - h / 2 - bw * .04 : 8;
       pose.hero = [0, go + bw * .375 * hs * .9 + (tall ? 26 : 44) - h / 2, hs, 30, 0, 0, tall ? 13 : 20];
       pose.front = [X, ay, tall ? .95 : 1, 5, tall ? -7 : -13, 0, 0];
       pose.pile = [X, tall ? ay + bw * .34 : h * .3, tall ? .7 : .74, 62, 0, -32, tall ? 13 : 20];
@@ -42,6 +42,7 @@
         var gone = a[1] < -h * .5 - bw * .6;
         sheets[i].style.transform = 'perspective(1900px) translate3d(' + a[0].toFixed(1) + 'px,' + (a[1] + up).toFixed(1) + 'px,0) rotateX(' + (a[3] - ly * 3).toFixed(2) + 'deg) rotateY(' + (a[4] + lx * 5).toFixed(2) + 'deg) rotateZ(' + a[5].toFixed(2) + 'deg) scale(' + a[2].toFixed(4) + ') translateZ(' + lift.toFixed(1) + 'px)';
         sheets[i].style.visibility = gone ? 'hidden' : '';
+        if (gone && !calm) sheets[i].classList.remove('is-on'); else if (calm || p > i + .52 || (i && p < 1)) sheets[i].classList.add('is-on'); // the screen comes alive as it lands, and again next time
         var dd = p - i - 1, o = clamp(1 - (Math.abs(i === n - 1 && dd > 0 ? 0 : dd) - .14) * 4.6), c = caps[i].style;
         c.opacity = o; c.visibility = o ? 'visible' : 'hidden'; c.transform = 'translateY(' + (-dd * 70).toFixed(1) + 'px)' + (tall ? '' : ' translateY(-50%)');
         rail[i].style.transform = 'scaleX(' + clamp(p - i) + ')';
@@ -52,7 +53,6 @@
         pos += soft((p - day[k] - .1) / .7);
       });
       nums.forEach(function (x, k) { var y = (k + 1 - pos) * 112; x.style.transform = 'translateY(' + y.toFixed(2) + '%)'; x.style.visibility = Math.abs(y) > 108 ? 'hidden' : ''; });
-      railBox.style.color = p < 2.4 ? '#c6ff00' : '#000';
       hero._y = p * 160; hero.style.transform = 'translateY(' + (-hero._y).toFixed(1) + 'px)'; hero.style.opacity = clamp(1.1 - p * 6); hero.style.visibility = p > .2 ? 'hidden' : ''; railBox.style.opacity = clamp((p - .6) * 4);
     }
     function tick(now) {
@@ -70,9 +70,9 @@
     if (d.fonts) d.fonts.ready.then(function () { w = 0; size(); ask(); });
   })();
 
-  // Header: shrinks to the name of the section you are in, the logo's three slabs fill up with the page.
+  // Header: shrinks to the name of the section you are in, the and hides while you read down.
   var lastY = W.scrollY, queued = false, walk = $$('.walk li'), win = $('.walk__win');
-  var now = $('.hd__now span'), marks = now ? $$('b', now).map(function (b) { return d.getElementById(b.dataset.id); }) : [], slabs = $$('.hd .l3 g path');
+  var now = $('.hd__now span'), marks = now ? $$('b', now).map(function (b) { return d.getElementById(b.dataset.id); }) : [], off = false;
   var nav = $('.hd__nav');
   nav.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (!a) return; nav.style.setProperty('--mx', a.offsetLeft + 'px'); nav.style.setProperty('--mw', a.offsetWidth + 'px'); nav.style.setProperty('--mo', 1); });
   nav.addEventListener('pointerleave', function () { nav.style.setProperty('--mo', 0); });
@@ -112,8 +112,7 @@
   function frame() {
     queued = false;
     var y = W.scrollY, vh = innerHeight;
-    if (Math.abs(y - lastY) > 6) { root.classList.toggle('hd-min', !!now && y > lastY && y > vh * .7); lastY = y; }
-    var part = y / Math.max(1, root.scrollHeight - vh) * 3; slabs.forEach(function (x, i) { x.classList.toggle('is-on', part > i + .6); });
+    if (Math.abs(y - lastY) > 6) { off = y > lastY && y > vh * .5; root.classList.toggle('hd-off', off); if (off || y < vh * .5) root.classList.toggle('hd-min', !!now && off); lastY = y; }
     if (now) { var k = 0; marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < vh * .5) k = i; }); now.style.setProperty('--n', k); }
     if (stage) stage();
     if (works) works();
@@ -124,10 +123,6 @@
   }
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll); frame();
-
-  // The big name in the footer: its slabs slide apart after the mouse.
-  var word = $('.ft__w');
-  if (!calm) { word.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') word.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(2)); }); word.addEventListener('pointerleave', function () { word.style.setProperty('--px', 0); }); }
 
   // Menu.
   var menu = $('#menu'), mb = $('.js-menu');
