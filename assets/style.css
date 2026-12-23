@@ -290,9 +290,9 @@ h2{font-size:clamp(33px,4vw,62px)}
 .od:nth-of-type(5){margin-left:.32em}
 .od i{position:absolute;left:0;top:0;font-style:normal;color:var(--lime);transform:translateY(calc(var(--n)*-9.0909%))}
 .pr__n small{font-size:max(.17em,17px);letter-spacing:-.03em}
-.tag__b{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(36px,6vw,96px);align-items:start;view-timeline:--rc}
+.tag__b{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(36px,6vw,96px);align-items:start}
 /* the receipt comes out of a slot */
-.rc{overflow:hidden;overflow:clip;overflow-clip-margin:0px;padding:0 14px;border-top:8px solid #2e2e2e;border-radius:6px}
+.rc{view-timeline:--rc;overflow:hidden;overflow:clip;overflow-clip-margin:0px;padding:0 14px;border-top:8px solid #2e2e2e;border-radius:6px}
 .rc__p{position:relative;background:#fff;color:#000;padding:26px 28px 40px;--z:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--z)*2) 100%}
 .rc h3{font-size:24px;margin-bottom:12px}
 .rc li,.rc__t{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
@@ -491,9 +491,9 @@ details[open]>summary i::after{transform:rotate(0)}
   .ag__l span{animation:hide linear both;animation-timeline:--ag;animation-range:cover 44% cover 52%}
   .ag__l span:last-child{animation-name:in;animation-range:cover 50% cover 58%}
   @keyframes hide{from{opacity:1}to{opacity:0}}
-  .rc__p{animation:print steps(9) both;animation-timeline:--rc;animation-range:entry 25% cover 48%}
+  .rc__p{animation:print steps(9) both;animation-timeline:--rc;animation-range:entry 10% cover 34%}
   @keyframes print{from{transform:translateY(-100%)}}
-  .rc__s{animation:stamp cubic-bezier(.5,0,.9,.5) both;animation-timeline:--rc;animation-range:cover 47% cover 54%}
+  .rc__s{animation:stamp cubic-bezier(.5,0,.9,.5) both;animation-timeline:--rc;animation-range:cover 34% cover 41%}
   @keyframes stamp{from{transform:rotate(-24deg) scale(2.6);opacity:0}}
   .od i{animation:digit linear both;animation-timeline:--pr;animation-range:cover calc(8% + var(--i)*3%) cover calc(28% + var(--i)*4%)}
   @keyframes digit{from{transform:none}}
