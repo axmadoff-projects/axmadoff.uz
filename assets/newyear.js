@@ -64,7 +64,7 @@
   }
   function draw(now) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    place(); cos = Math.cos(spin); sin = Math.sin(spin);
+    cos = Math.cos(spin); sin = Math.sin(spin);
     var i, it, p;
     // far snow behind the tree, near snow in front
     flakes(now, false);
@@ -121,7 +121,10 @@
   if (calm) btn.hidden = true; else btn.addEventListener('click', function () { show(6); });
 
   W.addEventListener('resize', size); size();
-  if (d.fonts) d.fonts.ready.then(function () { if (calm) draw(0); });
+  // the tree's place is measured when the layout changes, not on every frame
+  function moved() { place(); if (calm) draw(0); }
+  if (d.fonts) d.fonts.ready.then(moved);
+  var ro = new ResizeObserver(moved); ro.observe(box); ro.observe(cv.parentNode.querySelector('.say'));
   var seen = true; new IntersectionObserver(function (x) { seen = x[0].isIntersecting; }).observe(cv); // nothing is drawn while the tree is scrolled away
   if (calm) return;
   var last = 0, next = 0;
