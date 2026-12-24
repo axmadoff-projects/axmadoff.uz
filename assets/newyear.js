@@ -28,8 +28,8 @@
   var items = [], small = Math.min(W.innerWidth, W.innerHeight) < 600;
   function rad(t) { return .36 * (1 - t) * (.68 + .32 * (1 - (t * 7) % 1)) + .012; }
   function add(t, a, k, img, size, lamp) { var q = rad(t) * k; items.push({ x: Math.cos(a) * q, y: .08 + t * .9, z: Math.sin(a) * q, img: img, s: size, lamp: lamp, ph: R() * TAU }); }
-  var i, t, n = small ? 750 : 1300;
-  for (i = 0; i < n; i++) { t = 1 - Math.sqrt(R()); var k = .45 + R() * .55; add(t, R() * TAU, k, greens[Math.min(3, Math.floor((k - .45) * 5 + R() * 1.6))], .062 * (1 - t * .45)); }
+  var i, t, n = small ? 520 : 1300;
+  for (i = 0; i < n; i++) { t = 1 - Math.sqrt(R()); var k = .45 + R() * .55; add(t, R() * TAU, k, greens[Math.min(3, Math.floor((k - .45) * 5 + R() * 1.6))], (small ? .074 : .062) * (1 - t * .45)); }
   for (i = 0; i < 130; i++) { t = i / 130 * .95; add(t, i * .46, 1.04, lamps[i % 4], .05, true); } // garland in a spiral
   for (i = 0; i < 34; i++) { t = .03 + (1 - Math.sqrt(R())) * .86; add(t, i * 2.4, 1, balls[i % 4], .046 - t * .016); }
   items.push({ x: 0, y: 1.015, z: 0, img: star, s: .2, lamp: true, ph: 0, top: true });
@@ -41,9 +41,9 @@
   // ---- size, camera, drawing
   var w, h, dpr, cx, base, H, spin = .5, speed = .0045, drag = null, snow = [], sparks = [], F = 2.6, cos = 1, sin = 0;
   function size() {
-    dpr = Math.min(W.devicePixelRatio || 1, small ? 1.6 : 2); w = cv.clientWidth; h = cv.clientHeight;
+    dpr = Math.min(W.devicePixelRatio || 1, small ? 1.35 : 2); w = cv.clientWidth; h = cv.clientHeight;
     cv.width = w * dpr; cv.height = h * dpr;
-    if (!snow.length) for (var i = 0; i < (small ? 90 : 190); i++) snow.push({ x: R(), y: R(), z: .3 + R() * .7, ph: R() * TAU });
+    if (!snow.length) for (var i = 0; i < (small ? 60 : 190); i++) snow.push({ x: R(), y: R(), z: .3 + R() * .7, ph: R() * TAU });
     place(); if (calm) draw(0);
   }
   function place() { var q = box.getBoundingClientRect(); cx = q.left + q.width / 2; H = Math.min(q.height * .8, q.width / .9); base = q.top + q.height / 2 + H * .46; }
