@@ -19,7 +19,7 @@ foreach (['/' => ['uz', 'Yangi 2027-yil muborak!'], '/ru/' => ['ru', 'С Нов�
     [$st, $html] = render($p);
     check($st === 200 && str_contains($html, "<html lang=\"$lang\">") && str_contains($html, "<title>$title</title>"), "$p: greeting in $lang");
     check(!preg_match('~(Warning|Notice|Fatal|Deprecated)~', $html), "$p: no PHP errors");
-    check(substr_count($html, '<h1') === 1 && substr_count($html, '<li>') === 4 && !str_contains($html, 'name="pin"'), "$p: one h1, four counters, no PIN");
+    check(substr_count($html, '<h1') === 1 && substr_count($html, '<li>') === 4 && str_contains($html, 'id="play"') && substr_count($html, 'class="box box--') === 3 && !str_contains($html, 'name="pin"'), "$p: one h1, four counters, no PIN");
 }
 check(render('/about/')[0] === 302, 'old page: redirect home');
 check(str_contains(file_get_contents(__DIR__ . '/../assets/newyear.js'), 'Date.UTC(2026, 11, 31, 19)'), 'countdown ends at midnight in Tashkent');

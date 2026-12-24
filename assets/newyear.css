@@ -6,10 +6,12 @@
 html{background:#060d26}
 body{min-height:100vh;min-height:100svh;overflow-x:hidden;color:#eef4ff;font:17px/1.45 Madefor,system-ui,sans-serif;
   background:radial-gradient(120% 80% at 70% 110%,#233a7d 0,#0d1a45 45%,#060d26 100%) fixed}
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+html{scroll-behavior:smooth}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero>div{position:relative;z-index:1}
 .lang{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:16px;padding:10px 16px;border:1px solid #ffffff38;border-radius:99px;color:inherit;text-decoration:none;font-size:15px}
 :focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
-main{position:relative;display:grid;grid-template:"say tree" 1fr "when tree" 1fr / minmax(0,.9fr) minmax(0,1.1fr);column-gap:3vw;min-height:100vh;min-height:100svh;max-width:1400px;margin:0 auto;padding:clamp(20px,4vw,56px)}
+.hero{position:relative;display:grid;grid-template:"say tree" 1fr "when tree" 1fr / minmax(0,.9fr) minmax(0,1.1fr);column-gap:3vw;min-height:100vh;min-height:100svh;max-width:1400px;margin:0 auto;padding:clamp(56px,5vw,72px) clamp(20px,4vw,56px) clamp(20px,4vw,56px)}
 .say{grid-area:say;align-self:end}
 h1{font:600 clamp(40px,5.6vw,84px)/1 Cormorant,Georgia,serif}
 h1 span,h1 b{display:block}
@@ -26,22 +28,77 @@ h1 b{font-size:2.5em;line-height:.92;font-weight:700;letter-spacing:-.01em;font-
 #cd b{display:block;font:700 40px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 #cd li span{font-size:13px;color:#c3d0f2}
 #cd.done p{font:600 30px/1.2 Cormorant,Georgia,serif;color:#ffd27a}#cd.done ul{display:none}
-#fire{margin-top:22px;min-height:52px;padding:0 30px;border:0;border-radius:99px;background:#cc1f3c;color:#fff;font:600 17px Madefor,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -8px #e0324acc}
-@media (hover:hover){#fire:hover{background:#b3152f}}
-#fire:active{transform:scale(.97)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;border-radius:99px;background:#cc1f3c;color:#fff;font:600 17px Madefor,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 10px 30px -8px #e0324acc}
+.btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px #ffd27a;color:#ffd27a}
+.btn[hidden]{display:none}
+@media (hover:hover){.btn:hover{background:#b3152f;color:#fff}.btn.ghost:hover{background:#ffd27a;color:#060d26}}
+.btn:active{transform:scale(.97)}
 /* upright phones and tablets: greeting, tree, countdown */
 @media (max-aspect-ratio:1/1){
-  main{display:flex;flex-direction:column;text-align:center;padding:66px 16px max(18px,env(safe-area-inset-bottom))}
+  .hero{display:flex;flex-direction:column;text-align:center;padding:66px 16px max(18px,env(safe-area-inset-bottom))}
   .say{align-self:stretch}
   h1{font-size:clamp(34px,10vw,64px)}h1 b{font-size:2.3em}
   .say p{margin:12px auto 0;font-size:16px}
   #tree{flex:1;min-height:240px}
   .when{align-self:stretch;margin-top:8px}
   #cd ul{justify-content:center}#cd li{min-width:0;flex:1;max-width:92px}#cd b{font-size:32px}
-  #fire{margin-top:14px}
+  .acts{justify-content:center;margin-top:14px;gap:10px}.btn{min-height:48px;padding:0 20px;font-size:16px}
 }
 /* a phone on its side */
 @media (min-aspect-ratio:1/1) and (max-height:520px){
-  main{padding:12px 24px}h1{font-size:34px}.say p{margin-top:8px;font-size:15px}.when{margin-top:12px}#tree{min-height:0}
-  #cd p{margin-bottom:4px}#cd li{min-width:64px;padding:6px}#cd b{font-size:26px}#fire{margin-top:10px;min-height:44px}
+  .hero{padding:46px 24px 10px}h1{font-size:34px}.say p{margin-top:8px;font-size:15px}.when{margin-top:12px}#tree{min-height:0}
+  #cd p{margin-bottom:4px}#cd li{min-width:64px;padding:6px}#cd b{font-size:26px}.acts{margin-top:10px}.btn{min-height:44px}
 }
+
+/* ---- the rest of the page ---- */
+h2{font:700 clamp(36px,5vw,64px)/1.05 Cormorant,Georgia,serif;color:#ffd27a;text-align:center}
+section{max-width:940px;margin:0 auto;padding:clamp(56px,9vw,110px) 16px 0;text-align:center}
+.sub{max-width:34em;margin:12px auto 0;color:#c3d0f2}
+.hud{display:flex;justify-content:center;gap:10px;margin:24px 0 14px}
+.hud div{min-width:92px;padding:8px 14px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff1f}
+.hud dt{font-size:13px;color:#c3d0f2}.hud dd{font:700 32px/1.1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.arena{position:relative;height:min(68svh,520px);min-height:300px;border-radius:26px;overflow:hidden;border:2px solid #ffd27a66;background:linear-gradient(#0a1438,#1b2f6e);box-shadow:0 30px 70px -30px #000c}
+#play{display:block;width:100%;height:100%;touch-action:pan-y}
+.playing #play{touch-action:none;cursor:none}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:#060d26a8}
+.over p{font:700 34px/1.2 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}.over p:empty{display:none}
+.playing .over{display:none}
+.boxes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(16px,6vw,64px);margin-top:54px}
+.box{position:relative;width:clamp(84px,22vw,150px);aspect-ratio:1/1.06;border:0;background:none;cursor:pointer;--c:#cc1f3c;--r:#ffd27a}
+.box--b{--c:#2b6fd6;--r:#eef4ff}.box--g{--c:#1d8a5c;--r:#ffd27a}
+.box i{position:absolute;display:block}
+.box .body{left:6%;right:6%;bottom:0;height:68%;border-radius:6px 6px 12px 12px;background:linear-gradient(90deg,#0000 42%,var(--r) 42% 58%,#0000 58%),linear-gradient(90deg,#ffffff26,#0000 40%,#00000040),var(--c)}
+.box .lid{left:0;right:0;bottom:64%;height:18%;border-radius:8px;background:linear-gradient(90deg,#0000 43%,var(--r) 43% 57%,#0000 57%),linear-gradient(#ffffff33,#00000026),var(--c);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.box .bow{left:28%;right:28%;bottom:82%;height:18%;background:radial-gradient(closest-side,#0000 45%,var(--r) 50% 96%,#0000) left/52% 100% no-repeat,radial-gradient(closest-side,#0000 45%,var(--r) 50% 96%,#0000) right/52% 100% no-repeat;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+@media (hover:hover){.box:not(.open):hover{animation:shake .6s ease-in-out infinite}}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.box.open .lid,.box.open .bow{transform:translateY(-90%) rotate(-16deg)}
+.boxes.done .box:not(.open){opacity:.45}
+.wish{min-height:2.6em;max-width:22em;margin:30px auto 18px;font:600 clamp(24px,3.4vw,36px)/1.25 Cormorant,Georgia,serif;font-variant-numeric:lining-nums}
+.wish.in{animation:wish .6s cubic-bezier(.3,1.5,.5,1)}@keyframes wish{from{opacity:0;transform:translateY(18px) scale(.94)}}
+.town{margin-top:clamp(56px,9vw,100px);text-align:center}
+.town p{font:700 clamp(34px,6vw,72px)/1.1 Cormorant,Georgia,serif;padding:0 16px}
+.town svg{display:block;width:100%;height:clamp(150px,22vw,280px)}
+.win{fill:#ffd27a;animation:win 5s calc(var(--i)*-.8s) infinite}@keyframes win{45%,55%{fill:#5a6aa8}}
+/* string lights along the top: a sagging wire with bulbs */
+.garland{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;height:44px;overflow:hidden;pointer-events:none}
+.garland i{--c:#ffd27a;position:relative;flex:none;width:34px;height:14px;border-bottom:1.5px solid #3f5590;border-radius:0 0 50% 50%}
+.garland i::after{content:"";position:absolute;left:12px;top:13px;width:10px;height:15px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 14px 3px var(--c);animation:blink 2.4s calc(var(--i)*-.37s) infinite}
+.garland i:nth-child(4n+2){--c:#ff5a6e}.garland i:nth-child(4n+3){--c:#6fd3ff}.garland i:nth-child(4n){--c:#8dffb0}
+@keyframes blink{50%{opacity:.35}}
+.lang{top:max(48px,env(safe-area-inset-top))}
+/* snow over the whole page: two repeating layers moved by the compositor */
+.snowfall{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.snowfall i{position:absolute;left:0;right:0;top:-400px;bottom:0;background-image:radial-gradient(2px 2px at 40px 60px,#fff 50%,#0000),radial-gradient(3px 3px at 210px 180px,#dbe7ffcc 50%,#0000),radial-gradient(1.5px 1.5px at 130px 320px,#fff 50%,#0000),radial-gradient(2.5px 2.5px at 330px 20px,#fff9 50%,#0000);background-size:400px 400px;animation:fall 17s linear infinite}
+.snowfall i+i{background-position:170px 90px;opacity:.6;animation-duration:29s}
+@keyframes fall{to{transform:translateY(400px)}}
+/* a snowflake instead of the arrow (mouse only, switched on by newyear-game.js) */
+.cursor{position:fixed;z-index:9;left:0;top:0;width:0;height:0;pointer-events:none;color:#fff;display:none}
+.cursor svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;filter:drop-shadow(0 0 5px #9fdcff);transition:transform .2s;animation:turn 6s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+.spark{position:fixed;z-index:8;left:0;top:0;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px 2px #ffd27a;pointer-events:none}
+.flake-cursor,.flake-cursor *{cursor:none!important}
+.flake-cursor .cursor{display:block}
+.cursor.hot{color:#ffd27a}.cursor.hot svg{transform:scale(1.55)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.snowfall,.spark{display:none}.win,.garland i::after,.box:hover,.wish.in{animation:none}}

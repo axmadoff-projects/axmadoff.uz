@@ -46,7 +46,7 @@
     if (!snow.length) for (var i = 0; i < (small ? 60 : 190); i++) snow.push({ x: R(), y: R(), z: .3 + R() * .7, ph: R() * TAU });
     place(); if (calm) draw(0);
   }
-  function place() { var q = box.getBoundingClientRect(); cx = q.left + q.width / 2; H = Math.min(q.height * .8, q.width / .9); base = q.top + q.height / 2 + H * .46; }
+  function place() { var q = box.getBoundingClientRect(), o = cv.getBoundingClientRect(); cx = q.left - o.left + q.width / 2; H = Math.min(q.height * .8, q.width / .9); base = q.top - o.top + q.height / 2 + H * .46; }
   function project(x, y, z) { var X = x * cos - z * sin, Z = x * sin + z * cos, s = F / (F - Z); return [cx + X * H * s, base - y * H * s + Z * H * .16, s, Z]; }
   function face(p, color, shade) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (var i = 1; i < 4; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fillStyle = color; g.fill(); if (shade > 0) { g.fillStyle = 'rgba(3,8,30,' + shade + ')'; g.fill(); } }
   function mid(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
@@ -77,7 +77,7 @@
       it = items[i];
       if (it.box) { gift(it); continue; }
       p = project(it.x, it.y, it.z); var s = it.s * H * p[2];
-      if (it.lamp) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = calm ? .9 : .62 + .38 * Math.sin(now / 380 + it.ph); if (it.top) s *= 1 + (calm ? 0 : .08 * Math.sin(now / 300)); }
+      if (it.lamp) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = calm || it.top ? 1 : .62 + .38 * Math.sin(now / 380 + it.ph); if (it.top) s *= 1 + (calm ? 0 : .08 * Math.sin(now / 300)); }
       g.drawImage(it.img, p[0] - s / 2, p[1] - s / 2, s, s);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
@@ -115,18 +115,20 @@
   // ---- hands: drag spins the tree, a tap on it launches a firework
   box.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, moved: 0 }; box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); spin -= dx * .008; speed = -dx * .006; if (calm) draw(0); });
-  box.addEventListener('pointerup', function (e) { if (drag && drag.moved < 6 && !calm) burst(e.clientX, e.clientY); drag = null; });
+  box.addEventListener('pointerup', function (e) { if (drag && drag.moved < 6 && !calm) { var o = cv.getBoundingClientRect(); burst(e.clientX - o.left, e.clientY - o.top); } drag = null; });
   box.addEventListener('pointercancel', function () { drag = null; });
   var btn = d.getElementById('fire');
   if (calm) btn.hidden = true; else btn.addEventListener('click', function () { show(6); });
 
-  W.addEventListener('resize', size); W.addEventListener('scroll', function () { if (calm) draw(0); }, { passive: true }); size();
+  W.addEventListener('resize', size); size();
+  if (d.fonts) d.fonts.ready.then(function () { if (calm) draw(0); });
+  var seen = true; new IntersectionObserver(function (x) { seen = x[0].isIntersecting; }).observe(cv); // nothing is drawn while the tree is scrolled away
   if (calm) return;
   var last = 0, next = 0;
   requestAnimationFrame(function frame(now) {
     var k = Math.min(3, (now - (last || now)) / 16.7); last = now; // same pace on 60 and 120 Hz screens
     if (!drag) { speed += (.0045 - speed) * .03; spin += speed * k; }
-    if (now > next) { if (next) show(newYear ? 3 : 1); next = now + (newYear ? 1500 : 5200); }
-    draw(now); requestAnimationFrame(frame);
+    if (seen && now > next) { if (next) show(newYear ? 3 : 1); next = now + (newYear ? 1500 : 5200); }
+    if (seen) draw(now); requestAnimationFrame(frame);
   });
 })();
