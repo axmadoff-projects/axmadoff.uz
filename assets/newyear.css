@@ -1,0 +1,49 @@
+@font-face{font-family:Cormorant;font-weight:400 700;font-display:swap;src:url(/assets/fonts/cormorant-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:Cormorant;font-weight:400 700;font-display:swap;src:url(/assets/fonts/cormorant-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F}
+@font-face{font-family:Madefor;font-weight:400 800;font-display:swap;src:url(/assets/fonts/madefor-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
+@font-face{font-family:Madefor;font-weight:400 800;font-display:swap;src:url(/assets/fonts/madefor-cyrillic.woff2) format("woff2");unicode-range:U+0400-045F}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#060d26}
+body{min-height:100vh;min-height:100svh;overflow-x:hidden;color:#eef4ff;font:17px/1.45 Madefor,system-ui,sans-serif;
+  background:radial-gradient(120% 80% at 70% 110%,#233a7d 0,#0d1a45 45%,#060d26 100%) fixed}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.lang{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:16px;padding:10px 16px;border:1px solid #ffffff38;border-radius:99px;color:inherit;text-decoration:none;font-size:15px}
+:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
+main{position:relative;display:grid;grid-template:"say tree" 1fr "when tree" 1fr / minmax(0,.9fr) minmax(0,1.1fr);column-gap:3vw;min-height:100vh;min-height:100svh;max-width:1400px;margin:0 auto;padding:clamp(20px,4vw,56px)}
+.say{grid-area:say;align-self:end}
+h1{font:600 clamp(40px,5.6vw,84px)/1 Cormorant,Georgia,serif}
+h1 span,h1 b{display:block}
+h1 b{font-size:2.5em;line-height:.92;font-weight:700;letter-spacing:-.01em;font-variant-numeric:lining-nums;
+  background:linear-gradient(100deg,#b9762a 0,#ffd27a 25%,#fff6d8 40%,#ffd27a 55%,#b9762a 80%,#ffd27a 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 #5a2f0b) drop-shadow(0 16px 22px #0009);animation:gold 6s linear infinite}
+@keyframes gold{to{background-position:-220% 0}}
+.say p{max-width:24em;margin-top:22px;font-size:clamp(17px,1.5vw,21px);color:#c3d0f2}
+#tree{grid-area:tree;min-height:320px;cursor:grab;touch-action:pan-y}
+#tree:active{cursor:grabbing}
+.when{grid-area:when;align-self:start;margin-top:34px}
+#cd p{font-size:15px;color:#c3d0f2;margin-bottom:10px}
+#cd ul{display:flex;gap:8px;list-style:none}
+#cd li{min-width:78px;padding:10px 8px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff1f;text-align:center}
+#cd b{display:block;font:700 40px/1 Cormorant,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+#cd li span{font-size:13px;color:#c3d0f2}
+#cd.done p{font:600 30px/1.2 Cormorant,Georgia,serif;color:#ffd27a}#cd.done ul{display:none}
+#fire{margin-top:22px;min-height:52px;padding:0 30px;border:0;border-radius:99px;background:#e0324a;color:#fff;font:600 17px Madefor,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -8px #e0324acc}
+@media (hover:hover){#fire:hover{background:#f04a62}}
+#fire:active{transform:scale(.97)}
+/* upright phones and tablets: greeting, tree, countdown */
+@media (max-aspect-ratio:1/1){
+  main{display:flex;flex-direction:column;text-align:center;padding:66px 16px max(18px,env(safe-area-inset-bottom))}
+  .say{align-self:stretch}
+  h1{font-size:clamp(34px,10vw,64px)}h1 b{font-size:2.3em}
+  .say p{margin:12px auto 0;font-size:16px}
+  #tree{flex:1;min-height:240px}
+  .when{align-self:stretch;margin-top:8px}
+  #cd ul{justify-content:center}#cd li{min-width:0;flex:1;max-width:92px}#cd b{font-size:32px}
+  #fire{margin-top:14px}
+}
+/* a phone on its side */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  main{padding:12px 24px}h1{font-size:34px}.say p{margin-top:8px;font-size:15px}.when{margin-top:12px}#tree{min-height:0}
+  #cd p{margin-bottom:4px}#cd li{min-width:64px;padding:6px}#cd b{font-size:26px}#fire{margin-top:10px;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){h1 b{animation:none}}

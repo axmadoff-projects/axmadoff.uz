@@ -1,5 +1,3 @@
 User-agent: *
 Disallow: /storage/
 Disallow: /api-doc/
-
-Sitemap: https://axmadoff.uz/sitemap.xml
