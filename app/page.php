@@ -76,8 +76,8 @@ $works = require __DIR__ . '/works.php';
   <div class="wk__s">
     <div class="wk__v"><div class="wk__l">
       <header class="wk__h"><h2><?= h($t['wk_h']) ?></h2><p><?= h($t['wk_p']) ?></p></header>
-      <?php foreach ($works as $k => $w): [$kind, $short, $li, $facts] = $w[$lang]; $case = !empty($w['case']); ?>
-      <article class="work" style="--bg:<?= $w['bg'] ?>">
+      <?php $of = null; $nav = []; $ti = 0; foreach ($works as $k => $w): [$kind, $short, $li, $facts] = $w[$lang]; $case = !empty($w['case']); $new = $of && $of !== $w['of']; $of = $w['of']; $nav[$works[$of]['name']][$ti++] = $w['tab'][$lang]; ?>
+      <article class="work" <?= $new ? 'data-new ' : '' ?>style="--bg:<?= $w['bg'] ?>">
         <div class="work__t">
           <p class="work__k"><?= h($kind) ?></p><h3><?= h(str_replace('{l}', $lang, $w['name'])) ?></h3><p class="work__p"><?= h($short) ?></p>
           <ul><?php foreach ($li as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ul>
@@ -87,9 +87,10 @@ $works = require __DIR__ . '/works.php';
         <div class="work__v work__v--<?= count($w['img']) . $w['img'][0][0] ?>" aria-hidden="true"><?php foreach ($w['img'] as $i => [$cl, $f, $iw, $ih]): ?><img class="is-<?= $cl ?>" style="--k:<?= $i + 1 ?><?= $case && !$i ? ";view-transition-name:w-$k" : '' ?>" src="<?= asset('img/' . str_replace('{l}', $lang, $f) . '.webp') ?>" width="<?= $iw ?>" height="<?= $ih ?>" alt="" loading="lazy"><?php endforeach; ?></div>
       </article>
       <?php endforeach; ?>
-      <article class="work work--you lm"><h3><?= h($t['wk_you'][0]) ?></h3><p><?= h($t['wk_you'][1]) ?></p><?= btn('#brif', $t['cta']) ?></article>
+      <article class="work work--you lm" data-new><h3><?= h($t['wk_you'][0]) ?></h3><p><?= h($t['wk_you'][1]) ?></p><?= btn('#brif', $t['cta']) ?></article>
     </div></div>
-    <div class="wk__c"><button type="button" class="js-wk" data-d="-1" aria-label="<?= h($t['wk_prev']) ?>"></button><button type="button" class="js-wk" data-d="1" aria-label="<?= h($t['wk_next']) ?>"></button><p><b class="js-wn">1</b> / <?= count($works) ?></p><i aria-hidden="true"><b></b></i></div>
+    <div class="wk__c"><button type="button" class="js-wk" data-d="-1" aria-label="<?= h($t['wk_prev']) ?>"></button><button type="button" class="js-wk" data-d="1" aria-label="<?= h($t['wk_next']) ?>"></button>
+      <div class="wk__n"><?php $nav[''][$ti] = $t['wk_mine']; foreach ($nav as $name => $tabs): ?><p><?php if ($name): ?><span><?= h($name) ?></span><?php endif; ?><?php foreach ($tabs as $n => $tab): ?><button type="button" class="js-wt" data-i="<?= $n ?>"<?= $n ? '' : ' aria-current="true"' ?>><?= h($tab) ?></button><?php endforeach; ?></p><?php endforeach; ?></div></div>
   </div>
 </section>
 

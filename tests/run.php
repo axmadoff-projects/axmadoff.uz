@@ -52,6 +52,8 @@ check(!str_contains($home, 'class="lf lf--') && substr_count($home, '<form') ===
 check(strpos($home, 'class="hx"') < strpos($home, ' id="yil"') && strpos($home, ' id="savollar"') < strpos($home, '<form'), 'home: story first, form last');
 check(substr_count($home, '<details class="fq"') === 8, 'home: 8 FAQ items');
 check(substr_count($home, '<article class="work"') === 5 && substr_count($home, 'class="od"') === 6, 'home: five works, six price digits');
+preg_match_all('~class="js-wt" data-i="(\d)"~', $home, $m);
+check($m[1] === ['0', '1', '2', '3', '4', '5'] && strpos($home, '@arzonbek_uzbot') > strpos($home, 'KursToday informer'), 'home: works grouped by site, a tab for each');
 check(substr_count($home, '-uz.webp') >= 9 && substr_count($home, '<li') >= 6 && substr_count($home, 'sv__r') === 5, 'home: six steps with pictures, five services');
 $all = $home . render('/ru/')[1];
 foreach (['kurstoday', 'arzonbek'] as $c) { $all .= $s = render("/ru/ishlar/$c/")[1]; check(substr_count($s, 'data-y=') >= 3 && str_contains($s, 'BreadcrumbList') && substr_count($s, '<h1') === 1, "story $c: walk, one h1, JSON-LD"); }

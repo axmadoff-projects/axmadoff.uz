@@ -81,7 +81,7 @@
   // Works walk sideways while the page scrolls down (desktop); on touch the same row is swiped. Same query as in style.css.
   var sideQ = W.matchMedia('(min-width:1101px) and (hover:hover) and (pointer:fine)'), wk = $('.wk'), works = null;
   if (wk) (function () {
-    var row = $('.wk__l', wk), view = $('.wk__v', wk), items = $$('.work', wk), n = items.length - 1, len = 0, vw = 0, at = [], head = $('.wk__h', wk), bar = $('.wk__c>i b', wk), num = $('.js-wn', wk), cur = 0;
+    var row = $('.wk__l', wk), view = $('.wk__v', wk), items = $$('.work', wk), n = items.length - 1, len = 0, vw = 0, at = [], head = $('.wk__h', wk), tabs = $$('.js-wt', wk), navRow = $('.wk__n', wk), cur = 0;
     function size() {
       if (sideQ.matches) row.prepend(head); else view.before(head); // on touch the heading stands above the row
       vw = innerWidth; at = items.map(function (x) { return x.offsetLeft + x.offsetWidth / 2; }); len = row.scrollWidth - vw;
@@ -94,15 +94,19 @@
       if (sideQ.matches) row.style.transform = 'translate3d(' + -pos.toFixed(1) + 'px,0,0)';
       items.forEach(function (it, i) {
         var r = (at[i] - pos - vw / 2) / vw; if (Math.abs(r) < bd) { bd = Math.abs(r); best = i; }
-        r = calm || !sideQ.matches ? 0 : Math.max(-1, Math.min(1, r)); if (it._r !== r) { it._r = r; it.style.setProperty('--r', r.toFixed(3)); it.style.setProperty('--a', Math.abs(r).toFixed(3)); }
+        r = calm || !sideQ.matches ? 0 : Math.sign(r) * Math.min(1, Math.max(0, Math.abs(r) - .2)); // near the middle a card stays flat and whole if (it._r !== r) { it._r = r; it.style.setProperty('--r', r.toFixed(3)); it.style.setProperty('--a', Math.abs(r).toFixed(3)); }
       });
-      cur = best; num.textContent = Math.min(best + 1, n); bar.style.transform = 'scaleX(' + clamp(pos / (len || 1)) + ')';
+      if (best !== cur) {
+        tabs[cur].removeAttribute('aria-current'); cur = best; tabs[cur].setAttribute('aria-current', 'true');
+        navRow.scrollTo({ left: tabs[cur].offsetLeft - navRow.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+      }
     };
     function go(i) {
-      i = Math.max(0, Math.min(n, i)); var to = Math.max(0, Math.min(len, at[i] - vw / 2));
+      i = Math.max(0, Math.min(n, i)); var to = i ? Math.max(0, Math.min(len, at[i] - vw / 2)) : 0; // the first one keeps the heading beside it
       if (!sideQ.matches) return view.scrollTo({ left: items[i].offsetLeft - 22, behavior: calm ? 'auto' : 'smooth' });
       to += wk.getBoundingClientRect().top + W.scrollY; if (lenis) lenis.scrollTo(to); else W.scrollTo({ top: to, behavior: calm ? 'auto' : 'smooth' });
     }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.i); }); });
     $$('.js-wk', wk).forEach(function (b) { b.addEventListener('click', function () { go(cur + +b.dataset.d); }); });
     // Tab key reaches links in works that are off screen: bring that work in.
     row.addEventListener('focusin', function (e) { var i = items.indexOf(e.target.closest('.work')); if (i >= 0 && i !== cur && e.target.matches(':focus-visible')) { view.scrollLeft = 0; go(i); } });
