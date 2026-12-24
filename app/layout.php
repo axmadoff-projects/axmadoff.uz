@@ -25,7 +25,7 @@ function k3_cube(): string {
 /** Logo link. */
 function k3_logo(): string {
     global $lang;
-    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="3kunda">' . k3_cube() . '<span><b>kunda</b></span></a>';
+    return '<a class="logo" href="' . page_url($lang, '') . '" aria-label="3 kunda">' . k3_cube() . '<span><b>kunda</b></span></a>';
 }
 
 /** Three working days starting tomorrow (Tashkent), as "26 декабря". */
@@ -75,7 +75,9 @@ function page_head(string $title, string $desc, string $key, string $ld = ''): v
 <meta property="og:image" content="<?= $base . asset('og-' . $lang . '.jpg') ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/madefor-<?= $lang === 'ru' ? 'cyrillic' : 'latin' ?>.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('style.css') ?>">

@@ -6,7 +6,7 @@ $ld = [
     '@context' => 'https://schema.org',
     '@graph' => [
         ['@type' => 'WebSite', '@id' => $base . '/#site', 'url' => $home, 'name' => '3kunda', 'inLanguage' => $lang],
-        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => '3kunda', 'url' => $base . '/', 'logo' => $base . '/favicon.svg', 'foundingDate' => '2016', 'areaServed' => 'UZ',
+        ['@type' => 'ProfessionalService', '@id' => $base . '/#org', 'name' => '3kunda', 'url' => $base . '/', 'logo' => $base . '/icon-512.png', 'foundingDate' => '2016', 'areaServed' => 'UZ',
          'makesOffer' => ['@type' => 'Offer', 'name' => tx($t['title']), 'price' => (string) $config['price'], 'priceCurrency' => 'UZS']],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($q) => ['@type' => 'Question', 'name' => tx($q[0]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => tx($q[1])]], $t['fq'])],
     ],

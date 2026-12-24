@@ -64,6 +64,10 @@ check(!preg_match('~\{(price|days|years|host)\}~', $home . render('/ru/')[1] . r
 check(!preg_match('~kalit~iu', $home . render('/about/')[1]), 'uz: no "kalit"');
 check(($j['@graph'][2]['@type'] ?? '') === 'FAQPage', 'home: FAQ JSON-LD');
 
+foreach (['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'] as $f) check(is_file(__DIR__ . "/../$f"), "icon file: $f");
+// the card tilt must be real code, not the tail of a comment
+check(!preg_match('~//[^\n]*setProperty~', file_get_contents(__DIR__ . '/../assets/app.js')), 'app.js: no code swallowed by a comment');
+
 // Lead validation (no network: telegram.json is absent in tests).
 require_once __DIR__ . '/../app/Lead.php';
 $tmp = sys_get_temp_dir() . '/axlead-' . getmypid();

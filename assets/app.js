@@ -94,7 +94,8 @@
       if (sideQ.matches) row.style.transform = 'translate3d(' + -pos.toFixed(1) + 'px,0,0)';
       items.forEach(function (it, i) {
         var r = (at[i] - pos - vw / 2) / vw; if (Math.abs(r) < bd) { bd = Math.abs(r); best = i; }
-        r = calm || !sideQ.matches ? 0 : Math.sign(r) * Math.min(1, Math.max(0, Math.abs(r) - .2)); // near the middle a card stays flat and whole if (it._r !== r) { it._r = r; it.style.setProperty('--r', r.toFixed(3)); it.style.setProperty('--a', Math.abs(r).toFixed(3)); }
+        r = calm || !sideQ.matches ? 0 : Math.sign(r) * Math.min(1, Math.max(0, Math.abs(r) - .2)); // near the middle a card stays flat and whole
+        if (it._r !== r) { it._r = r; it.style.setProperty('--r', r.toFixed(3)); it.style.setProperty('--a', Math.abs(r).toFixed(3)); }
       });
       if (best !== cur) {
         tabs[cur].removeAttribute('aria-current'); cur = best; tabs[cur].setAttribute('aria-current', 'true');
