@@ -17,6 +17,10 @@ $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if ($path === '/api-doc/' || $path === '/api-doc/spec.json' || $path === '/api-doc/upload') { require __DIR__ . '/app/apidoc.php'; apidoc($config, $path); exit; }
 if ($path === '/api-doc') { header('Location: /api-doc/', true, 301); exit; }
 
+// Demo of the D.Burger site: static files, orders are not sent.
+if ($path === '/dburger') { header('Location: /dburger/', true, 301); return; }
+if ($path === '/dburger/') { header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-cache'); header('X-Robots-Tag: noindex, nofollow'); readfile(__DIR__ . '/dburger/index.html'); return; }
+
 // One page, two languages; the old site lives on 3kunda.uz now.
 if ($path !== '/' && $path !== '/ru/') { header('Location: ' . (str_starts_with($path, '/ru') ? '/ru/' : '/'), true, 302); return; } // return, not exit: the test reads the status
 $lang = $path === '/ru/' ? 'ru' : 'uz';

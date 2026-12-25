@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D.Burger: demo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="demo" content="1">
+<meta name="claude:search" content="One-page ordering website for D.Burger, a fast food place in Tashkent. A 3D burger comes apart as you scroll, then every dish on the menu appears in 3D with a price button that adds it to the cart. Checkout with cash on delivery or card transfer. Red and yellow, in Uzbek and Russian.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c0200e;--yellow:#ffcf1a;--pale:#fff3bd;--dark:#4a0b03;--pad:clamp(20px,4vw,64px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--red)}
+body{margin:0;color:var(--pale);font:17px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}
+h1,h2,.num,.brand{font-family:Unbounded,"Arial Black",sans-serif}
+h2{font-weight:900;font-size:clamp(33px,5.1vw,84px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
+.on-red{color:var(--pale)}.on-red h2{color:var(--yellow)}
+.on-light{color:var(--dark)}.on-light h2{color:var(--red)}
+.cta{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:99px;font-weight:700;font-size:18px;text-decoration:none;background:var(--yellow);color:var(--dark);transition:transform .2s}
+.on-light .cta{background:var(--red);color:#fff}
+.cta:active{transform:scale(.97)}
+/* price button: the whole price adds the dish */
+.p{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 15px;border-radius:99px;background:var(--yellow);color:var(--dark);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;transition:transform .2s,background .2s,color .2s}
+.on-light .p{background:var(--red);color:#fff}
+.p:hover{transform:scale(1.05)}.p:active{transform:scale(.95)}
+.p.in,.on-light .p.in{background:var(--dark);color:var(--yellow)}
+.p:not(.in)::after{content:"+";font-size:1.25em;line-height:1}
+.cta:hover{transform:scale(1.04)}
+#bg,#bg i,#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0;background:var(--red)}
+#gl{z-index:2}
+main{position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+/* text sits above the 3D layer, the hero name sits below it */
+.txt{position:relative;z-index:3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i></i></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+nav{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:clamp(14px,2.4vw,36px);padding:14px var(--pad);transition:color .3s}
+nav a{text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a:not(.brand):hover{text-decoration:underline;text-underline-offset:6px}
+.brand{font-weight:400;font-size:19px;letter-spacing:.02em}
+.demo{margin-right:auto;padding:3px 10px;border:2px solid currentColor;border-radius:99px;font-size:14px;font-weight:700}
+#lang{min-width:44px;height:44px;border:2px solid currentColor;border-radius:99px;padding:0 14px;font-weight:700}
+#cartBtn{min-height:44px;padding:0 20px;border-radius:99px;font-weight:700;white-space:nowrap;background:var(--yellow);color:var(--dark);font-variant-numeric:tabular-nums;transition:background .3s,color .3s}
+.on-light #cartBtn{background:var(--red);color:#fff}
+#cartBtn.pop{animation:pop .45s cubic-bezier(.22,.8,.24,1)}@keyframes pop{40%{transform:scale(1.14)}}
+@media(max-width:760px){nav a.opt{display:none}nav{gap:8px}.brand{font-size:17px}#cartBtn{padding:0 16px}#lang{padding:0 10px}}
+</style>
+<nav class="on-red" id="nav">
+  <a class="brand" href="#top">D.BURGER</a>
+  <span class="demo" data-ru="Демо">Demo</span>
+  <a class="opt" href="#menyu" data-ru="Меню">Menyu</a>
+  <a class="opt" href="#yetkazish" data-ru="Доставка">Yetkazib berish</a>
+  <a class="opt" href="#manzil" data-ru="Адрес">Manzil</a>
+  <button id="lang" aria-label="Русский язык">RU</button>
+  <button id="cartBtn"></button>
+</nav>
+
+<main>
+<style>
+#top{height:100vh;height:100svh;min-height:560px;position:relative}
+h1{position:absolute;z-index:1;left:0;right:0;top:11svh;text-align:center;font-weight:900;font-size:15.4vw;line-height:1;letter-spacing:-.055em;color:var(--yellow);white-space:nowrap}
+.foot{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:clamp(24px,5svh,56px);display:flex;justify-content:space-between;align-items:end;gap:24px}
+.foot p{font-size:clamp(19px,1.9vw,28px);line-height:1.25;font-weight:500;max-width:13em}
+@media(max-width:760px){h1{top:14svh;font-size:15vw}.foot{flex-direction:column;align-items:stretch;text-align:center;gap:16px}.foot p{max-width:none}.foot .cta{justify-content:center}}
+</style>
+<section id="top" class="on-red">
+  <h1>D.BURGER</h1>
+  <div class="foot" id="foot">
+    <p data-ru="Место, где вкусно. Бургеры, лаваш, нон-кебаб и хот-доги в Ташкенте.">Mazali ta’m maskani. Toshkentda burger, lavash, non kabob va xotdog.</p>
+    <a class="cta" href="#menyu" data-ru="Выбрать и заказать">Tanlash va buyurtma berish</a>
+  </div>
+</section>
+
+<style>
+#ichida{height:380vh}
+#ichida .txt{position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);width:min(40vw,600px)}
+#ichida h2{font-size:clamp(30px,4.1vw,70px)}
+#ichida p{margin-top:20px;max-width:26em;font-size:19px}
+#ichida .num{margin-top:28px}#ichida .p{min-height:60px;padding:0 28px;font-size:clamp(20px,1.9vw,28px)}
+.lab{position:absolute;z-index:3;left:0;top:0;display:flex;align-items:center;gap:12px;font-weight:700;font-size:clamp(15px,1.4vw,21px);line-height:1.15;opacity:0;will-change:transform}
+.lab::before{content:"";width:clamp(18px,4vw,64px);height:3px;border-radius:3px;background:currentColor;flex:none}
+@media(max-width:760px){#ichida .txt{top:76px;transform:none;width:auto;right:var(--pad)}#ichida p{display:none}#ichida .num{margin-top:12px}#ichida .p{min-height:48px;padding:0 20px;font-size:18px}.lab{max-width:46vw}}
+</style>
+<section id="ichida" class="on-light">
+  <div class="stick">
+    <div class="txt" id="anaTxt">
+      <h2>Double cheeseburger</h2>
+      <p data-ru="Две котлеты, два слоя сыра, помидор, красный лук и салат в булочке с кунжутом.">Kunjutli bulochkada ikkita kotlet, ikki qavat pishloq, pomidor, qizil piyoz va salat.</p>
+      <div class="num"><button class="p" data-add="double-cheeseburger:0"></button></div>
+    </div>
+    <div id="labs">
+      <div class="lab" data-l="8" data-ru="Булочка с кунжутом">Kunjutli bulochka</div>
+      <div class="lab" data-l="7" data-ru="Красный лук">Qizil piyoz</div>
+      <div class="lab" data-l="6" data-ru="Помидор">Pomidor</div>
+      <div class="lab" data-l="5" data-ru="Сыр в два слоя">Ikki qavat pishloq</div>
+      <div class="lab" data-l="4" data-ru="Две котлеты">Ikkita kotlet</div>
+      <div class="lab" data-l="1" data-ru="Лист салата">Salat bargi</div>
+    </div>
+  </div>
+</section>
+
+<style>
+#menyu{height:820vh}
+.pan{position:absolute;z-index:3;left:var(--pad);top:50%;width:min(46vw,680px);will-change:transform,opacity}
+.pan ul{list-style:none;margin-top:clamp(14px,3svh,34px)}
+.pan li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:clamp(4px,.9svh,10px) 0;border-bottom:2px solid color-mix(in srgb,currentColor 22%,transparent);font-size:clamp(17px,1.6vw,23px);font-weight:500}
+.pan li b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tabs{position:absolute;z-index:4;left:0;right:0;bottom:clamp(12px,3svh,30px);display:flex;gap:4px;padding:0 calc(var(--pad) - 16px);overflow-x:auto;scrollbar-width:none;transition:color .3s}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:16px}
+.tabs [aria-current=true]{background:var(--dark);color:var(--yellow)}
+.unit{font-size:15px;margin-top:12px}
+.pan li{position:relative;align-items:center;cursor:default}
+.pan li>span{flex:1;transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.pan li.on>span{font-weight:700;transform:translateX(10px)}
+.pan li div{display:flex;gap:6px}
+@media(max-width:760px){.pan li{font-size:16px;gap:8px}.pan .p{padding:0 11px;font-size:15px;gap:6px}.pan li.on>span{transform:translateX(5px)}.pan{top:auto;bottom:76px;right:var(--pad);width:auto}.pan ul{margin-top:8px}.pan li{padding:4px 0}.unit{margin-top:8px}}
+@media(max-width:760px) and (max-height:740px){.unit{display:none}.pan .p{min-height:40px}.pan li{padding:3px 0}.pan ul{margin-top:4px}.pan h2{font-size:28px}}
+</style>
+<section id="menyu" aria-label="Menyu">
+  <div class="stick"><div id="pans"></div><div class="tabs" id="tabs"></div></div>
+</section>
+
+<style>
+#yetkazish{height:300vh}
+#yetkazish .txt{position:absolute;left:var(--pad);right:var(--pad);top:clamp(84px,14svh,150px)}
+#yetkazish p{margin-top:14px;font-size:clamp(18px,1.6vw,23px);max-width:30em}
+.tel{position:absolute;z-index:1;left:0;bottom:calc(20svh + 26px);white-space:nowrap;font-weight:900;font-size:7.9vw;line-height:1;letter-spacing:-.04em;color:var(--yellow);text-decoration:none;will-change:transform}
+.road{position:absolute;left:-20%;width:140%;bottom:20svh;height:8px;background:repeating-linear-gradient(90deg,var(--yellow) 0 90px,transparent 90px 170px)}
+.tel br{display:none}
+@media(max-width:760px){.tel{font-size:14vw;line-height:1.05}.tel br{display:inline}}
+</style>
+<section id="yetkazish" class="on-red">
+  <div class="stick">
+    <div class="txt">
+      <h2 data-ru="Привезём горячим">Issiq holda yetkazamiz</h2>
+      <p data-ru="Соберите заказ на сайте или позвоните. Оплата наличными курьеру или переводом на карту.">Saytda buyurtma bering yoki qo‘ng‘iroq qiling. To‘lov kuryerga naqd yoki kartaga o‘tkazma.</p>
+    </div>
+    <a class="tel num" id="tel" href="tel:+998990207787">+998 99 <br>020 77 87</a>
+    <div class="road" id="road" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+#manzil{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:110px var(--pad) 36px;gap:clamp(24px,4svh,44px)}
+#manzil .txt{max-width:min(52vw,760px)}
+#manzil .cta{margin-top:28px;font-size:clamp(19px,1.8vw,25px);min-height:64px}
+.call{margin-top:18px;font-weight:700;font-size:clamp(20px,1.9vw,28px)}.call a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.where{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px clamp(28px,5vw,80px);margin-top:clamp(28px,5svh,52px);font-size:19px}
+.where a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-underline-offset:6px;text-decoration-thickness:2px}
+@media(max-width:760px){#manzil{justify-content:end;padding-top:50svh}#manzil .txt{max-width:none}#manzil h2{font-size:8vw}.where{margin-top:20px;font-size:17px}#manzil .cta{width:100%;justify-content:center;margin-top:20px}}
+</style>
+<section id="manzil" class="on-light">
+  <div class="txt">
+    <h2 data-ru="Проголодались?">Qorningiz ochdimi?</h2>
+    <button class="cta" id="endBtn"></button>
+    <p class="call"><a href="tel:+998990207787">+998 99 020 77 87</a></p>
+    <div class="where">
+      <a href="https://yandex.uz/maps/?pt=69.214512,41.275625&amp;z=17&amp;l=map" data-ru="Мы на Яндекс Картах">Yandex xaritada</a>
+      <a href="https://t.me/dburger_tashkent">Telegram</a>
+      <a href="https://maps.google.com/maps?q=41.275625,69.214512&amp;z=17" data-ru="Мы на Google Maps">Google xaritada</a>
+      <a href="https://www.instagram.com/d.burgeruz/">Instagram</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{margin:0 0 0 auto;width:min(500px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;color:var(--dark);background:#fff;translate:100% 0;transition:translate .5s cubic-bezier(.22,.8,.24,1),overlay .5s allow-discrete,display .5s allow-discrete}
+dialog[open]{translate:0 0}@starting-style{dialog[open]{translate:100% 0}}
+dialog::backdrop{background:#22100a99;opacity:0;transition:opacity .5s,overlay .5s allow-discrete,display .5s allow-discrete}
+dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]::backdrop{opacity:0}}
+.sheet{height:100%;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #f0dfd2}.top h2{font-size:23px}.done h2{font-size:28px}dialog h2{color:var(--red)}.body h3{margin:0;font-weight:700}
+.x{width:44px;height:44px;border-radius:12px;background:#f6eee9;font-size:24px;line-height:1}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 28px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #f0dfd2}
+.line h3{font-size:16px;line-height:1.25}.line p{font-size:15px;color:#7a4a40;font-variant-numeric:tabular-nums}
+.body h4{font-size:20px;font-weight:800;margin:28px 0 12px}
+.f{display:block;margin-bottom:14px;font-weight:600;font-size:15px}
+.f input,.f textarea{display:block;width:100%;margin-top:6px;min-height:52px;padding:13px 16px;border:2px solid #d9c8be;border-radius:12px;font-size:16px;font-weight:500;background:#fff;transition:border-color .2s}
+.f input:focus,.f textarea:focus{border-color:var(--dark);outline:0}.f textarea{resize:vertical}
+.f em{display:none;font-style:normal;color:var(--red);margin-top:5px}.f.bad em{display:block}.f.bad input{border-color:var(--red)}
+.pay{border:0;margin:0;padding:0;display:grid;gap:10px}
+.pay label{display:flex;gap:14px;align-items:flex-start;padding:16px;border:2px solid #d9c8be;border-radius:14px;cursor:pointer;transition:border-color .25s,background .25s}
+.pay label:has(:checked){border-color:var(--red);background:var(--pale)}
+.pay input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--red);flex:none}.pay b{display:block;font-weight:700}.pay span span{font-size:15px;color:#7a4a40}
+.total{padding:16px 24px max(16px,env(safe-area-inset-bottom));border-top:1px solid #f0dfd2}
+.total p{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px}.total p b{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.total small{display:block;font-size:14px;color:#7a4a40;margin-bottom:12px}.total .btn{width:100%}.btn[disabled]{opacity:.6;cursor:default}
+.empty{padding:40px 0;display:grid;gap:18px;justify-items:start;font-size:18px}
+.note{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px 0}
+.done{padding-top:20px}.done pre{font:inherit;white-space:pre-wrap;margin:16px 0;padding:16px;border:1px solid #f0dfd2;border-radius:12px;overflow-wrap:anywhere}
+.done .btn{width:100%;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:58px;padding:0 24px;border-radius:99px;background:var(--red);color:#fff;font-weight:700;font-size:18px;text-decoration:none}.btn.y{background:var(--yellow);color:var(--dark)}
+.step{display:inline-flex;align-items:center;background:var(--yellow);border-radius:99px}.step button{width:44px;height:44px;font-size:22px;font-weight:700;line-height:1}.step b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+<dialog id="cart" aria-labelledby="ct" data-lenis-prevent>
+  <form class="sheet" novalidate>
+    <div class="top"><h2 id="ct"></h2><button type="button" class="x" aria-label="Yopish">×</button></div>
+    <div class="body">
+      <div id="lines"></div>
+      <div id="done" class="done" role="status" hidden></div>
+      <div id="fields">
+        <h4 data-ru="Куда привезти">Qayerga yetkazamiz</h4>
+        <label class="f"><span data-ru="Имя">Ism</span><input id="name" autocomplete="given-name" maxlength="60" required><em data-ru="Напишите имя">Ismingizni yozing</em></label>
+        <label class="f"><span data-ru="Телефон">Telefon</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" maxlength="24" required><em data-ru="Нужен номер из 9 цифр после +998">+998 dan keyin 9 ta raqam kerak</em></label>
+        <label class="f"><span data-ru="Адрес: улица, дом, квартира, ориентир">Manzil: ko‘cha, uy, xonadon, mo‘ljal</span><input id="address" autocomplete="street-address" maxlength="200" required><em data-ru="Напишите адрес доставки">Yetkazish manzilini yozing</em></label>
+        <label class="f"><span data-ru="Комментарий, если нужен">Izoh, agar kerak bo‘lsa</span><textarea id="comment" rows="2" maxlength="300"></textarea></label>
+        <fieldset class="pay">
+          <legend><h4 style="margin-top:14px" data-ru="Как оплатите">Qanday to‘laysiz</h4></legend>
+          <label><input type="radio" name="pay" value="cash" checked><span><b data-ru="Наличными при получении">Olganda naqd pul</b><span data-ru="Отдадите курьеру">Kuryerga berasiz</span></span></label>
+          <label><input type="radio" name="pay" value="card"><span><b data-ru="Переводом на карту">Kartaga o‘tkazma</b><span data-ru="Номер карты сообщим после подтверждения заказа">Karta raqamini buyurtma tasdiqlangach aytamiz</span></span></label>
+        </fieldset>
+      </div>
+    </div>
+    <div class="total" id="total">
+      <p><span data-ru="Итого">Jami</span><b id="sum"></b></p>
+      <small data-ru="Демо: заказ никуда не отправится.">Demo: buyurtma hech qayerga yuborilmaydi.</small>
+      <button class="btn" id="send" data-ru="Отправить заказ">Buyurtmani yuborish</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="food.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

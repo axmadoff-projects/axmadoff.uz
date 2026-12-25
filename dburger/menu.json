@@ -1,0 +1,35 @@
+[
+{"id":"burger","uz":"Burgerlar","ru":"Бургеры","bg":"red","items":[
+  {"id":"gamburger","uz":"Gamburger","ru":"Гамбургер","prices":[32000]},
+  {"id":"cheeseburger","uz":"Cheeseburger","ru":"Чизбургер","prices":[35000]},
+  {"id":"double-burger","uz":"Double burger","ru":"Двойной бургер","prices":[45000]},
+  {"id":"double-cheeseburger","uz":"Double cheeseburger","ru":"Двойной чизбургер","prices":[50000]},
+  {"id":"chicken-burger","uz":"Chicken burger","ru":"Чикенбургер","prices":[30000]}]},
+{"id":"hotdog","uz":"Hot-dog","ru":"Хот-доги","bg":"light","items":[
+  {"id":"hotdog-klassik","uz":"Klassik hot-dog","ru":"Классический","prices":[22000]},
+  {"id":"hotdog-double","uz":"Double hot-dog","ru":"Двойной","prices":[28000]},
+  {"id":"hotdog-qazili","uz":"Qazili hot-dog","ru":"С казы","prices":[30000,40000]},
+  {"id":"xaggi","uz":"Xaggi","ru":"Хагги","prices":[42000]},
+  {"id":"longer","uz":"Longer","ru":"Лонгер","prices":[30000,40000]}]},
+{"id":"lavash","uz":"Lavash","ru":"Лаваш","bg":"light","items":[
+  {"id":"lavash","uz":"Lavash","ru":"Лаваш","prices":[42000]},
+  {"id":"lavash-mini","uz":"Lavash mini","ru":"Лаваш мини","prices":[35000]},
+  {"id":"lavash-sirli","uz":"Lavash sirli","ru":"Лаваш с сыром","prices":[45000]}]},
+{"id":"non","uz":"Non va donar","ru":"Нон и донар","bg":"red","items":[
+  {"id":"non-kabob","uz":"Non kabob","ru":"Нон-кебаб","prices":[45000]},
+  {"id":"donar","uz":"Donar","ru":"Донар","prices":[42000]},
+  {"id":"donar-mini","uz":"Donar mini","ru":"Донар мини","prices":[35000]},
+  {"id":"club-sandwich","uz":"Club sandwich","ru":"Клаб-сэндвич","prices":[45000]}]},
+{"id":"gazak","uz":"Gazaklar","ru":"Закуски","bg":"light","items":[
+  {"id":"fri","uz":"Fri","ru":"Картофель фри","prices":[15000]},
+  {"id":"naggets","uz":"Naggets","ru":"Наггетсы","prices":[15000,25000]},
+  {"id":"strips","uz":"Strips","ru":"Стрипсы","prices":[25000]},
+  {"id":"shariki","uz":"Shariki","ru":"Шарики","prices":[18000,25000]}]},
+{"id":"ichimlik","uz":"Ichimliklar","ru":"Напитки","bg":"light","items":[
+  {"id":"kola-fanta","uz":"Kola / Fanta","ru":"Кола / Фанта","prices":[8000,10000]},
+  {"id":"choy","uz":"Choy","ru":"Чай","prices":[5000]},
+  {"id":"limon-choy","uz":"Limon choy","ru":"Чай с лимоном","prices":[8000]},
+  {"id":"malina-choy","uz":"Malina choy","ru":"Чай с малиной","prices":[8000]},
+  {"id":"kofe","uz":"Kofe","ru":"Кофе","prices":[8000,10000]},
+  {"id":"energetik","uz":"Energetik","ru":"Энергетик","prices":[15000]}]}
+]

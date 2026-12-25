@@ -22,6 +22,13 @@ foreach (['/' => ['uz', 'Yangi 2027-yil muborak!'], '/ru/' => ['ru', 'С Нов�
     check(substr_count($html, '<h1') === 1 && substr_count($html, '<li>') === 4 && str_contains($html, 'id="play"') && substr_count($html, 'class="box box--') === 3 && !str_contains($html, 'name="pin"'), "$p: one h1, four counters, no PIN");
 }
 check(render('/about/')[0] === 302, 'old page: redirect home');
+
+// /dburger/: demo, must not look like a working shop
+[$st, $html] = render('/dburger/');
+check($st === 200 && str_contains($html, 'name="demo"') && str_contains($html, 'noindex'), '/dburger/: demo page, closed to search');
+check(render('/dburger')[0] === 301 && !file_exists(__DIR__ . '/../dburger/order.php'), '/dburger: slash added, no order handler');
+$info = json_decode((string) file_get_contents(__DIR__ . '/../dburger/img/food.json'), true);
+check(count($info) === 33 && !array_filter(array_keys($info), fn($k) => !is_file(__DIR__ . "/../dburger/img/$k-z.webp")), '/dburger/: every dish has its pictures');
 check(str_contains(file_get_contents(__DIR__ . '/../assets/newyear.js'), 'Date.UTC(2026, 11, 31, 19)'), 'countdown ends at midnight in Tashkent');
 
 // /api-doc/: own PIN 1515, data file stays out of git
