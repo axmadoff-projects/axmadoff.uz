@@ -7,6 +7,28 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="demo" content="1">
 <meta name="claude:search" content="One-page ordering website for D.Burger, a fast food place in Tashkent. A 3D burger comes apart as you scroll, then every dish on the menu appears in 3D with a price button that adds it to the cart. Checkout with cash on delivery or card transfer. Red and yellow, in Uzbek and Russian.">
+<!-- the opening burger starts loading before the scripts -->
+<link rel="preload" href="img/food.json" as="fetch" crossorigin>
+<link rel="preload" href="img/L0a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L0-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L1a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L1-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L2a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L2-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L3a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L3-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L4a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L4-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L5a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L5-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L6a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L6-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L7a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L7-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L8a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L8-z.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L9a.webp" as="fetch" crossorigin>
+<link rel="preload" href="img/L9-z.webp" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -237,7 +259,7 @@ dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]::backdrop{opacity:
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="food.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="food.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -125,7 +125,7 @@ function stage(info){
  const labs=$$('.lab').map(e=>({e,l:layers[+e.dataset.l]})),v=new T.Vector3();
  const bounce=t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375};
  const pose=(a,b,t)=>a.map((q,i)=>mix(q,b[i],t));
- return{food:F,size,slower(){if(q>.55){q*=.8;size()}},rear:0,draw(s,time,px,py){
+ return{food:F,size,slower(){if(q>.7){q*=.8;size()}},rear:0,draw(s,time,px,py){
   const still=RM.matches,t=still?0:time,dt=Math.abs(time-prev),near=(a,b,k)=>still||dt>.3?b:mix(a,b,1-Math.exp(-dt*k));prev=time;
   const fitS=mob?Math.min(hw/2.05,hh*.255):Math.min(1.12,hw/4.2);
   /* x, y, scale, spin */
@@ -199,8 +199,8 @@ function render(time){
  $('#road').style.transform=`translateX(${-(s.d*1700%170)}px)`;
 }
 function frame(now){lenis?.raf(now);if(!start||(gl&&!gl.ready))start=now;/* the burger drops in once its pictures are here */const raw=now-last,dt=Math.min(.05,raw/1000);last=now;
- /* weak device: a run of slow frames lowers the 3D resolution one step */
- if(raw<250&&now-start>2500){slow+=raw>25?1:-1;if(slow<0)slow=0;if(slow>45){slow=0;gl?.slower()}}
+ /* weak device (under 24 fps; 30 fps is normal in power saving): a run of slow frames lowers the 3D resolution one step */
+ if(raw<250&&now-start>2500){slow+=raw>42?1:-1;if(slow<0)slow=0;if(slow>45){slow=0;gl?.slower()}}
  sy+=(scrollY-sy)*(RM.matches?1:1-Math.exp(-dt*14));if(Math.abs(scrollY-sy)<.2)sy=scrollY;px+=(tx-px)*.06;py+=(ty-py)*.06;
  render((now-start)/1000);if(!window.__hold)requestAnimationFrame(frame)}
 window.__render=(y,t)=>{sy=y;render(t)};
