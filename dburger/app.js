@@ -32,17 +32,19 @@ function paint(){
  store.set('db-cart',cart);const n=count(),t=total();
  $$('[data-add]').forEach(b=>{const x=parts(b.dataset.add);b.textContent=(x.q?x.q+' × ':'')+money(x.price);b.classList.toggle('in',!!x.q);b.ariaLabel=`${L('Savatga','В корзину')}: ${N(x.it)}, ${sum(x.price)}${x.q?`, ${L('savatda','в корзине')} ${x.q}`:''}`});
  $('#cartBtn').textContent=n?(W>760?`${L('Savat','Корзина')} ${n}, ${sum(t)}`:L('Savat','Корзина')+' '+n):L('Savat','Корзина');$('#cartBtn').ariaLabel=`${L('Savat','Корзина')} ${n}`;
+ $('#dockMain').textContent=n?`${L('Savat','Корзина')} ${n}: ${sum(t)}`:L('Menyu','Меню');
  $('#endBtn').textContent=n?`${L('Buyurtma berish','Оформить заказ')}, ${sum(t)}`:L('Menyudan tanlash','Выбрать из меню');
  $('#ct').textContent=sent?L('Buyurtma','Заказ'):L('Savat','Корзина');
  $('#done').hidden=!sent;$('#lines').hidden=sent;$('#fields').hidden=$('#total').hidden=sent||!n;$('#sum').textContent=sum(t);
  $('#lines').innerHTML=n?Object.keys(cart).map(k=>{const x=parts(k);return`<div class="line"><div><h3>${N(x.it)}</h3><p>${sum(x.price*x.q)}</p></div><span class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="${L('Kamaytirish','Убрать')}">−</button><b>${x.q}</b><button type="button" data-k="${k}" data-d="1" aria-label="${L('Qo‘shish','Добавить')}">+</button></span></div>`}).join(''):`<div class="empty"><p>${L('Savat bo‘sh. Menyudan biror taom tanlang.','Корзина пуста. Выберите что-нибудь из меню.')}</p><button type="button" class="btn" data-menu>${L('Menyuga o‘tish','Перейти к меню')}</button></div>`}
 const add=(k,d)=>{sent=false;cart[k]=Math.min(50,(cart[k]||0)+d);if(cart[k]<1)delete cart[k];paint()};
+const cartEl=()=>$(STACK.matches?'#dockMain':'#cartBtn');
 function fly(from){
- if(RM.matches)return;const a=from.getBoundingClientRect(),b=$('#cartBtn').getBoundingClientRect(),d=document.createElement('i');d.className='fly';document.body.append(d);
+ if(RM.matches)return;const a=from.getBoundingClientRect(),b=cartEl().getBoundingClientRect(),d=document.createElement('i');d.className='fly';document.body.append(d);
  const x=a.left+a.width/2,y=a.top+a.height/2,X=b.left+b.width/2,Y=b.top+b.height/2,at=(x,y,s)=>`translate(${x}px,${y}px) scale(${s})`;
  d.style.left=d.style.top=0;d.animate([{transform:at(x,y,1)},{transform:at((x+X)/2,Math.min(y,Y)-40,1.4),offset:.45},{transform:at(X,Y,.4)}],{duration:620,easing:'cubic-bezier(.45,0,.3,1)'}).onfinish=()=>d.remove()}
 document.addEventListener('click',e=>{
- const a=e.target.closest('[data-add]');if(a){fly(a);add(a.dataset.add,1);hop=1;const b=$('#cartBtn');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+ const a=e.target.closest('[data-add]');if(a){fly(a);add(a.dataset.add,1);hop=1;const b=cartEl();b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
  const s=e.target.closest('[data-k]');if(s){const{k,d}=s.dataset;add(k,+d);($(`#lines [data-k="${k}"][data-d="${d}"]`)||$('#lines button'))?.focus({preventScroll:true})}
  if(e.target.closest('.x')||e.target===$('#cart'))$('#cart').close();
  if(e.target.closest('[data-menu]')){$('#cart').close();toMenu()}});
@@ -54,7 +56,7 @@ const toTab=i=>go(S.menyu.top+(i+.32)/NC*S.menyu.run),toMenu=()=>toTab(0);
 $$('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const id=a.hash.slice(1);id==='menyu'?toMenu():go(id==='top'?0:S[id].top+(id==='yetkazish'?S[id].run*.95:0))});
 tabs.forEach((b,i)=>b.onclick=()=>toTab(i));
 const openCart=()=>{sent=false;paint();$('#cart').showModal();$('.body').scrollTop=0;lenis?.stop()};
-$('#cartBtn').onclick=openCart;$('#endBtn').onclick=()=>count()?openCart():toMenu();$('#cart').addEventListener('close',()=>lenis?.start());
+$('#cartBtn').onclick=openCart;$('#endBtn').onclick=$('#dockMain').onclick=()=>count()?openCart():toMenu();$('#cart').addEventListener('close',()=>lenis?.start());
 
 /* ---------- measurements ---------- */
 const S={};let W=innerWidth,H=innerHeight,telW;
@@ -63,9 +65,16 @@ measure();
 
 /* never rest half-way between two screens: once the scroll stops inside a transition, finish it */
 let idle,dir=1,lastY=scrollY,touching=false;
+const at=i=>S.menyu.top+(i+.32)/NC*S.menyu.run,rest=(id,k)=>S[id].top+S[id].run*k;
+$('#next').onclick=()=>{const s=[rest('ichida',.45),...MENU.map((_,i)=>at(i)),rest('yetkazish',.9),S.manzil.top].find(v=>v>scrollY+12);go(s??0,s==null?1.6:1.1)};
+$('#dock').hidden=false;
+/* a sideways swipe over the menu turns to the neighbouring section */
+let fx,fy;const menuEl=$('#menyu');
+menuEl.addEventListener('touchstart',e=>{const t=e.touches[0];fx=e.target.closest('.tabs')?null:t.clientX;fy=t.clientY},{passive:true});
+menuEl.addEventListener('touchend',e=>{const t=e.changedTouches[0],x=t.clientX-fx,y=t.clientY-fy;if(fx!=null&&Math.abs(x)>60&&Math.abs(x)>2*Math.abs(y))toTab(clamp(tab+(x<0?1:-1),0,NC-1))},{passive:true});
 function settle(){
  if(touching||!lenis||$('#cart').open)return;
- const y=scrollY,m=S.menyu,at=i=>m.top+(i+.32)/NC*m.run,rest=(id,k)=>S[id].top+S[id].run*k;
+ const y=scrollY,m=S.menyu;
  const zones=[[0,rest('ichida',.45),0,S.ichida.top],[rest('ichida',.8),at(0),S.ichida.top+S.ichida.run,m.top],...pans.slice(1).map((_,i)=>[at(i),at(i+1),m.top+(i+.7)/NC*m.run,m.top+(i+1)/NC*m.run]),[at(NC-1),rest('yetkazish',.9),S.yetkazish.top-H,S.yetkazish.top],[rest('yetkazish',.9),S.manzil.top,S.manzil.top-H,S.manzil.top]];
  for(const[a,b,from,to]of zones){if(y<=from+4||y>=to-4)continue;const t=(y-from)/(to-from);go(dir>0?(t>.12?b:a):(t<.88?a:b),.9);return}}
 const later=()=>{clearTimeout(idle);idle=setTimeout(settle,240)};
@@ -103,7 +112,7 @@ $('#cart form').addEventListener('submit',async e=>{e.preventDefault();
 
 /* language */
 const tr=$$('[data-ru]');tr.forEach(e=>e.dataset.uz=e.textContent);
-function lang(){document.documentElement.lang=ru?'ru':'uz';tr.forEach(e=>e.textContent=ru?e.dataset.ru:e.dataset.uz);$('#lang').textContent=ru?'UZ':'RU';$('#lang').ariaLabel=ru?'O‘zbek tili':'Русский язык';$('.x').ariaLabel=L('Yopish','Закрыть');paint()}
+function lang(){document.documentElement.lang=ru?'ru':'uz';tr.forEach(e=>e.textContent=ru?e.dataset.ru:e.dataset.uz);$('#lang').textContent=ru?'UZ':'RU';$('#lang').ariaLabel=ru?'O‘zbek tili':'Русский язык';$('.x').ariaLabel=L('Yopish','Закрыть');$('#next').ariaLabel=L('Keyingi ekran','Следующий экран');paint()}
 
 $('#lang').onclick=()=>{ru=!ru;store.set('db-ru',ru);lang();measure()};lang();
 
@@ -150,7 +159,7 @@ function stage(info){
   /* x, y, scale, spin */
   const tab=mob&&W>760;
   const pHero=mob?[0,-.03*hh,Math.min(tab?.95:.7,hw/1.95),0]:[0,-.2*hh,Math.min(1.16,hw/3.9),0];
-  const pAna=tab?[-.24*hw,-.27*hh,Math.min(.57,hw/2.6),2.2]:mob?[-.42*hw,(H<740?-.25:-.19)*hh,Math.min(H<740?.44:.52,hw/2.6),2.2]:[.2*hw,-.02*hh,.8,2.2];
+  const pAna=tab?[-.24*hw,-.27*hh,Math.min(.57,hw/2.6),2.2]:mob?[-.42*hw,(H<740?-.25:-.19)*hh,Math.min(H<=740?.41:.5,hw/2.6),2.2]:[.2*hw,-.02*hh,.8,2.2];
   const pMenu=[.52*hw,.02*hh,fitS*1.04,5];
   /* on a phone the dish takes exactly the space between the header and its price list */
   const spot=i=>{if(!mob)return pMenu;const a=66,b=S.pan[i]-6;return[0,(1-(a+b)/H)*hh,Math.min(fitS*.86,(b-a)/H*2*hh/(i===2||i===5?3.7:3.1)),5]};
@@ -208,6 +217,7 @@ function render(time){
  wipe.style.clipPath=`circle(${f*f*Math.hypot(W,H)}px at ${STACK.matches||i<1?50:i<2?60:75}% ${STACK.matches&&i>1?28:55}%)`;
  const red=STOPS[Math.min(STOPS.length-1,Math.round(T+.12))]===R;
  if(red!==onRed){onRed=red;$('#nav').className=red?'on-red':'on-light';$('#tabs').className='tabs '+(red?'on-red':'on-light')}
+ const dc=$('#dock').classList;dc.toggle('first',sy<H*.2);dc.toggle('last',sy>S.manzil.top-12);
  /* the name sinks behind the burger as the page starts to move */
  $('h1').style.opacity=1-ss(.15,.6,s.h);$('h1').style.transform=`translateY(${s.h*H*.55}px)`;
  $('#foot').style.opacity=1-ss(.05,.4,s.h);

@@ -14,9 +14,10 @@ $T = $lang === 'ru'
        'wh' => 'Sovg‘ani oching', 'wp' => 'Har bir qutida 2027-yil uchun tilak bor.', 'box' => 'Sovg‘ani ochish', 'more' => 'Yana bitta sovg‘a', 'bye' => 'Yangi yil bilan!',
        'wishes' => ['Uyingizdan osh hidi va bayram kayfiyati arimasin.', 'O‘zingizga va ota-onangizga mustahkam sog‘liq.', 'Ishingiz o‘ssin, mijozlaringiz qayta-qayta kelsin.', 'Ko‘pdan orzu qilgan joyingizda dam oling.', 'Eng yaqinlaringiz doim yoningizda bo‘lsin.', 'Daromad ko‘p, tashvish kam bo‘lsin.', 'Rejalaringiz birinchi urinishdayoq amalga oshsin.', 'Yaxshi qo‘shnilar va sodiq do‘stlar nasib etsin.', 'Bolalarga besh baho, kattalarga dam olish kunlari.', '2027-yil sizni xursand qiladigan yangiliklar olib kelsin.']];
 ?><!DOCTYPE html>
-<html lang="<?= $lang ?>">
+<html lang="<?= $lang ?>" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= h($T['title']) ?></title>
 <meta name="description" content="<?= h($T['p']) ?>">

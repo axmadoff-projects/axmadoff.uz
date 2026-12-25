@@ -17,11 +17,14 @@ function render(string $path): array {
 
 foreach (['/' => ['uz', 'Yangi 2027-yil muborak!'], '/ru/' => ['ru', 'С Новым 2027 годом!']] as $p => [$lang, $title]) {
     [$st, $html] = render($p);
-    check($st === 200 && str_contains($html, "<html lang=\"$lang\">") && str_contains($html, "<title>$title</title>"), "$p: greeting in $lang");
+    check($st === 200 && str_contains($html, "<html lang=\"$lang\" translate=\"no\">") && str_contains($html, "<title>$title</title>"), "$p: greeting in $lang");
     check(!preg_match('~(Warning|Notice|Fatal|Deprecated)~', $html), "$p: no PHP errors");
     check(substr_count($html, '<h1') === 1 && substr_count($html, '<li>') === 4 && str_contains($html, 'id="play"') && substr_count($html, 'class="box box--') === 3 && !str_contains($html, 'name="pin"'), "$p: one h1, four counters, no PIN");
 }
 check(render('/about/')[0] === 302, 'old page: redirect home');
+
+// no browser "translate this page?" offer on the Uzbek pages
+foreach (['/', '/dburger/'] as $u) { check(str_contains(render($u)[1], 'content="notranslate"') && str_contains(render($u)[1], 'translate="no"'), "$u: translation offer off"); }
 
 // /dburger/: demo, must not look like a working shop
 [$st, $html] = render('/dburger/');
