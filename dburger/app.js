@@ -74,8 +74,9 @@ menuEl.addEventListener('touchstart',e=>{const t=e.touches[0];fx=e.target.closes
 menuEl.addEventListener('touchend',e=>{const t=e.changedTouches[0],x=t.clientX-fx,y=t.clientY-fy;if(fx!=null&&Math.abs(x)>60&&Math.abs(x)>2*Math.abs(y))toTab(clamp(tab+(x<0?1:-1),0,NC-1))},{passive:true});
 function settle(){
  if(touching||!lenis||$('#cart').open)return;
+ if(lenis.isScrolling==='smooth')return later();
  const y=scrollY,m=S.menyu;
- const zones=[[0,rest('ichida',.45),0,S.ichida.top],[rest('ichida',.8),at(0),S.ichida.top+S.ichida.run,m.top],...pans.slice(1).map((_,i)=>[at(i),at(i+1),m.top+(i+.7)/NC*m.run,m.top+(i+1)/NC*m.run]),[at(NC-1),rest('yetkazish',.9),S.yetkazish.top-H,S.yetkazish.top],[rest('yetkazish',.9),S.manzil.top,S.manzil.top-H,S.manzil.top]];
+ const zones=[[0,rest('ichida',.45),0,S.ichida.top],[rest('ichida',.8),at(0),S.ichida.top+S.ichida.run,m.top],[at(NC-1),rest('yetkazish',.9),S.yetkazish.top-H,S.yetkazish.top],[rest('yetkazish',.9),S.manzil.top,S.manzil.top-H,S.manzil.top]];
  for(const[a,b,from,to]of zones){if(y<=from+4||y>=to-4)continue;const t=(y-from)/(to-from);go(dir>0?(t>.12?b:a):(t<.88?a:b),.9);return}}
 const later=()=>{clearTimeout(idle);idle=setTimeout(settle,240)};
 addEventListener('scroll',()=>{if(scrollY!==lastY)dir=scrollY>lastY?1:-1;lastY=scrollY;later()},{passive:true});
@@ -203,13 +204,17 @@ function stage(info){
 }
 
 /* ---------- frame ---------- */
-let sy=scrollY,px=0,py=0,tx=0,ty=0,start=0,last=0,slow=0,tab=-1,onRed=null;
+let sy=scrollY,px=0,py=0,tx=0,ty=0,start=0,last=0,slow=0,tab=-1,onRed=null,shown=null,shownAt=0;
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!RM.matches){tx=e.clientX/W*2-1;ty=e.clientY/H*2-1}});
 const fitAll=()=>{measure();gl?.size();paint()};
 new ResizeObserver(fitAll).observe(document.body);addEventListener('resize',fitAll);document.fonts?.ready.then(fitAll);
 function render(time){
  const inn=id=>clamp((sy-S[id].top+H)/H),run=id=>clamp((sy-S[id].top)/S[id].run);
- const c=run('menyu')*NC,ci=Math.min(NC-1,Math.floor(c)),cur=Math.min(NC-1,ci+ss(.7,1,c-ci));
+ const c=run('menyu')*NC,want=clamp(Math.floor(c+.15),0,NC-1);
+ /* the menu changes section in its own time (about half a second), however fast the finger moved */
+ const now=performance.now(),step=(now-shownAt)/1000;shownAt=now;
+ shown=shown===null||RM.matches?want:shown+(want-shown)*(1-Math.exp(-Math.min(step,.06)*6.5));if(Math.abs(want-shown)<.002)shown=want;
+ const cur=shown;
  const s={h:clamp(sy/H),aIn:inn('ichida'),a:run('ichida'),mIn:inn('menyu'),c,cur,dIn:inn('yetkazish'),d:run('yetkazish'),eIn:inn('manzil')};
  gl?.draw(s,time,px,py);
  const T=ss(.1,.62,s.aIn)+ss(.1,.62,s.mIn)+cur+ss(.1,.62,s.dIn)+ss(.1,.62,s.eIn),i=Math.min(STOPS.length-1,Math.floor(T)),f=T-i,next=STOPS[Math.min(STOPS.length-1,i+1)];
@@ -222,9 +227,9 @@ function render(time){
  $('h1').style.opacity=1-ss(.15,.6,s.h);$('h1').style.transform=`translateY(${s.h*H*.55}px)`;
  $('#foot').style.opacity=1-ss(.05,.4,s.h);
  $('#anaTxt').style.opacity=ss(.6,.98,s.aIn)*(1-ss(.05,.35,s.mIn));
- const leave=1-ss(.02,.35,s.dIn);$('#tabs').style.opacity=leave*ss(.5,.9,s.mIn);
- pans.forEach((e,j)=>{const o=cur-j,vis=clamp(1-Math.abs(o)*2.1)*(j?1:ss(.3,.9,s.mIn))*leave;e.style.opacity=vis;e.style.visibility=vis?'visible':'hidden';e.style.transform=`translateY(calc(${STACK.matches?0:-50}% + ${-o*160}px))`});
- const nt=Math.round(cur);if(nt!==tab){tab=nt;tabs.forEach((b,j)=>b.setAttribute('aria-current',j===nt));const b=tabs[nt];$('#tabs').scrollTo({left:b.offsetLeft-W/2+b.offsetWidth/2,behavior:RM.matches?'auto':'smooth'})}
+ const leave=1-ss(0,.65,s.dIn);$('#tabs').style.opacity=leave*ss(.5,.9,s.mIn);
+ pans.forEach((e,j)=>{const o=cur-j,vis=ss(0,1,clamp(1-Math.abs(o)*1.9))*(j?1:ss(.3,.9,s.mIn))*leave;e.style.opacity=vis;e.style.visibility=vis?'visible':'hidden';e.style.transform=STACK.matches?`translateX(${-o*140}px)`:`translateY(calc(-50% + ${-o*160}px))`});
+ const nt=want;if(nt!==tab){tab=nt;tabs.forEach((b,j)=>b.setAttribute('aria-current',j===nt));const b=tabs[nt];$('#tabs').scrollTo({left:b.offsetLeft-W/2+b.offsetWidth/2,behavior:RM.matches?'auto':'smooth'})}
  $('#tel').style.transform=`translateX(${Math.min((W-telW)/2,(gl?gl.rear:W*2)-telW-W*.02)}px)`;
  $('#road').style.transform=`translateX(${-(s.d*1700%170)}px)`;
 }
@@ -233,6 +238,6 @@ function frame(now){lenis?.raf(now);if(!start||(gl&&!gl.ready))start=now;/* the 
  if(raw<250&&now-start>2500){slow+=raw>42?1:-1;if(slow<0)slow=0;if(slow>45){slow=0;gl?.slower()}}
  sy+=(scrollY-sy)*(RM.matches||(lenis&&FINE.matches)?1:1-Math.exp(-dt*14));if(Math.abs(scrollY-sy)<.2)sy=scrollY;px+=(tx-px)*.06;py+=(ty-py)*.06;
  if(!$('#cart').open)render((now-start)/1000);if(!window.__hold)requestAnimationFrame(frame)}
-window.__render=(y,t)=>{sy=y;render(t)};
+window.__render=(y,t)=>{sy=y;shown=null;render(t)};
 requestAnimationFrame(frame);
 })();
